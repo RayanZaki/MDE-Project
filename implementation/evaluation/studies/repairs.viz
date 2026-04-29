@@ -1,0 +1,7 @@
+visualize RepairTimeline from behavioral "operations" {
+    sequence *;
+    color by outcome;
+    overlay FailedLoop from behavioral "repairs" {
+        label by testFile;
+    }
+}

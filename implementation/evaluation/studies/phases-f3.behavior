@@ -1,0 +1,14 @@
+transform from behavioral "history" {
+    import checks from "check-phase.yaml";
+    rule readFile { match READ as a; emit "L"; }
+    rule search { match SEARCH as a; emit "L"; }
+    rule review { match Diff as a; emit lookup checks[a.seenChanged]; }
+    rule attempt { match EDIT as a; emit "P"; }
+    rule patch { match Changed as a; emit "P"; }
+    rule metadata { match MetadataEdit as a; emit "P"; }
+    rule testEdit { match TestEdit as a; emit lookup checks[a.seenChanged]; }
+    rule verify { match TEST as a; emit lookup checks[a.seenChanged]; }
+    rule setup { match SETUP as a; emit "G"; }
+    rule other { match OTHER as a; emit "G"; }
+    rule shell { match Shell as a; emit "G"; }
+}

@@ -1,0 +1,22 @@
+transform from behavioral "ranges" {
+    rule explicitRequest {
+        match RangePair as pair;
+        where pair.explicit == "1" and pair.requested matches "[1-9][0-9]*";
+        emit "ExplicitOverlap" { shared := pair.requested; }
+    }
+    rule request {
+        match RangePair as pair;
+        where pair.requested matches "[1-9][0-9]*";
+        emit "RequestedOverlap" { shared := pair.requested; }
+    }
+    rule display {
+        match RangePair as pair;
+        where pair.failed == "0" and pair.displayed matches "[1-9][0-9]*";
+        emit "DisplayedOverlap" { shared := pair.displayed; }
+    }
+    rule rejected {
+        match RangePair as pair;
+        where pair.failed == "1";
+        emit "FailedRequest";
+    }
+}

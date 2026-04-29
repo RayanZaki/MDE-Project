@@ -1,0 +1,53 @@
+@startuml viz-language
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 16
+skinparam classAttributeIconSize 0
+hide circle
+hide empty members
+class Declaration #D9E8FF {
+ source : Source
+ inputFile : EString
+}
+class Visualization #D9E8FF {
+ name : EString
+ chart : ChartKind
+ all : EBoolean
+ selector : EString
+ unit : EString
+}
+class ChartBinding #CCF0E5 {
+ channel : EString
+ aggregate : EBoolean
+}
+class ChartFilter #CCF0E5 {
+ operator : Operator
+ value : EString
+}
+class Overlay #CCF0E5 {
+ selector : EString
+ inputFile : EString
+}
+class ChartPath #EAE1F4 {
+ parts : EString [*]
+}
+enum ChartKind <<enumeration>> #D9E8FF {
+ BAR
+ STACKED
+ HISTOGRAM
+ LINE
+ SCATTER
+ SEQUENCE
+ TRANSITIONS
+}
+Declaration <|-right- Visualization
+Visualization -[hidden]right- ChartKind
+Visualization *-- "*" ChartBinding : axes
+Visualization *-- "0..1" ChartFilter : filter
+Visualization *-- "*" Overlay : overlays
+ChartFilter *-- ChartPath : path
+ChartBinding *-- ChartPath : path, argument
+Overlay *-- ChartPath : label, color
+Visualization *-- ChartPath : graphKey, label, color
+@enduml

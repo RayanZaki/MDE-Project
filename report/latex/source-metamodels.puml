@@ -1,0 +1,63 @@
+@startuml swe-agent-source
+!pragma layout smetana
+skinparam shadowing false
+skinparam monochrome true
+skinparam classAttributeIconSize 0
+skinparam defaultFontSize 15
+skinparam defaultFontName Helvetica
+hide empty members
+hide circle
+
+class SweAgentRun
+abstract class TrajectoryItem <<abstract>> {
+  index : EInt
+}
+class SystemItem
+class AiItem {
+  text : EString
+}
+class UserItem {
+  text : EString
+}
+
+SweAgentRun *-- "0..*" TrajectoryItem : trajectory
+TrajectoryItem <|-- SystemItem
+TrajectoryItem <|-- AiItem
+TrajectoryItem <|-- UserItem
+@enduml
+
+@startuml openhands-source
+!pragma layout smetana
+skinparam ranksep 15
+skinparam shadowing false
+skinparam monochrome true
+skinparam classAttributeIconSize 0
+skinparam defaultFontSize 15
+skinparam defaultFontName Helvetica
+hide empty members
+hide circle
+
+class OpenHandsRun
+class ChatMessage {
+  index : EInt
+  role : ChatRole
+  content : EString
+  toolCallId : EString
+}
+class ToolCall {
+  id : EString
+  functionName : EString
+  arguments : EString
+}
+
+enum ChatRole <<enumeration>> {
+  system
+  user
+  assistant
+  tool
+}
+
+ChatMessage -[hidden]right- ChatRole
+OpenHandsRun *-- "0..*" ChatMessage : trajectory
+ChatMessage *-- "0..*" ToolCall : toolCalls
+@enduml

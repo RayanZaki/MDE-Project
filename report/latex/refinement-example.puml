@@ -1,0 +1,38 @@
+@startuml refinement-example
+!pragma layout smetana
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 16
+skinparam classAttributeIconSize 0
+skinparam packageBorderColor #AAB4BC
+hide circle
+package "Input" #EDF8F5 {
+object "first : BehaviorStep" as a #CCF0E5 {
+  kind = "EDIT"
+  file = "src/a.py"
+}
+object "check : BehaviorStep" as b #CCF0E5 {
+  kind = "TEST"
+  file = "src/a.py"
+  outcome = "failed"
+}
+object "last : BehaviorStep" as c #CCF0E5 {
+  kind = "EDIT"
+  file = "src/b.py"
+}
+a -[hidden]right- b
+b -[hidden]right- c
+}
+package "Output<color:#DFEEE9>_________________</color>" #DFEEE9 {
+object "refined : BehaviorStep" as d #CCF0E5 {
+  kind = "FailedLoop"
+  beforeFile = "src/a.py"
+  testFile = "src/a.py"
+  afterFile = "src/b.py"
+}
+}
+d -up-> a : matched[0]
+d -up-> b : matched[1]
+d -up-> c : matched[2]
+@enduml

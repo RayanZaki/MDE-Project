@@ -1,0 +1,16 @@
+transform from behavioral "classify" {
+    rule failedLoop {
+        match EDIT as first -> TEST as check -> EDIT as last;
+        where check.outcome == "failed" and check.file == first.file;
+        emit "FailedLoop" {
+            beforeFile := first.file;
+            testFile := check.file;
+            afterFile := last.file;
+        }
+    }
+    rule sameFile {
+        match EDIT as first -> TEST as check -> EDIT as last;
+        where check.outcome == "failed" and check.file == first.file and first.file == last.file;
+        emit "SameFileLoop";
+    }
+}

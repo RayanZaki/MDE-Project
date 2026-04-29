@@ -1,0 +1,368 @@
+{
+  "run_id": "11980d7d62",
+  "issue_id": "joke2k__django-environ-329",
+  "agent": "swe_agent",
+  "actions": [
+    {
+      "id": 1,
+      "source": {
+        "index": 2,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 3,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "command": "open environ/environ.py 654",
+      "file": "environ/environ.py",
+      "resolved_file": "/django-environ/environ/environ.py",
+      "cwd": "/django-environ",
+      "cwd_source": "preceding result footer",
+      "range": [
+        639,
+        738
+      ],
+      "range_basis": "displayed",
+      "displayed_range": [
+        639,
+        738
+      ],
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "open environ/environ.py 654 (bounds inferred from output)"
+    },
+    {
+      "id": 2,
+      "source": {
+        "index": 4,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 5,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "edit",
+      "phase": "P",
+      "command": "edit 654:654\n        cls.ENVIRON[key] = str(val)\nend_of_edit",
+      "file": "/django-environ/environ/environ.py",
+      "resolved_file": "/django-environ/environ/environ.py",
+      "cwd": "/django-environ",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "failure",
+      "evidence": "Editor rejected line 654 change with F821 errors."
+    },
+    {
+      "id": 3,
+      "source": {
+        "index": 6,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 7,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "command": "scroll_up",
+      "file": "/django-environ/environ/environ.py",
+      "resolved_file": "/django-environ/environ/environ.py",
+      "cwd": "/django-environ",
+      "cwd_source": "preceding result footer",
+      "range": [
+        541,
+        640
+      ],
+      "range_basis": "displayed",
+      "displayed_range": [
+        541,
+        640
+      ],
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "scroll_up /django-environ/environ/environ.py (bounds inferred from output)"
+    },
+    {
+      "id": 4,
+      "source": {
+        "index": 8,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 9,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "command": "scroll_up",
+      "file": "/django-environ/environ/environ.py",
+      "resolved_file": "/django-environ/environ/environ.py",
+      "cwd": "/django-environ",
+      "cwd_source": "preceding result footer",
+      "range": [
+        443,
+        542
+      ],
+      "range_basis": "displayed",
+      "displayed_range": [
+        443,
+        542
+      ],
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "scroll_up /django-environ/environ/environ.py (bounds inferred from output)"
+    },
+    {
+      "id": 5,
+      "source": {
+        "index": 10,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 11,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "other",
+      "phase": "L",
+      "command": "search_file \"setdefault\"",
+      "file": null,
+      "resolved_file": null,
+      "cwd": "/django-environ",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "unknown",
+      "evidence": "search_file \"setdefault\""
+    },
+    {
+      "id": 6,
+      "source": {
+        "index": 12,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 13,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "command": "goto 791",
+      "file": "/django-environ/environ/environ.py",
+      "resolved_file": "/django-environ/environ/environ.py",
+      "cwd": "/django-environ",
+      "cwd_source": "preceding result footer",
+      "range": [
+        776,
+        875
+      ],
+      "range_basis": "displayed",
+      "displayed_range": [
+        776,
+        875
+      ],
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "goto 791 /django-environ/environ/environ.py (bounds inferred from output)"
+    },
+    {
+      "id": 7,
+      "source": {
+        "index": 14,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 15,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "edit",
+      "phase": "P",
+      "command": "edit 791:791\n                cls.ENVIRON[key] = str(val)\nend_of_edit",
+      "file": "/django-environ/environ/environ.py",
+      "resolved_file": "/django-environ/environ/environ.py",
+      "cwd": "/django-environ",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "Editor confirmed change at line 791."
+    },
+    {
+      "id": 8,
+      "source": {
+        "index": 16,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": null,
+      "operation": "other",
+      "phase": "G",
+      "command": "submit",
+      "file": null,
+      "resolved_file": null,
+      "cwd": "/django-environ",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "unknown",
+      "evidence": "submit"
+    }
+  ],
+  "events": [
+    {
+      "study": 1,
+      "action_ids": [
+        1
+      ],
+      "label": "L",
+      "evidence": "Consecutive phase assignments.",
+      "length": 1
+    },
+    {
+      "study": 1,
+      "action_ids": [
+        2
+      ],
+      "label": "P",
+      "evidence": "Consecutive phase assignments.",
+      "length": 1
+    },
+    {
+      "study": 1,
+      "action_ids": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "label": "L",
+      "evidence": "Consecutive phase assignments.",
+      "length": 4
+    },
+    {
+      "study": 1,
+      "action_ids": [
+        7
+      ],
+      "label": "P",
+      "evidence": "Consecutive phase assignments.",
+      "length": 1
+    },
+    {
+      "study": 1,
+      "action_ids": [
+        8
+      ],
+      "label": "G",
+      "evidence": "Consecutive phase assignments.",
+      "length": 1
+    },
+    {
+      "study": 3,
+      "action_ids": [
+        3,
+        4
+      ],
+      "label": "overlap",
+      "evidence": "Paths equal: True. Requested [541, 640] and [443, 542]. Display status: overlap.",
+      "paths": [
+        "/django-environ/environ/environ.py",
+        "/django-environ/environ/environ.py"
+      ],
+      "ranges": [
+        [
+          541,
+          640
+        ],
+        [
+          443,
+          542
+        ]
+      ],
+      "shared_lines": 2,
+      "display_label": "overlap",
+      "displayed_shared_lines": 2,
+      "explicit_ranges": false,
+      "failed_request": false
+    }
+  ],
+  "protocol_version": 2,
+  "review_notes": [
+    "Read extents inferred from displayed editor windows. Actions 3 and 4 share lines 541–542.",
+    "Action 5 searches for matches without requesting a file window. Classified as inspection only.",
+    "Submit has no visible result."
+  ],
+  "first_product_edit": 7,
+  "phase_string": "LPL4PG",
+  "annotator_decisions": {
+    "read": [
+      1,
+      3,
+      4,
+      6
+    ],
+    "edit": [
+      2,
+      7
+    ],
+    "test": [],
+    "general": [
+      8
+    ],
+    "product": [
+      2,
+      7
+    ],
+    "verify": [],
+    "setup": [],
+    "unknown": [],
+    "project_test": [],
+    "reproduction_script": [],
+    "generated_test": [],
+    "boundary": 7,
+    "notes": [
+      "Read extents inferred from displayed editor windows. Actions 3 and 4 share lines 541–542.",
+      "Action 5 searches for matches without requesting a file window. Classified as inspection only.",
+      "Submit has no visible result."
+    ],
+    "overrides": {
+      "2": {
+        "file": "/django-environ/environ/environ.py",
+        "outcome": "failure",
+        "evidence": "Editor rejected line 654 change with F821 errors."
+      },
+      "7": {
+        "file": "/django-environ/environ/environ.py",
+        "outcome": "success",
+        "evidence": "Editor confirmed change at line 791."
+      },
+      "8": {
+        "outcome": "unknown"
+      }
+    }
+  }
+}

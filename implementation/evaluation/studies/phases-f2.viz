@@ -1,0 +1,3 @@
+visualize PhaseTransitions from behavioral "phases-f2" {
+    transitions * by kind;
+}

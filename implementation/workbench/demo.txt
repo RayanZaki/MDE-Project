@@ -1,0 +1,39 @@
+# Workbench demo profile.
+#
+# Only the paths listed here are exposed in the Explorer. The other workbench
+# artifacts are kept under docs/internal/archive/workbench-non-demo/.
+#
+# The order below controls the Explorer within each section.
+# The open entry selects the startup rule.
+# Remove this file to return to the unfiltered workbench.
+
+open: files/tool-phases.behavior
+
+files/tool-phases.behavior
+files/command-phases.behavior
+files/phases.behavior
+files/classify.behavior
+files/repair.behavior
+files/detectors.behavior
+files/failures.behavior
+files/phases.yaml
+
+models/tool-phases.xmi
+models/command-phases.xmi
+models/phases.xmi
+models/classify.xmi
+models/repair.xmi
+models/detectors.xmi
+models/failures.xmi
+
+visualizations/phase-distribution.viz
+visualizations/phase-by-model.viz
+visualizations/phase-by-outcome.viz
+visualizations/phase-effort.viz
+visualizations/phase-share.viz
+visualizations/phase-flow.viz
+visualizations/tool-flow.viz
+visualizations/phase-timeline.viz
+visualizations/inefficiencies.viz
+visualizations/failure-backtracks.viz
+visualizations/failures.viz

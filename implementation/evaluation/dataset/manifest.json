@@ -1,0 +1,222 @@
+[
+  {
+    "split": "development",
+    "issue": "cherrypy__cherrypy-1578",
+    "agent": "swe_agent",
+    "model": "swe-agent-llama-70b",
+    "file": "swe_agent/cherrypy__cherrypy-1578__564ee7fb37.json",
+    "resolved": "true",
+    "records": 29,
+    "run_id": "564ee7fb37",
+    "actions": 14
+  },
+  {
+    "split": "development",
+    "issue": "cherrypy__cherrypy-1578",
+    "agent": "openhands",
+    "model": "Qwen3-Coder-480B-A35B-Instruct",
+    "file": "openhands/cherrypy__cherrypy-1578__chatcmpl-b508c26f5f8b0c340801d6a17d938e39.json",
+    "resolved": "true",
+    "records": 141,
+    "run_id": "chatcmpl-b508c26f5f8b0c340801d6a17d938e39",
+    "actions": 70
+  },
+  {
+    "split": "development",
+    "issue": "iterative__dvc-3729",
+    "agent": "swe_agent",
+    "model": "swe-agent-llama-70b",
+    "file": "swe_agent/iterative__dvc-3729__b870550ae4.json",
+    "resolved": "false",
+    "records": 39,
+    "run_id": "b870550ae4",
+    "actions": 19
+  },
+  {
+    "split": "development",
+    "issue": "iterative__dvc-3729",
+    "agent": "openhands",
+    "model": "Qwen3-Coder-480B-A35B-Instruct",
+    "file": "openhands/iterative__dvc-3729__chatcmpl-d991c11159f8d04d9d79abac3fe494fc.json",
+    "resolved": "true",
+    "records": 139,
+    "run_id": "chatcmpl-d991c11159f8d04d9d79abac3fe494fc",
+    "actions": 69
+  },
+  {
+    "split": "development",
+    "issue": "just-work__fffw-68",
+    "agent": "swe_agent",
+    "model": "swe-agent-llama-70b",
+    "file": "swe_agent/just-work__fffw-68__1817f08fbc.json",
+    "resolved": "false",
+    "records": 61,
+    "run_id": "1817f08fbc",
+    "actions": 30
+  },
+  {
+    "split": "development",
+    "issue": "just-work__fffw-68",
+    "agent": "openhands",
+    "model": "Qwen3-Coder-480B-A35B-Instruct",
+    "file": "openhands/just-work__fffw-68__chatcmpl-4551978034f83e7d2f527be73c4ce8c8.json",
+    "resolved": "true",
+    "records": 131,
+    "run_id": "chatcmpl-4551978034f83e7d2f527be73c4ce8c8",
+    "actions": 65
+  },
+  {
+    "split": "evaluation",
+    "issue": "PSLmodels__microdf-219",
+    "agent": "swe_agent",
+    "model": "swe-agent-llama-70b",
+    "file": "swe_agent/PSLmodels__microdf-219__a6aff6d3f6.json",
+    "resolved": "true",
+    "records": 35,
+    "run_id": "a6aff6d3f6",
+    "actions": 17
+  },
+  {
+    "split": "evaluation",
+    "issue": "PSLmodels__microdf-219",
+    "agent": "openhands",
+    "model": "Qwen3-Coder-480B-A35B-Instruct",
+    "file": "openhands/PSLmodels__microdf-219__chatcmpl-728d8aad28efd31255fd8cc2a5563cf7.json",
+    "resolved": "true",
+    "records": 111,
+    "run_id": "chatcmpl-728d8aad28efd31255fd8cc2a5563cf7",
+    "actions": 55
+  },
+  {
+    "split": "evaluation",
+    "issue": "asottile__pyupgrade-545",
+    "agent": "swe_agent",
+    "model": "swe-agent-llama-70b",
+    "file": "swe_agent/asottile__pyupgrade-545__2c4b600210.json",
+    "resolved": "false",
+    "records": 21,
+    "run_id": "2c4b600210",
+    "actions": 10
+  },
+  {
+    "split": "evaluation",
+    "issue": "asottile__pyupgrade-545",
+    "agent": "openhands",
+    "model": "Qwen3-Coder-480B-A35B-Instruct",
+    "file": "openhands/asottile__pyupgrade-545__chatcmpl-3031edf528b4929a223d94ae0d621e02.json",
+    "resolved": "false",
+    "records": 129,
+    "run_id": "chatcmpl-3031edf528b4929a223d94ae0d621e02",
+    "actions": 64
+  },
+  {
+    "split": "evaluation",
+    "issue": "fairlearn__fairlearn-906",
+    "agent": "swe_agent",
+    "model": "swe-agent-llama-70b",
+    "file": "swe_agent/fairlearn__fairlearn-906__c7f6378f49.json",
+    "resolved": "false",
+    "records": 45,
+    "run_id": "c7f6378f49",
+    "actions": 22
+  },
+  {
+    "split": "evaluation",
+    "issue": "fairlearn__fairlearn-906",
+    "agent": "openhands",
+    "model": "Qwen3-Coder-480B-A35B-Instruct",
+    "file": "openhands/fairlearn__fairlearn-906__chatcmpl-02b773525216f135b07da92fe0adfb32.json",
+    "resolved": "true",
+    "records": 103,
+    "run_id": "chatcmpl-02b773525216f135b07da92fe0adfb32",
+    "actions": 51
+  },
+  {
+    "split": "evaluation",
+    "issue": "joke2k__django-environ-329",
+    "agent": "swe_agent",
+    "model": "swe-agent-llama-70b",
+    "file": "swe_agent/joke2k__django-environ-329__11980d7d62.json",
+    "resolved": "false",
+    "records": 17,
+    "run_id": "11980d7d62",
+    "actions": 8
+  },
+  {
+    "split": "evaluation",
+    "issue": "joke2k__django-environ-329",
+    "agent": "openhands",
+    "model": "Qwen3-Coder-480B-A35B-Instruct",
+    "file": "openhands/joke2k__django-environ-329__chatcmpl-4260f338a995b4b62b5f058deffc3394.json",
+    "resolved": "false",
+    "records": 97,
+    "run_id": "chatcmpl-4260f338a995b4b62b5f058deffc3394",
+    "actions": 48
+  },
+  {
+    "split": "evaluation",
+    "issue": "microsoft__electionguard-python-654",
+    "agent": "swe_agent",
+    "model": "swe-agent-llama-70b",
+    "file": "swe_agent/microsoft__electionguard-python-654__6ca14c52f9.json",
+    "resolved": "false",
+    "records": 35,
+    "run_id": "6ca14c52f9",
+    "actions": 17
+  },
+  {
+    "split": "evaluation",
+    "issue": "microsoft__electionguard-python-654",
+    "agent": "openhands",
+    "model": "Qwen3-Coder-480B-A35B-Instruct",
+    "file": "openhands/microsoft__electionguard-python-654__chatcmpl-ab7a19b4f3630b2ccea88d1cd7f92891.json",
+    "resolved": "false",
+    "records": 103,
+    "run_id": "chatcmpl-ab7a19b4f3630b2ccea88d1cd7f92891",
+    "actions": 51
+  },
+  {
+    "split": "evaluation",
+    "issue": "scrapy__scrapy-5118",
+    "agent": "swe_agent",
+    "model": "swe-agent-llama-70b",
+    "file": "swe_agent/scrapy__scrapy-5118__dee1a23f28.json",
+    "resolved": "false",
+    "records": 19,
+    "run_id": "dee1a23f28",
+    "actions": 9
+  },
+  {
+    "split": "evaluation",
+    "issue": "scrapy__scrapy-5118",
+    "agent": "openhands",
+    "model": "Qwen3-Coder-480B-A35B-Instruct",
+    "file": "openhands/scrapy__scrapy-5118__chatcmpl-71fc299e07a7308c70e9ed8bf02aa844.json",
+    "resolved": "false",
+    "records": 137,
+    "run_id": "chatcmpl-71fc299e07a7308c70e9ed8bf02aa844",
+    "actions": 68
+  },
+  {
+    "split": "evaluation",
+    "issue": "sqlfluff__sqlfluff-4041",
+    "agent": "swe_agent",
+    "model": "swe-agent-llama-70b",
+    "file": "swe_agent/sqlfluff__sqlfluff-4041__c0fc8196f3.json",
+    "resolved": "false",
+    "records": 49,
+    "run_id": "c0fc8196f3",
+    "actions": 24
+  },
+  {
+    "split": "evaluation",
+    "issue": "sqlfluff__sqlfluff-4041",
+    "agent": "openhands",
+    "model": "Qwen3-Coder-480B-A35B-Instruct",
+    "file": "openhands/sqlfluff__sqlfluff-4041__chatcmpl-2e00686e1172547021c6259fa8a501e3.json",
+    "resolved": "false",
+    "records": 119,
+    "run_id": "chatcmpl-2e00686e1172547021c6259fa8a501e3",
+    "actions": 59
+  }
+]

@@ -1,0 +1,92 @@
+{
+  "runs": [
+    {
+      "split": "development",
+      "issue": "just-work__fffw-68",
+      "agent": "swe_agent",
+      "model": "swe-agent-llama-70b",
+      "file": "swe_agent/just-work__fffw-68__1817f08fbc.json",
+      "resolved": "false",
+      "records": 61,
+      "run_id": "1817f08fbc",
+      "actions": 30
+    },
+    {
+      "split": "development",
+      "issue": "cherrypy__cherrypy-1578",
+      "agent": "swe_agent",
+      "model": "swe-agent-llama-70b",
+      "file": "swe_agent/cherrypy__cherrypy-1578__564ee7fb37.json",
+      "resolved": "true",
+      "records": 29,
+      "run_id": "564ee7fb37",
+      "actions": 14
+    },
+    {
+      "split": "development",
+      "issue": "iterative__dvc-3729",
+      "agent": "swe_agent",
+      "model": "swe-agent-llama-70b",
+      "file": "swe_agent/iterative__dvc-3729__b870550ae4.json",
+      "resolved": "false",
+      "records": 39,
+      "run_id": "b870550ae4",
+      "actions": 19
+    },
+    {
+      "split": "development",
+      "issue": "just-work__fffw-68",
+      "agent": "openhands",
+      "model": "Qwen3-Coder-480B-A35B-Instruct",
+      "file": "openhands/just-work__fffw-68__chatcmpl-4551978034f83e7d2f527be73c4ce8c8.json",
+      "resolved": "true",
+      "records": 131,
+      "run_id": "chatcmpl-4551978034f83e7d2f527be73c4ce8c8",
+      "actions": 65
+    },
+    {
+      "split": "development",
+      "issue": "cherrypy__cherrypy-1578",
+      "agent": "openhands",
+      "model": "Qwen3-Coder-480B-A35B-Instruct",
+      "file": "openhands/cherrypy__cherrypy-1578__chatcmpl-b508c26f5f8b0c340801d6a17d938e39.json",
+      "resolved": "true",
+      "records": 141,
+      "run_id": "chatcmpl-b508c26f5f8b0c340801d6a17d938e39",
+      "actions": 70
+    },
+    {
+      "split": "development",
+      "issue": "iterative__dvc-3729",
+      "agent": "openhands",
+      "model": "Qwen3-Coder-480B-A35B-Instruct",
+      "file": "openhands/iterative__dvc-3729__chatcmpl-d991c11159f8d04d9d79abac3fe494fc.json",
+      "resolved": "true",
+      "records": 139,
+      "run_id": "chatcmpl-d991c11159f8d04d9d79abac3fe494fc",
+      "actions": 69
+    }
+  ],
+  "sha256": {
+    "dataset/development/corpus.xmi": "a9fd0272b5457c6c9911673b2ee4bac28098391df92cf7cd27f9237af9b4d324",
+    "protocol.md": "16083ab6debe36441f90228b77d43b0e813cd450ec6cc640ec24a435c616eee6",
+    "dataset/development/swe_agent/just-work__fffw-68__1817f08fbc.json": "4ad70c1fc90ff00197da91af7c561a220f41e0f75649606db2e82851fb503ec0",
+    "dataset/annotation-inputs/development/1817f08fbc.json": "016ff9077726474c0e772517290e9a600d0d7f25200c26170e8fdd34edd1af58",
+    "annotations/development-v2/1817f08fbc.json": "e182512c98e97224ffc7c773e38764ae4f9e1ecdd6c5bd06f24900b72fe2136e",
+    "dataset/development/swe_agent/cherrypy__cherrypy-1578__564ee7fb37.json": "e576acc0bdd1fcb8162de63df42293e0c41ffbe9c4d494ebb8f3f4ffa34b98fe",
+    "dataset/annotation-inputs/development/564ee7fb37.json": "477dec3b235f3f49cafc7a45eea053ee08059087563965a13b79486e1edc90ff",
+    "annotations/development-v2/564ee7fb37.json": "c92ee1e90f8436fbc76f97b68d669814a615b8662d4a4c5c5de43e716a72d57a",
+    "dataset/development/swe_agent/iterative__dvc-3729__b870550ae4.json": "a357587ee84b3952da371f5d17814f6ee902d3de3fb275100ba1ff5f4e139354",
+    "dataset/annotation-inputs/development/b870550ae4.json": "1590b8929aeaa9606a0ed5e37d3ac072fd99d5764ce80b420ae24382f8b96430",
+    "annotations/development-v2/b870550ae4.json": "65c5676dedd1d5c1b22070f481c5e2641181810da2907c2be25a491e9b97b05d",
+    "dataset/development/openhands/just-work__fffw-68__chatcmpl-4551978034f83e7d2f527be73c4ce8c8.json": "928724353baba0ee2cb115c7cd3a512a99aa87d52c1178d052321dd4935d41bd",
+    "dataset/annotation-inputs/development/chatcmpl-4551978034f83e7d2f527be73c4ce8c8.json": "a947c10f98cb136b9b05c56ae233700d5268bd544b1831b3e6cbea437d190386",
+    "annotations/development-v2/chatcmpl-4551978034f83e7d2f527be73c4ce8c8.json": "429580f1f2c9bdd607da1f51995dfdb47db09fd25211d7f97c7af177731e47ff",
+    "dataset/development/openhands/cherrypy__cherrypy-1578__chatcmpl-b508c26f5f8b0c340801d6a17d938e39.json": "a9b719f1e123a86e19ffb619557c43a391008c9466743b25441715c2634bc3eb",
+    "dataset/annotation-inputs/development/chatcmpl-b508c26f5f8b0c340801d6a17d938e39.json": "3be62f09ff6d4ee56de53a39a0120c5fab2b115716be5bfe26f02bb59c0e05a8",
+    "annotations/development-v2/chatcmpl-b508c26f5f8b0c340801d6a17d938e39.json": "c067306c103b076349de686fb70a8831c690c573745e3df8587e25c4a03c59eb",
+    "dataset/development/openhands/iterative__dvc-3729__chatcmpl-d991c11159f8d04d9d79abac3fe494fc.json": "f9f2020df086d5c467d5f2e3c19fde903577a75c76ab5314df9bb68646e77439",
+    "dataset/annotation-inputs/development/chatcmpl-d991c11159f8d04d9d79abac3fe494fc.json": "9f9bc3c93bf9ff043aec1916b552f5926894cd98bdc68da612e98b2638f4c10c",
+    "annotations/development-v2/chatcmpl-d991c11159f8d04d9d79abac3fe494fc.json": "227a4be659cfe3b8eaafd3bf4f1957268f00e578be60790f2dead39d49f12a5b"
+  }
+}

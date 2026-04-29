@@ -1,0 +1,27 @@
+@startuml mapping-example
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 16
+skinparam objectBackgroundColor #CCF0E5
+object "sweCall : Action" as a {
+  tool = "dvc"
+  rawCommand = "dvc add data"
+}
+object "sweResult : Observation" as b {
+  content = "ERROR: DVC-file ..."
+  link = POSITIONAL
+}
+object "openHandsCall : Action" as c {
+  tool = "execute_bash"
+  rawCommand = "..."
+}
+object "openHandsResult : Observation" as d {
+  content = "Working in: ..."
+  link = BY_ID
+}
+a -right- b : observation
+c -right- d : observation
+a -[hidden]down- c
+b -[hidden]down- d
+@enduml

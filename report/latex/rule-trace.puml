@@ -1,0 +1,107 @@
+@startuml rule-trace
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 16
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam packageBorderColor #AAB4BC
+skinparam packageFontStyle bold
+hide circle
+package "(a) Unified input" {
+object "t : Trajectory" as t #D9E8FF {
+  runId = "run1"
+}
+object "a : Action" as a #D9E8FF {
+  index = 0
+  tool = "pytest"
+  targetPath = "src/a.py"
+}
+object "o : Observation" as o #D9E8FF {
+  index = 1
+  exitCode = 1
+}
+t *-- a : steps
+a --> o : observation
+t *-- o
+}
+package "(b) Parsed specification" {
+object "x : Transformation" as x #EAE1F4 {
+  source = UNIFIED
+  selected = [Action]
+}
+object "r : Rule" as r #EAE1F4 {
+  name = "directTest"
+}
+object "b : Binding" as b #EAE1F4 {
+  kind = "Action"
+  alias = "action"
+}
+object "v : Literal" as v #EAE1F4 {
+  value = "TEST"
+}
+object "m : Mapping" as m #EAE1F4 {
+  name = "exits"
+  file = "test-outcomes.yaml"
+}
+object "c : Condition" as c #EAE1F4 {
+  operator = EQUAL
+}
+object "p : FieldPath" as p #EAE1F4 {
+  alias = "action"
+  fields = ["tool"]
+}
+object "l : Literal" as l #EAE1F4 {
+  value = "pytest"
+}
+object "e : Assignment" as e #EAE1F4 {
+  name = "outcome"
+}
+object "k : Lookup" as k #EAE1F4 {
+  mapping = "exits"
+}
+object "q : FieldPath" as q #EAE1F4 {
+  alias = "action"
+  fields = ["observation", "exitCode"]
+}
+object "path : Assignment" as path #EAE1F4 {
+  name = "file"
+}
+object "target : FieldPath" as target #EAE1F4 {
+  alias = "action"
+  fields = ["targetPath"]
+}
+path *-- target : value
+x *-- r : rules
+r *-- path : fields
+x *-right- m : mappings
+r *-- c : conditions
+r *-- e : fields
+c *-- p : left
+c *-- l : right
+e *-- k : value
+k *-- q : keys
+r *-- b : pattern
+r *-- v : kind
+}
+package "(c) Behavioral output" {
+object "u : BehaviorTrajectory" as u #CCF0E5
+object "s : BehaviorStep" as s #CCF0E5 {
+  kind = "TEST"
+  rule = "directTest"
+}
+object "f : Field" as f #CCF0E5 {
+  name = "outcome"
+  value = "failed"
+}
+object "g : Field" as g #CCF0E5 {
+  name = "file"
+  value = "src/a.py"
+}
+u *-- s : steps
+s *-- g : fields
+s *-- f : fields
+}
+a .right.> r
+r .right.> s
+@enduml

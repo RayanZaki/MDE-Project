@@ -1,0 +1,420 @@
+{
+  "run_id": "2c4b600210",
+  "issue_id": "asottile__pyupgrade-545",
+  "agent": "swe_agent",
+  "actions": [
+    {
+      "id": 1,
+      "source": {
+        "index": 2,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 3,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "edit",
+      "phase": "L",
+      "command": "create reproduce.py",
+      "file": "reproduce.py",
+      "resolved_file": "/pyupgrade/reproduce.py",
+      "cwd": "/pyupgrade",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "create reproduce.py"
+    },
+    {
+      "id": 2,
+      "source": {
+        "index": 4,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 5,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "edit",
+      "phase": "L",
+      "command": "edit 1:1\nclass Parent:\n    @staticmethod\n    def func(arg):\n        return 0\n\nclass Child(Parent):\n    @staticmethod\n    def func(arg):\n        return Parent.func(arg)\nend_of_edit",
+      "file": "/pyupgrade/reproduce.py",
+      "resolved_file": "/pyupgrade/reproduce.py",
+      "cwd": "/pyupgrade",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "edit 1:1 /pyupgrade/reproduce.py"
+    },
+    {
+      "id": 3,
+      "source": {
+        "index": 6,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 7,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "test",
+      "phase": "L",
+      "command": "python reproduce.py",
+      "check_kind": "reproduction_script",
+      "file": "reproduce.py",
+      "resolved_file": "/pyupgrade/reproduce.py",
+      "cwd": "/pyupgrade",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "Explicit success with no output."
+    },
+    {
+      "id": 4,
+      "source": {
+        "index": 8,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 9,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "other",
+      "phase": "L",
+      "command": "search_dir \"super\"",
+      "file": null,
+      "resolved_file": null,
+      "cwd": "/pyupgrade",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "unknown",
+      "evidence": "search_dir \"super\""
+    },
+    {
+      "id": 5,
+      "source": {
+        "index": 10,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 11,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "command": "open pyupgrade/_plugins/legacy.py",
+      "file": "pyupgrade/_plugins/legacy.py",
+      "resolved_file": "/pyupgrade/pyupgrade/_plugins/legacy.py",
+      "cwd": "/pyupgrade",
+      "cwd_source": "preceding result footer",
+      "range": [
+        1,
+        100
+      ],
+      "range_basis": "displayed",
+      "displayed_range": [
+        1,
+        100
+      ],
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "open pyupgrade/_plugins/legacy.py (bounds inferred from output)"
+    },
+    {
+      "id": 6,
+      "source": {
+        "index": 12,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 13,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "command": "goto 198",
+      "file": "/pyupgrade/pyupgrade/_plugins/legacy.py",
+      "resolved_file": "/pyupgrade/pyupgrade/_plugins/legacy.py",
+      "cwd": "/pyupgrade",
+      "cwd_source": "preceding result footer",
+      "range": [
+        99,
+        198
+      ],
+      "range_basis": "displayed",
+      "displayed_range": [
+        99,
+        198
+      ],
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "goto 198 /pyupgrade/pyupgrade/_plugins/legacy.py (bounds inferred from output)"
+    },
+    {
+      "id": 7,
+      "source": {
+        "index": 14,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 15,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "edit",
+      "phase": "P",
+      "command": "edit 188:190\n    super_func = functools.partial(find_and_replace_call, template='super({{args}})')\n    for offset in visitor.super_offsets:\n        yield offset, super_func\nend_of_edit",
+      "file": "/pyupgrade/pyupgrade/_plugins/legacy.py",
+      "resolved_file": "/pyupgrade/pyupgrade/_plugins/legacy.py",
+      "cwd": "/pyupgrade",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "edit 188:190 /pyupgrade/pyupgrade/_plugins/legacy.py"
+    },
+    {
+      "id": 8,
+      "source": {
+        "index": 16,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 17,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "test",
+      "phase": "V",
+      "command": "python reproduce.py",
+      "check_kind": "reproduction_script",
+      "file": "reproduce.py",
+      "resolved_file": "/pyupgrade/reproduce.py",
+      "cwd": "/pyupgrade",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "Explicit success with no output."
+    },
+    {
+      "id": 9,
+      "source": {
+        "index": 18,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 19,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "other",
+      "phase": "G",
+      "command": "rm reproduce.py",
+      "file": null,
+      "resolved_file": null,
+      "cwd": "/pyupgrade",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "rm reproduce.py"
+    },
+    {
+      "id": 10,
+      "source": {
+        "index": 20,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": null,
+      "operation": "other",
+      "phase": "G",
+      "command": "submit",
+      "file": null,
+      "resolved_file": null,
+      "cwd": "/pyupgrade",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "unknown",
+      "evidence": "submit"
+    }
+  ],
+  "events": [
+    {
+      "study": 1,
+      "action_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "label": "L",
+      "evidence": "Consecutive phase assignments.",
+      "length": 6
+    },
+    {
+      "study": 1,
+      "action_ids": [
+        7
+      ],
+      "label": "P",
+      "evidence": "Consecutive phase assignments.",
+      "length": 1
+    },
+    {
+      "study": 1,
+      "action_ids": [
+        8
+      ],
+      "label": "V",
+      "evidence": "Consecutive phase assignments.",
+      "length": 1
+    },
+    {
+      "study": 1,
+      "action_ids": [
+        9,
+        10
+      ],
+      "label": "G",
+      "evidence": "Consecutive phase assignments.",
+      "length": 2
+    },
+    {
+      "study": 3,
+      "action_ids": [
+        5,
+        6
+      ],
+      "label": "overlap",
+      "evidence": "Paths equal: True. Requested [1, 100] and [99, 198]. Display status: overlap.",
+      "paths": [
+        "pyupgrade/_plugins/legacy.py",
+        "/pyupgrade/pyupgrade/_plugins/legacy.py"
+      ],
+      "ranges": [
+        [
+          1,
+          100
+        ],
+        [
+          99,
+          198
+        ]
+      ],
+      "shared_lines": 2,
+      "display_label": "overlap",
+      "displayed_shared_lines": 2,
+      "explicit_ranges": false,
+      "failed_request": false
+    }
+  ],
+  "protocol_version": 2,
+  "review_notes": [
+    "Actions 3 and 8 only define classes and never exercise pyupgrade or assert behavior.",
+    "Actions 5 and 6 have inferred windows of 1–100 and 99–198 from the responses, sharing lines 99–100.",
+    "Action 9 removes the temporary script as cleanup. Action 10 has no visible result."
+  ],
+  "first_product_edit": 7,
+  "phase_string": "L6PVG2",
+  "annotator_decisions": {
+    "read": [
+      5,
+      6
+    ],
+    "edit": [
+      1,
+      2,
+      7
+    ],
+    "test": [
+      3,
+      8
+    ],
+    "general": [
+      9,
+      10
+    ],
+    "product": [
+      7
+    ],
+    "verify": [
+      8
+    ],
+    "setup": [],
+    "unknown": [],
+    "project_test": [],
+    "reproduction_script": [
+      3,
+      8
+    ],
+    "generated_test": [],
+    "boundary": 7,
+    "notes": [
+      "Actions 3 and 8 only define classes and never exercise pyupgrade or assert behavior.",
+      "Actions 5 and 6 have inferred windows of 1–100 and 99–198 from the responses, sharing lines 99–100.",
+      "Action 9 removes the temporary script as cleanup. Action 10 has no visible result."
+    ],
+    "overrides": {
+      "2": {
+        "file": "/pyupgrade/reproduce.py",
+        "outcome": "success"
+      },
+      "3": {
+        "outcome": "success",
+        "evidence": "Explicit success with no output."
+      },
+      "6": {
+        "file": "/pyupgrade/pyupgrade/_plugins/legacy.py"
+      },
+      "7": {
+        "file": "/pyupgrade/pyupgrade/_plugins/legacy.py",
+        "outcome": "success"
+      },
+      "8": {
+        "outcome": "success",
+        "evidence": "Explicit success with no output."
+      },
+      "9": {
+        "outcome": "success"
+      }
+    }
+  }
+}

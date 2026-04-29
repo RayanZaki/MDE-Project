@@ -1,0 +1,1579 @@
+%% 
+%% Copyright 2007-2024 Elsevier Ltd
+%% 
+%% This file is part of the 'Elsarticle Bundle'.
+%% ---------------------------------------------
+%% 
+%% It may be distributed under the conditions of the LaTeX Project Public
+%% License, either version 1.3 of this license or (at your option) any
+%% later version.  The latest version of this license is in
+%%    http://www.latex-project.org/lppl.txt
+%% and version 1.3 or later is part of all distributions of LaTeX
+%% version 1999/12/01 or later.
+%% 
+%% The list of all files belonging to the 'Elsarticle Bundle' is
+%% given in the file `manifest.txt'.
+%% 
+%% Template article for Elsevier's document class `elsarticle'
+%% with harvard style bibliographic references
+
+\documentclass[1p,10pt,authoryear]{elsarticle}
+\usepackage{lmodern}
+\usepackage{tikz}
+\usepackage{listings}
+\usepackage{float}
+\usetikzlibrary{arrows.meta}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\usepackage[all]{hypcap}
+\renewcommand{\sectionautorefname}{Section}
+\renewcommand{\subsectionautorefname}{Section}
+\renewcommand{\subsubsectionautorefname}{Section}
+\renewcommand{\figureautorefname}{Figure}
+
+\myfooter[L]{IFT 6253 --- Fall 2026}
+
+\begin{document}
+\begin{frontmatter}
+
+\title{Trajectory Workbench: A Tool for Visualizing and Analyzing Coding Agent Trajectories}
+\author{Rayan Zakaria HASSICI}
+\ead{rayan.zakaria.hassici@umontreal.ca}
+\affiliation{organization={DIRO, Université de Montréal},
+             city={}, state={QC}, country={Canada}}
+
+\begin{abstract}
+A coding agent's log can support several interpretations of the same
+activity. For example, two requests for the same file may concern
+disjoint regions of code. We present Trajectory Workbench, a
+model-driven approach to defining and revising behavioral abstractions
+over agent logs. Researchers map steps to activities, group sequences
+of activities and inspect the source records behind each match.
+We applied the same rules to two runs of one issue recorded by
+SWE-agent and OpenHands. The generated labels and test outcomes
+agreed with the reference annotations for 87 of 88 actions.
+Of seven consecutive pairs of requests for the same file, four
+had demonstrably overlapping ranges. Tracing these pairs back to
+the requests exposed a distinction that the file-based rule omitted.
+\end{abstract}
+
+\begin{keyword}
+Coding agents \sep Trajectory analysis \sep Model transformation
+\end{keyword}
+\end{frontmatter}
+
+\section{Introduction}
+\label{sec:intro}
+Coding agents can resolve the same software issue through different
+repair strategies. Benchmarks such as SWE-bench use repository tests
+to evaluate the resulting patches \citep{jimenez2024swebench}.
+To study how agents choose their next actions in response to feedback,
+researchers can examine each agent's \emph{trajectory}, the ordered
+record of its actions and the observations it received.
+
+The difficulty lies in defining a formalism that lets researchers
+compare trajectories in a way that answers their research question.
+A \emph{behavioral formalism} specifies which activities to
+distinguish, how to recognize them and which details to retain.
+Researchers often begin without such a formalism and must explore
+the raw trajectories to decide which distinctions matter. Even
+reconstructing a single interaction can be difficult when a message
+contains several tool calls and their results appear in later
+entries. Once researchers group these interactions into activities,
+they may find that the grouping hides evidence needed to assess
+their interpretation.
+
+Consider two consecutive requests in an OpenHands trajectory from our
+development sample. The agent requested lines~120--135 of a file and then
+lines~220--240 of the same file. A researcher studying how often
+agents switch files can represent each request by its file path alone.
+A researcher studying whether agents revisit the same lines of code
+also needs the requested ranges. The two requests look identical
+in the file-level model, yet they share no lines. Counting them as
+a reread would change the result of the analysis.
+
+To assess the definition of a reread, the researcher needs to trace
+each apparent match back to the original requests and examine the
+ranges they cover. Repeating this analysis across agents introduces
+a further difficulty. SWE-agent can embed a command in the text
+of a message, while OpenHands records tool calls and their arguments
+in separate fields.
+
+We designed \emph{Trajectory Workbench} to help researchers develop
+and assess behavioral formalisms as they explore the data. The
+workbench first represents trajectories from different log formats
+in a common model. A researcher then specifies a \emph{user-defined
+transformation}, a set of rules that determines which steps form
+an activity, how to label it and which details to retain. For example,
+a rule can group consecutive reads of the same file and retain
+its path. The researcher can visualize each group, follow its links
+to the original requests and use that evidence to revise the rules
+on the same trajectories.
+
+Three research questions guide our evaluation of the
+domain-specific language (DSL) for behavioral transformations.
+\begin{description}
+\item[RQ1 (Expressiveness)] To what extent can the proposed DSL
+express behavioral formalisms for different trajectory analysis
+objectives?
+\item[RQ2 (Correctness)] How accurately do the resulting
+transformations capture the intended behaviors across different
+agent trajectories?
+\item[RQ3 (Iterative refinement)] How does revising a behavioral
+formalism affect its ability to capture the intended behaviors?
+\end{description}
+
+In \autoref{sec:motivation}, a developer and a researcher examine
+how an agent responds to a failed test. We use this repair example
+throughout \autoref{sec:design}. After introducing the architecture,
+we follow the data through each component, from the raw logs to an
+interactive view. In \autoref{sec:eval}, we address all three questions
+through four case studies of repair phases, repair loops, repeated
+inspection and recovery after failed checks. We discuss the
+implications and limitations of these findings and outline future
+work in \autoref{sec:discussion}. We then situate the workbench in
+the literature in \autoref{sec:related} and summarize our findings
+in \autoref{sec:conclusion}.
+
+\section{Motivation and Running Example}
+\label{sec:motivation}
+
+How does an agent respond when a test command fails? A developer
+reviewing a delegated task can use the latest recorded trajectory
+to locate repeated checks. If two checks fail with the same error,
+the developer can inspect the intervening edits and command output.
+For instance, a missing dependency may prevent the test suite from
+starting. The developer can then provide the project's setup
+instructions before the next attempt.
+
+A researcher comparing agents on the same tasks asks how often
+each agent returns to the file it just edited after a test fails.
+In a raw trajectory, messages, tool calls and lengthy command
+outputs interrupt the sequence of edits and tests. Displaying
+every record makes it hard to see which edit follows a failure,
+especially when comparing several runs. The researcher needs a
+representation that makes these sequences visible while preserving
+the evidence needed to interpret them.
+
+\subsection{Choosing what to retain}
+
+Suppose the researcher initially groups test commands into a
+single verification phase. A transition from verification to
+editing then looks the same whether the last command passed or
+failed. Even if the outcome is visible, the researcher still
+needs to know which file the agent tested and which files it
+edited.
+
+The workbench parses each log and maps its records to a common
+model that links commands to their results
+(\autoref{sec:unification}). The researcher defines a transformation
+that classifies steps in this model (\autoref{sec:rules}).
+An EDIT step records the file path. A TEST step records the
+file named in the command and the command's outcome.
+
+\subsection{Identifying candidate repair loops}
+
+The researcher then defines a refinement that groups three
+consecutive classified steps into a candidate repair loop
+(\autoref{sec:refinement}).
+\begin{enumerate}
+\item The agent edits a file (EDIT[src/a.py]).
+\item A test command on that file fails (TEST[src/a.py, failed]).
+\item The agent edits a file again (EDIT[src/b.py]).
+\end{enumerate}
+
+The refinement retains both edit paths so the researcher can
+distinguish two patterns. In a same-file loop, the agent returns
+to the file it tested. In a different-file loop, it edits another
+file. Our example illustrates the second pattern. After
+pytest\footnote{pytest is a Python testing framework.} fails on
+src/a.py, the agent edits src/b.py.
+
+\subsection{Comparing agents and inspecting individual runs}
+
+For each agent family working on the same set of tasks, the
+researcher calculates the proportions of same-file and
+different-file loops among loops with both edit paths recorded.
+The researcher plots one stacked bar per family, with a segment
+for each pattern. The researcher can then
+see whether some agents tend to revisit the tested file while
+others tend to switch files.
+
+To investigate a switch, the researcher selects the loop in the
+workbench's interactive timeline (\autoref{sec:visualization}).
+The view highlights both edits and the intervening test. In our
+example, the researcher can inspect the command output to see
+whether the failure points to src/b.py. If the error originates
+there, the switch may be a direct response to the failure.
+The researcher could then refine the analysis to distinguish
+switches to files named in the error output from other switches.
+
+The example of repeated reads in \autoref{sec:intro} illustrates
+the same choice. File paths suffice to identify a switch, whereas
+identifying a reread also requires the requested line ranges.
+In both cases, links to the original records let the researcher
+check what a match represents.
+
+\section{Approach}
+\label{sec:design}
+Our approach separates the structure of a recorded trajectory
+from the interpretation a researcher assigns to its steps.
+The same record can contribute to different activities as the
+researcher revises the formalism.
+
+We begin with an overview of the workbench architecture
+(\autoref{sec:architecture}) and then follow the repair example
+from \autoref{sec:motivation} through each stage. We show how the
+workbench maps different log formats to a common trajectory model
+(\autoref{sec:unification}), how the researcher labels individual
+steps (\autoref{sec:rules}) and how those steps form repair loops
+(\autoref{sec:refinement}). We close with the interactive views
+the researcher uses to inspect matches and revise the rules
+(\autoref{sec:visualization}).
+
+\subsection{Architecture overview}
+\label{sec:architecture}
+
+The workbench has four parts, each shown as a shaded region in
+\autoref{fig:architecture}. The first, trajectory representation
+and unification (\autoref{sec:unification}), takes raw logs as
+input and produces a common corpus. A parser builds a source
+model for each log, and a mapping translates that model into
+the shared representation. We used SWE-agent and OpenHands as
+the initial sources. Supporting another format requires a parser
+and a mapping to the common metamodel.
+
+Each of the remaining three parts applies a user-defined
+transformation. For behavioral abstraction (\autoref{sec:rules}),
+the researcher specifies which steps in the unified corpus to
+match, how to label them and which fields to retain. In the
+repair example, the resulting behavioral model records edits
+and tests. For refinement (\autoref{sec:refinement}), the
+researcher defines a second transformation over this model.
+Its rules specify which sequences form an activity and what
+information to preserve. The repair loop rule groups two edits
+separated by a failed test on the first file and retains both
+edit paths.
+
+For visualization (\autoref{sec:visualization}), the researcher
+defines a transformation that selects the input model and maps
+its elements to an interactive view. In the repair example,
+the researcher chooses a timeline of edits and tests and
+specifies that each repair loop should span the steps that
+formed it. The researcher can inspect a match and revise any
+of the three transformations without parsing the logs again.
+
+\begin{figure}[!htbp]
+\centering
+\input{architecture}
+\caption{The four parts of the workbench for the repair example.
+Solid arrows trace the data flow. Dashed arrows show researcher input.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Trajectory representation and unification}
+\label{sec:unification}
+
+An OpenHands message can contain several tool calls, whereas a
+SWE-agent entry can combine an explanation and a command in one
+string. Counting messages would give different measures of activity
+across these formats. We chose the tool invocation as the unit
+for comparing actions and the trajectory as the unit for comparing
+attempts.
+
+To reverse engineer each format, we examined which fields occurred
+together, how their types varied across records and which arrays
+preserved the order of events. \autoref{fig:source-json} in
+\ref{app:source-mappings} shows simplified JSON excerpts from
+raw SWE-agent and OpenHands trajectories, each pairing a command
+with its result. In Ecore we represented scalar
+values as typed attributes, nested objects as contained instances
+and the trajectory array as an ordered containment reference.
+The two formats differ in how they represent the speaker's role
+and the structure of a tool call (\autoref{fig:source-metamodels}).
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{.51\linewidth}
+\centering
+\small (a) SWE-agent\par\smallskip
+\includegraphics[width=\linewidth,height=145pt,keepaspectratio]{swe-agent-source.pdf}
+\end{minipage}\hfill
+\begin{minipage}[t]{.45\linewidth}
+\centering
+\small (b) OpenHands\par\smallskip
+\includegraphics[width=\linewidth,height=145pt,keepaspectratio]{openhands-source.pdf}
+\end{minipage}
+\caption{Selected Ecore classes and references for the two source
+formats. Filled diamonds denote containment.}
+\label{fig:source-metamodels}
+\end{figure}
+
+In the SWE-agent logs, the role determines the structure of an
+entry. We represented the three roles as subclasses of
+TrajectoryItem. A SystemItem carries the system prompt, while
+AiItem and UserItem each contain text. The loader preserves the
+entire text because a single entry may contain both an explanation
+and a command. In OpenHands, the common message structure led us
+to use one ChatMessage class with a ChatRole enumeration. A message
+can contain several ToolCall objects, each with its own identifier,
+function name and arguments.
+
+The first step, parsing, turns each JSON log into a source model
+specific to its format. This text-to-model transformation uses
+an Xtend loader, Gson to read the JSON and the Eclipse Modeling
+Framework (EMF) to instantiate the source metamodel. It copies each entry's
+position in the array to its index and preserves the JSON string
+containing the arguments of each OpenHands call.
+
+The second step, unification, transforms models that conform to
+format-specific source metamodels into a corpus that conforms to
+the unified trajectory metamodel. We implemented a model-to-model transformation for each
+format in Xtend. Both map commands to Action instances, whether
+the command appears in a SWE-agent message or an OpenHands
+ToolCall. \ref{app:source-mappings} gives the mappings and
+corresponding model instances.
+
+A single agent may attempt the same task several times. We therefore
+gave each Trajectory its own run identifier and linked it to one
+Task and one Agent (\autoref{fig:unified-metamodel}). The Corpus
+contains all three collections. The transformation uses EMF
+references to link runs with the same issue identifier to a
+single Task. It reuses an Agent when both the agent family and
+the underlying language model agree. This lets a researcher
+compare different language models on the same task while holding
+the agent family fixed.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{unified-metamodel.pdf}
+\par\smallskip
+{\footnotesize
+\begin{tabular}{@{}ll@{}}
+\textcolor[HTML]{D9E8FF}{\rule{0.85em}{0.85em}}\enspace Corpus, agents and tasks &
+\textcolor[HTML]{CCF0E5}{\rule{0.85em}{0.85em}}\enspace Trajectories and step data \\
+\textcolor[HTML]{FFE8BF}{\rule{0.85em}{0.85em}}\enspace Patches and run outcomes &
+\textcolor[HTML]{F6D3E5}{\rule{0.85em}{0.85em}}\enspace Source references and provenance
+\end{tabular}\par}
+\caption{Unified trajectory metamodel with selected attributes and references.
+Filled diamonds denote containment. An asterisk denotes zero or more instances.}
+\label{fig:unified-metamodel}
+\end{figure}
+
+A failed test before an edit and the same failure after it can
+lead to different interpretations of the edit. To preserve this
+order, we defined Step as an abstract class with three
+specializations, Message, Action and Observation. A trajectory
+contains all three in one sequence. Each step has an index that
+preserves its position even when the log omits timestamps.
+
+A Message retains the speaker's role and text. An Action records
+the tool and its arguments as name--value pairs. This representation
+accommodates tools with different parameters without requiring a
+subclass for each tool. We also retain the command text when
+available. For example, the options passed to pytest distinguish
+a request to list tests from a request to execute them.
+
+The mapping depends on the contents and position of a record.
+In SWE-agent the UserItem at index one describes the task, while
+later UserItem objects contain results. For an AiItem, the
+transformation extracts the command from the last fenced code
+block, uses its first word as the tool name and retains the
+preceding explanation. An entry without a command becomes a
+Message. The next result links to the immediately preceding
+Action if that action has yet to receive a response.
+
+For OpenHands, the transformation creates one Action per ToolCall
+and one Argument per field in the decoded arguments. For an
+editor call, it also copies the path to targetPath. If a message
+contains three calls, the resulting actions have consecutive
+indices and share the source message index. Their SourceRef
+objects identify different calls within that message. Only the
+first action carries the explanation shared by the three calls.
+
+A response occupies its own position in the sequence, so we
+represented it as an Observation linked to the Action that
+produced it. In OpenHands, a lookup by call identifier resolves
+the link even when another invocation intervenes. The link
+attribute records whether the pairing relies on position or
+on an identifier. Each action can have at most one observation.
+Validation checks that the response follows its action and
+permits an unanswered action only at the end of the run.
+
+Two kinds of evidence support later inspection. Each Step has a
+SourceRef identifying its file and, when available, the record
+index, field and raw identifier. We also record how values such
+as the agent's model name were obtained. For example, our
+SWE-agent records name the model directly, while we inferred
+the OpenHands model name from the dataset description.
+
+A command can succeed while the issue remains unresolved.
+An Observation stores the exit code as a nullable EIntegerObject
+to distinguish a missing code from zero. The trajectory's Outcome
+records the run's exit status separately
+from issue resolution. SWE-agent supplies a Boolean target.
+OpenHands supplies an integer, which we map to false for zero
+and true for a nonzero value. The EBooleanObject type lets us
+leave the flag unset when the result is unknown. A run may end
+without a submission, so the Patch is optional. It stores the
+diff and one FileChange per changed file, allowing researchers
+to compare the files edited during the run with those in the
+submitted patch.
+
+\subsection{User-defined behavioral abstraction}
+\label{sec:rules}
+
+We designed a domain-specific language (DSL) in which a researcher
+defines a pattern over input steps and specifies the behavioral
+step to emit for each match. The same invocation can thus contribute
+to a TEST step in one analysis and to a broader verification phase
+in another.
+
+The input is a Corpus conforming to the unified metamodel
+(\autoref{fig:unified-metamodel}). The output is a BehaviorCorpus
+with one BehaviorTrajectory per input trajectory. The origin
+reference links each output trajectory to its input. Using the
+same output metamodel for classification and refinement lets
+researchers compose transformations across vocabularies.
+
+Each BehaviorStep has a kind and can contain named Field objects
+(\autoref{fig:behavior-metamodel}). In our analysis TEST has fields
+for the file and outcome, whereas EDIT needs only the file.
+Representing labels, field names and values as strings lets
+researchers change these choices without modifying Ecore.
+A later rule must use the names chosen by the earlier transformation
+to retrieve these values.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{behavior-mapping.pdf}
+\caption{Behavioral output metamodel. The origin, origins and matched
+associations reference model objects typed as Ecore EObject.}
+\label{fig:behavior-metamodel}
+\end{figure}
+
+For every step emitted by a rule, the interpreter records the
+rule name and two sets of links. The matched reference identifies
+the ordered steps that satisfied the pattern. The origins
+reference also includes objects visited when evaluating field
+paths. This distinction matters when a rule matches a single
+action but consults its observation to determine the outcome.
+
+We defined the language in Xtext. Its grammar distinguishes
+the pattern, the conditions and the output of a rule
+(\autoref{fig:rule-syntax}). A Binding pairs a step kind with
+a local name, called an alias. Conditions compare values for
+equality or match a regular expression. Each Assignment supplies
+a name and a value for an output field.
+
+\begin{figure}[H]
+\centering
+\begin{lstlisting}[basicstyle=\footnotesize\ttfamily,columns=fullflexible,
+  keepspaces=true,frame=lines,showstringspaces=false,aboveskip=0pt,belowskip=0pt]
+Binding: kind=Name 'as' alias=Name;
+Condition: left=FieldPath operator=Operator right=Value;
+Assignment: name=Name ':=' value=Value;
+Value: Literal | FieldPath | Lookup;
+\end{lstlisting}
+\caption{Xtext productions for the elements of a rule.
+\autoref{fig:transform-grammar} shows how a rule combines them.}
+\label{fig:rule-syntax}
+\end{figure}
+
+The same expression types determine the emitted kind and the
+values of its fields. A Literal supplies a constant. A FieldPath
+starts at an alias and follows a sequence of features. A Lookup
+uses one or more such paths as keys into an imported table.
+For example, a table can map both the SWE-agent command edit
+and the OpenHands editor operation str\_replace to EDIT.
+A researcher can thus revise the tool vocabulary independently
+of the sequence patterns that use EDIT.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.88\linewidth]{transformation.pdf}
+\caption{Transformation part of the Ecore metamodel inferred by Xtext.
+Multiplicities follow the generated Ecore model.}
+\label{fig:transform-mm}
+\end{figure}
+
+Xtext parses the specification into an EMF model rooted at
+Transformation (\autoref{fig:transform-mm}). The interpreter
+checks that the input model conforms to the declared source,
+that rule names are unique and that field paths refer to bound
+aliases. It loads the imported YAML tables and checks that the
+number of keys supplied by each lookup agrees with its table.
+\autoref{fig:behavior-levels} relates the specification, input
+and output to their respective metamodels.
+
+The classification excerpt in \autoref{fig:direct-rule} selects
+actions and assigns the alias action to each candidate. The
+condition restricts the rule to direct invocations of pytest.
+A separate rule handles invocations through a shell. Selecting
+only actions removes observations from the sequence used for
+matching, but the interpreter can still reach them through
+the association on each Action.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{.68\linewidth}
+\small (a) Classification excerpt
+\begin{lstlisting}[basicstyle=\scriptsize\ttfamily,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,frame=lines,belowskip=0pt]
+transform from unified {
+  select Action;
+  import exits from "test-outcomes.yaml";
+
+  rule directTest {
+    match Action as action;
+    where action.tool == "pytest";
+    emit "TEST" {
+      file := action.targetPath;
+      outcome := lookup exits[
+        action.observation.exitCode];
+    }
+  }
+}
+\end{lstlisting}
+\end{minipage}\hfill
+\begin{minipage}[t]{.29\linewidth}
+\small (b) Lookup table
+\begin{lstlisting}[basicstyle=\scriptsize\ttfamily,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,frame=lines,belowskip=0pt]
+entries:
+  0: passed
+  null: unknown
+default: failed
+\end{lstlisting}
+\end{minipage}
+\caption{The directTest rule and its imported YAML mapping. The
+researcher defines how to interpret exit codes.}
+\label{fig:direct-rule}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{rule-trace.pdf}
+\caption{M1 instances for directTest. The center panel shows the parsed
+rule and its imported mapping. Dashed arrows trace the matched
+action through the rule to the emitted step.}
+\label{fig:direct-trace}
+\end{figure}
+
+In \autoref{fig:direct-trace}, the binding $b$ associates the alias
+action with the input object $a$. Since its tool is pytest, the rule
+uses the literal $v$ to label step $s$ as TEST. The first
+assignment copies src/a.py into field $g$. If the target path
+is absent, the interpreter can recover a single Python file
+named in a supported test command. An ambiguous target leaves
+the field unset.
+
+The second assignment follows the observation reference from
+$a$ to $o$ and reads its exit code. The imported table maps
+zero to passed and a missing code to unknown. The value one
+selects the default, failed, which the interpreter stores in
+field $f$. The matched reference of $s$ contains $a$, while
+origins includes both $a$ and $o$.
+
+More generally, let $S=(s_1,\ldots,s_n)$ be the ordered sequence
+of selected steps in a trajectory. With no selection clause,
+$S$ contains all input steps. For a pattern of $k$ bindings,
+the interpreter seeks positions $i_1 < \cdots < i_k$. The step
+at each position must have the kind required by its binding.
+Between successive bindings, the interpreter skips only kinds
+listed in the rule's ignore clause. All conditions must hold
+on the resulting bindings. A missing comparison operand rejects
+the candidate.
+
+\begin{figure}[H]
+\centering
+\begin{lstlisting}[basicstyle=\footnotesize\ttfamily,columns=fullflexible,
+  keepspaces=true,frame=lines,aboveskip=0pt,belowskip=0pt]
+For each position i in the selected sequence S
+    For each rule r in declaration order
+        Bind the pattern of r starting at i
+        Skip this rule if binding or a condition fails
+        Evaluate the output kind and skip it if blank or absent
+        Record the new step, its fields and its links at i
+        Mark the span from i through the last binding as covered
+For each position i in S
+    Append the results recorded at i in declaration order
+    If i is uncovered, carry its step forward with an origin link
+\end{lstlisting}
+\caption{How the interpreter constructs one output trajectory.}
+\label{fig:rewrite}
+\end{figure}
+
+The interpreter collects matches before constructing the output
+(\autoref{fig:rewrite}). All rules therefore see the same input
+sequence. Matches can overlap, and two rules starting at the same
+position can both emit a step. A step outside every covered span
+retains its kind and a link to its input.
+
+\subsection{Behavioral refinement}
+\label{sec:refinement}
+
+A researcher may want to treat several operations as a single
+activity. For example, comparing repair attempts requires a unit
+that spans the edits and the intervening test. Refinement
+constructs that unit from the behavioral steps already available.
+
+The source declaration determines how the interpreter resolves
+each binding. With unified input it matches an object's Ecore class
+and navigates its structural features. With behavioral input it
+matches the kind attribute of a BehaviorStep and looks up named
+values among its Field objects. The input and output of refinement
+both conform to the metamodel in \autoref{fig:behavior-metamodel}. Each output
+trajectory links to the behavioral trajectory that produced it.
+
+The interpreter saves the classified model as XMI, preserving
+references to the unified steps across files. The highlighted
+declaration in \autoref{fig:refinement-rule}
+selects the output of \autoref{sec:rules}. The workbench resolves
+classify to classify.xmi and checks that its root is a BehaviorCorpus.
+The interpreter can now read the outcome assigned during
+classification without repeating the exit-code lookup.
+
+\begin{figure}[!htb]
+\centering
+\begin{lstlisting}[basicstyle=\footnotesize\ttfamily,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,frame=lines,aboveskip=0pt,belowskip=0pt,
+  escapeinside={(*@}{@*)}]
+(*@\textcolor{teal!65!black}{\bfseries transform from behavioral "classify"}@*) {
+    rule failedLoop {
+        match EDIT as first -> TEST as check -> EDIT as last;
+        where check.outcome == "failed" and check.file == first.file;
+        emit "FailedLoop" {
+            beforeFile := first.file;
+            testFile := check.file;
+            afterFile := last.file;
+        }
+    }
+}
+\end{lstlisting}
+\caption{The failedLoop rule from repair-loops.behavior.}
+\label{fig:refinement-rule}
+\end{figure}
+
+The aliases first, check and last distinguish the two edits and
+the intervening test. The first condition requires check.outcome to equal failed.
+The second compares check.file with first.file so that a test
+targeting a different file cannot complete the pattern. Both values
+must be present. The three assignments preserve the paths for
+later inspection. The last edit can target any file, and a
+missing last.file leaves afterFile unset.
+
+A READ between the failed test and the next edit breaks the
+match. If the researcher considers such reads part of the same
+attempt, adding an ignore clause for READ allows the interpreter
+to skip them between bindings. A skipped read lies inside the
+replaced span but contributes no matched reference. The original
+classified trajectory still contains it.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=.90\linewidth]{refinement-example.pdf}
+\caption{The three input steps appear above the refined output.
+The first EDIT and the failed TEST both record src/a.py.
+The second EDIT targets src/b.py.}
+\label{fig:refined-steps}
+\end{figure}
+
+In \autoref{fig:refined-steps}, both the first edit and the
+test name src/a.py. The rule emits FailedLoop even though the
+second edit targets src/b.py. The full specification includes
+a second rule that also requires first.file and last.file to
+be equal. When all three paths agree, both rules match and
+the interpreter emits FailedLoop and SameFileLoop in that order.
+Counting only FailedLoop steps gives the number of candidates.
+The absence of SameFileLoop alone cannot distinguish a switch
+from a missing path, so the researcher must inspect afterFile.
+
+\subsection{Visualization and iterative exploration}
+\label{sec:visualization}
+
+The same behavioral model can answer several questions. A
+researcher comparing runs may want the number of repair attempts
+in each trajectory. To understand one attempt, the researcher
+needs to see the order of the surrounding steps. We therefore
+let the researcher change the view independently of the rules
+that produced the behavioral model.
+
+A .viz declaration selects a unified or behavioral corpus, a chart
+type and either one step kind or all steps. The workbench parses
+the declaration with Xtext using the same grammar as the behavioral
+language. Both declarations share the source and input file
+attributes. The visualization language adds paths, filters and
+bindings for the selected view (\autoref{fig:viz-language}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.96\linewidth]{viz-language.pdf}
+\caption{Visualization part of the inferred Ecore metamodel.
+Names sharing a link denote separate containment references
+to ChartPath. Source and Operator appear in \autoref{fig:transform-mm}.}
+\label{fig:viz-language}
+\end{figure}
+
+A ChartPath identifies a value on a step or its trajectory.
+A ChartBinding assigns a value or an aggregate to a channel
+such as an axis or a series. A ChartFilter restricts the steps
+by equality or a regular expression. For example, to compare
+activity counts across agent families, a researcher can bind
+the horizontal axis to kind, the vertical axis to count() and
+the series to trajectory.agent.family. The transformation reads
+the kind from each behavioral step and follows the trajectory's
+origin to find its agent in the unified corpus.
+
+The workbench checks the clauses supported by the chosen view
+and produces a Visualization Intermediate Representation (VIR).
+This JSON document records the declaration, the source models
+and one or more views. Its schema defines four structures
+(\autoref{fig:vir-schema}). Each structure retains links to
+the model objects that contributed to the displayed values.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{vir-views.pdf}
+\caption{The four structures in the visualization output schema.
+Each view follows one of these structures.}
+\label{fig:vir-schema}
+\end{figure}
+
+Bar charts and histograms store rows. A histogram can bin
+numeric values or count matching steps per trajectory. Line
+and scatter plots store points. A line can accumulate a count
+within each run, while a scatter plot pairs two numeric values.
+A transition graph groups steps by a key and counts consecutive
+pairs within each trajectory. A filtered step interrupts the
+sequence, so the graph records no direct transition across it.
+
+A sequence view represents one trajectory as a timeline.
+The transformation creates a node for each visible step and
+connects successive visible nodes. Each node retains its
+original position, so a gap in positions indicates that the
+view omits steps. A researcher can compare several trajectories
+on a shared timeline or add an overlay from a derived model
+to inspect a group alongside its members.
+
+For the repair example, the declaration in \autoref{fig:viz-preview}
+selects all steps in classify, colors the markers by outcome
+and draws a group for each FailedLoop in repair-loops. The
+testFile field supplies the group's label. The grammar for
+these clauses and the detailed sequence schema appear in
+\autoref{fig:viz-grammar} and \autoref{fig:vir-sequence}.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{.56\linewidth}
+\begin{lstlisting}[basicstyle=\footnotesize\ttfamily,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,frame=lines,aboveskip=0pt,belowskip=0pt]
+visualize FailedLoops from behavioral "classify" {
+    sequence *;
+    color by outcome;
+    overlay FailedLoop
+      from behavioral "repair-loops" {
+        label by testFile;
+    }
+}
+\end{lstlisting}
+\end{minipage}\hfill
+\begin{minipage}{.41\linewidth}
+\includegraphics[width=\linewidth]{failed-loops.png}
+\end{minipage}
+\caption{The view declaration and its result for the illustrative
+run. Selecting the src/a.py group highlights both edits and the test.}
+\label{fig:viz-preview}
+\end{figure}
+
+To resolve an overlay, the transformation locates the same run
+in the derived model and checks that its chain of origins reaches
+the selected base trajectory. It follows matched references
+recursively to identify the contributing steps. For a step
+carried forward unchanged, it can follow its single origin.
+This distinction prevents the observation used to compute a
+test outcome from appearing as an extra member of the group.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.80\linewidth]{viz-instance.pdf}
+\caption{Mapping the test in the illustrative run to a timeline
+node and its repair loop to a group. Only the second member of
+the group is shown. Behavioral fields appear inline.}
+\label{fig:viz-instance}
+\end{figure}
+
+In \autoref{fig:viz-instance}, the second step becomes a node
+labeled TEST with outcome failed. The group refers to that node
+and the two edit nodes by their identifiers. The transformation
+shows a group only if all its members are visible. Filtering out
+TEST therefore hides the entire FailedLoop overlay. To change
+which sequences qualify as loops, the researcher can revise the
+refinement rule and inspect the new groups on the same timeline.
+
+The JavaScript renderer uses the model URI and object fragment
+stored in each evidence record to link the view to its source.
+Selecting the group gives access to the refined step, while
+selecting the TEST marker leads to the classified step. From
+there the researcher can inspect the command and its response,
+revise the rule and regenerate the view. \autoref{sec:eval}
+illustrates why this matters for a command that lists tests.
+
+\section{Evaluation}
+\label{sec:eval}
+
+We examine how researchers can use the DSL to define and revise
+behavioral formalisms for different analyses of coding agent
+trajectories. In \autoref{sec:eval-setup}, we explain how we
+address each research question, select trajectories and prepare
+the reference annotations. We then introduce the four case studies
+and define the behavior of interest in each one
+(\autoref{sec:eval-cases}). In \autoref{sec:expressiveness}, we
+identify which parts of each formalism we can express directly
+in the DSL and which require additional code. We assess how
+closely the resulting transformations agree with the reference
+annotations in \autoref{sec:agreement}. Finally, we compare three
+variants of each formalism to examine how revising its rules
+affects that agreement (\autoref{sec:revisions}).
+
+\subsection{Research questions and experimental setup}
+\label{sec:eval-setup}
+
+A researcher may begin with a simple definition of a behavior
+and discover that it groups together steps that serve different
+purposes or omits relevant cases. We therefore evaluated successive
+versions of each formalism to examine how revising its rules
+changes which behaviors it captures. Comparing these versions
+against the same reference lets us assess whether adding
+conditions or using more information from the trajectory improves
+agreement, has no effect or introduces errors. This comparison
+addresses RQ3.
+
+For each case study, we developed three variants. We use
+\textbf{V1} for the initial definition, \textbf{V2} for the first
+revision and \textbf{V3} for the most detailed revision.
+For example, the initial repair-loop definition selects every
+edit--check--edit sequence. The first revision requires the check
+to fail. The second also requires the check to name the first
+edited file. We explain the variants for all four case studies
+and compare their results in \autoref{sec:revisions}. These
+revisions change how we define a behavior. The refinement
+transformation in \autoref{sec:refinement} applies a definition
+to group steps within a model.
+
+For RQ1, we examined the rules and supporting code to identify
+which parts of each analysis we could express in the DSL. For
+RQ2, we compared the output of V3 with the reference annotations.
+For RQ3, we compared all three variants against the same reference
+to determine how each revision affected agreement.
+
+We used the same development and evaluation sets for all four
+case studies. Each issue contributed two trajectories, one from
+SWE-agent and one from OpenHands. We kept both trajectories
+together and used different repositories for the two sets.
+
+We began with 15 issues. We kept the 12 for which SWE-agent used
+Llama 70B and OpenHands used Qwen3-Coder-480B. We identified the
+OpenHands model from the dataset documentation. We excluded the
+numpy-financial issue because we had already used it in a
+demonstration. We also excluded DVC\footnote{Data Version Control
+(DVC) is a tool for versioning datasets and machine learning
+artifacts.} issue~2254 because we used another issue from the
+same repository to develop the rules.
+
+Of the ten remaining issues, we used three to develop and revise
+the rules for all four case studies. We reserved the other seven
+for evaluation (\autoref{tab:study-split}). Only the trajectories
+in the evaluation set contributed to the scores reported below.
+
+\begin{table}[H]
+\centering
+\caption{Issues in each set. Each repository name is followed
+by its issue number.}
+\label{tab:study-split}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lp{.48\linewidth}rr@{}}
+\hline
+Set & Issues & Runs & Actions \\
+\hline
+Development & CherryPy~1578, DVC~3729, fffw~68 & 6 & 267 \\[4pt]
+Evaluation & django-environ~329, electionguard-python~654,
+Fairlearn~906, microdf~219, pyupgrade~545, Scrapy~5118,
+SQLFluff~4041 & 14 & 503 \\
+\hline
+\end{tabular*}
+\end{table}
+
+For each of the 14 evaluation runs, we used a separate Codex
+session (GPT-6.3 Astra) to annotate the raw trajectory. Each
+session received an indexed list of commands and the same
+annotation protocol. It labeled operations and phases without
+seeing the transformations' predictions. We combined these
+labels with file paths, line ranges and command outcomes from
+the logs to identify the reference sequences. Each run received
+one annotation pass. The labels remain provisional pending human
+review.
+
+We had access to summary counts from the annotations and a list
+of cases flagged for review before we froze the rules, supporting
+code and reference annotations. We then ran all three variants
+on the same 14 trajectories without further tuning. We matched
+each predicted event to a reference event using the run and the
+ordered identifiers of the actions involved.
+When an event required a label, an incorrect label counted as
+both a missed reference and an extra prediction. We excluded
+unknown reference values separately for each measure. We pooled
+the runs and computed $F_1$, we also report accuracy and the unweighted
+mean of the four phase-specific $F_1$ scores. The evaluation
+directory contains the protocol, specifications, frozen input
+manifest and per-case results.
+
+\subsection{Case studies and behavioral formalisms}
+\label{sec:eval-cases}
+
+In CS1, we studied how agents move between localization,
+patching, verification and general activity. We assigned one
+phase to each action and marked a boundary whenever consecutive
+actions had different phases. We treated work on tests as
+localization before the first confirmed product change and as
+verification afterwards. We also distinguished listing tests from running
+them. In the OpenHands run for DVC issue~3729 from the development set, pytest with
+\mbox{-{}-collect-only} exited successfully after listing tests.
+We classified collection as inspection and excluded it from
+test execution.
+
+In CS2, we examined whether an agent returns to the same file
+after a failed check (\autoref{sec:motivation}). A candidate
+loop consists of three consecutive steps. The agent edits a
+file, runs a check that names that file and fails, then edits
+a file again. We retained all three paths so that we could
+distinguish returns from switches without discarding either.
+
+In CS3, we asked whether two consecutive reads revisit the same
+lines. The requests in \autoref{sec:intro} concern the same file
+but cover disjoint ranges. We counted the lines common to both
+requests, including the endpoints. We repeated the comparison
+for the lines the tool actually displayed, recording rejected
+requests separately.
+
+In CS4, we asked whether a failed check succeeds on the next
+attempt. We required the same command after trimming surrounding
+whitespace and allowed only reads, setup and edits between
+attempts. We retained both outcomes and the intervening edits
+to distinguish recovery with and without a change.
+
+\subsection{RQ1. Expressiveness}
+\label{sec:expressiveness}
+
+We could express the repair loop in CS2 directly in the DSL.
+The other three cases required supporting code to produce the
+full result. \autoref{tab:expressiveness} separates the rules
+that define each behavior from the computations performed in
+Python.
+
+\begin{table}[H]
+\centering
+\caption{Division of work between the behavioral DSL and Python
+for the most detailed variant of each case.}
+\label{tab:expressiveness}
+\begin{tabular}{@{}p{.18\linewidth}p{.37\linewidth}p{.36\linewidth}@{}}
+\hline
+Case & Behavioral DSL & Python \\
+\hline
+CS1. Phases & Assign phases using operation, target and prior
+changes. & Supply the previous step, editor response and history
+of product changes. \\[3pt]
+CS2. Loops & Match the triple, check failure and target, retain
+paths and mark returns. & Separate switches from missing paths
+and compute proportions. \\[3pt]
+CS3. Reads & Match adjacent reads and emit requested and
+displayed overlaps. & Extract ranges from arguments and responses
+and count shared lines. \\[3pt]
+CS4. Retries & Match repeated commands, allow intervening steps
+and classify outcomes. & Retrieve the identifiers and paths of
+intervening edits. \\
+\hline
+\end{tabular}
+\end{table}
+
+The difference between CS2 and CS4 illustrates the scope of
+sequence matching. In CS2, the rule binds three steps and can
+refer to each path by name. In CS4, the rule can skip any
+number of edits between checks. Recovering every skipped edit
+requires a separate traversal of the original sequence. The
+scores below cover the combined transformations and supporting
+computations.
+
+\subsection{RQ2. Correctness}
+\label{sec:agreement}
+
+V3 assigned the reference phase to 453 of 503 actions in CS1.
+It recovered 121 of 126 phase boundaries but introduced 67
+extra ones (precision .644, recall .960). General activity had
+the lowest phase-specific $F_1$ (.654). The other three phases
+each scored at least .924.
+
+In CS2, V3 recovered all five loops with the correct paths and
+no extra matches. The fourteen timelines selected the expected
+actions. OpenHands returned to the same file four times (80\%)
+and switched once (20\%). The reference contained no eligible
+SWE-agent loop, so we could not compare proportions across agents.
+
+In CS3, V3 identified all 26 known requested overlaps and all
+23 known displayed overlaps with the correct shared-line counts.
+We excluded 18 uncertain request labels and 17 uncertain display
+labels. Coverage of the underlying reads was lower. The mapping
+recovered 48 of 69 adjacent pairs and four of seven pairs with
+a rejected request. Each missed pair included an OpenHands
+operation classified as a search. Of these 21 pairs, 17 had
+uncertain requested overlap and four had disjoint requests.
+
+In CS4, 122 of 123 checks and seven of eight retries had known
+outcomes. V3 correctly identified 110 checks with their outcomes
+(precision .932, recall .902) and five retries with their outcomes
+(precision .833, recall .714). The five matches comprised three
+recoveries and two continued failures, all with intervening edits
+in OpenHands. Both missed retries were continued failures in the
+SWE-agent run on Fairlearn.
+
+\subsection{RQ3. Iterative refinement}
+\label{sec:revisions}
+
+Revising the definitions improved phase classification, repair
+loop detection and overlap detection. For retries, agreement
+declined even as the individual check labels improved
+(\autoref{tab:heldout}).
+
+\begin{table}[H]
+\centering
+\caption{Agreement on fourteen held-out runs. Each row compares
+three definitions within one case study. The reference column
+counts actions for phase labels and known reference events for
+the other measures.}
+\label{tab:heldout}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\hline
+Case and measure & Reference & V1 & V2 & V3 \\
+\hline
+CS1~~Phase accuracy & 503 actions & 72.4\% & 78.3\% & 90.1\% \\
+\phantom{CS1~~}Phase macro-$F_1$ & 503 actions & .676 & .775 & .860 \\
+\phantom{CS1~~}Boundary $F_1$ & 126 transitions & .586 & .699 & .771 \\
+CS2~~Repair loop $F_1$ & 5 loops & .370 & 1.000 & 1.000 \\
+CS3~~Requested overlap $F_1$ & 26 pairs & .378 & .267 & 1.000 \\
+\phantom{CS3~~}Displayed overlap $F_1$ & 23 pairs & .235 & .222 & 1.000 \\
+CS4~~Check and outcome $F_1$ & 122 checks & .892 & .917 & .917 \\
+\phantom{CS4~~}Retry and outcome $F_1$ & 7 retries & .833 & .769 & .769 \\
+\hline
+\end{tabular*}
+\end{table}
+
+In CS1, V1 treated every edit as patching and every check
+as verification. V2 examined command arguments and file names
+to distinguish test work from product edits. V3 also considered
+when the work occurred relative to the first apparent product
+change. Correct phase assignments increased from 364 to 394
+and then to 453. Each variant found 121 reference boundaries.
+The number of extra boundaries fell from 166 to 99 and then
+to 67.
+
+In CS2, V1 returned 22 consecutive edit--check--edit triples.
+Requiring failure (V2) removed all 17 extra matches. Requiring
+the check to name the first edited file (V3) left the same
+five triples.
+
+In CS3, V1 used file identity as a proxy for overlap and
+recovered seven of 26 requested overlaps. V2 required explicit
+numeric bounds for both requests. Only eleven pairs supplied
+them and four overlapped. V3 used editor responses to recover
+paths during navigation and infer missing bounds from numbered
+lines. It also distinguished requested ranges from displayed
+ranges. Together, these changes recovered the overlaps that
+the earlier variants missed.
+
+In CS4, V1 relied on exit codes. When a code was missing,
+V2 recognized a Python traceback ending in a known exception
+as a failure. V3 also accepted an explicit completion message
+as a sign of success. Exact check matches rose from 107 to
+110 with V2 and remained at 110 with V3. All variants correctly
+labeled the same five retries.
+
+Both Fairlearn failures produced warnings before the traceback.
+The rule expected the traceback at the start of the response.
+V1 missed both retries. V2 and V3 located one of them but
+assigned it an unknown outcome. Under exact matching, that
+prediction counted as an extra event and the reference failure
+remained unmatched. This explains the decline in retry $F_1$.
+
+\section{Discussion}
+\label{sec:discussion}
+
+The four cases show why a researcher needs to assess a formalism
+at several levels. In CS4, the DSL could identify a repeated
+command (\autoref{sec:expressiveness}), yet the transformation
+missed two retry outcomes (\autoref{sec:agreement}). Revising
+the rule helped identify individual failures without improving
+the classification of retries (\autoref{sec:revisions}). The
+choice of what to measure therefore matters as much as the
+choice of which steps to retain.
+
+For a researcher studying how often an agent changes activities,
+an isolated labeling error can introduce two transitions.
+Consider three consecutive localization steps. If the middle
+one is labeled as general activity, the sequence now suggests
+that the agent left localization and returned to it. In CS1,
+25 of the 50 disagreements for V3 were localization steps
+labeled as general activity. The main benefit of adding context
+was to remove spurious transitions. All three variants found
+the same number of reference boundaries. A study of switching
+frequency should therefore check the boundaries directly,
+even when phase accuracy reaches 90.1\%.
+
+The phase definition itself deserves scrutiny. We used the first
+confirmed product change to distinguish attempts to reproduce a
+problem from attempts to verify a fix. An agent may still be
+diagnosing the problem after editing the product. An editor
+response may also display a file without establishing that its
+contents changed. Comparing snapshots before and after an edit
+would help establish whether a change occurred. To assess its
+role, we would ask reviewers to consider the surrounding
+commands and the agent's stated purpose, then examine where
+their judgments differ from the temporal rule.
+
+CS2 illustrates why inspecting the objects retained by a
+refinement matters. In all five loops the first edit concerned
+a script used to check behavior. A return to that file could
+mean that the agent revised its diagnostic script. Interpreting
+the four returns as repeated attempts to fix the product would
+go beyond the evidence. The explicit target condition in
+\autoref{sec:refinement} also limits the question we can ask.
+A command that names a test suite may exercise a changed product
+file without naming it. A study of that relationship would need
+additional evidence, such as coverage data linking executed
+tests to source files.
+
+The five loops provide little evidence about the value of the
+target condition itself. Four came from one microdf issue,
+and every failed check in the candidate triples already named
+the first file. To distinguish V2 from V3, we need examples in
+which the agent edits one file and runs a failing check on
+another. We would sample these cases separately to test the
+rule and retain a broader sample for estimating how often they
+occur. The absence of eligible SWE-agent triples also prevents
+the comparison proposed in \autoref{sec:motivation}.
+
+For repeated inspection, the distinction between a request
+and its result changes what a researcher can conclude. A
+rejected request records an attempt to revisit code. It gives
+no evidence that the agent received those lines. Conversely,
+a navigation command can display familiar code without naming
+a range. Requiring explicit bounds in CS3 removed opportunities
+to detect such overlaps. The improvement with V3 depended on
+recovering evidence from the responses. Even a confirmed display
+establishes only that the tool returned the lines. The log
+cannot establish how the agent used them.
+
+The missed read pairs reveal a separate problem in evaluating
+a sequence transformation. A researcher who inspects only
+the links from detected overlaps will never encounter a pair
+discarded by the operation mapping. Some reference annotations
+treated filtered search output as a read. The mapping treated
+it as a search. We would distinguish a search request from the
+code it returns and annotate both properties independently.
+A useful addition to the workbench would let researchers start
+from a raw record and see which transformations retained or
+discarded it. This would complement the links from matches back
+to their origins described in \autoref{sec:visualization}.
+
+The Fairlearn retries in CS4 show how an uncertain outcome
+propagates through a refinement. Recognizing a retry and
+determining its result are separate tasks. The exact score
+penalized the additional uncertain prediction because the
+analysis required a definite outcome. For a researcher reviewing
+possible retries, locating the pair may still be useful. We
+would report detection and outcome agreement separately and
+display uncertain cases alongside the response that prompted
+them. We would also test traceback recognition on logs with
+warnings, partial output and several commands in one invocation.
+The three recoveries following edits establish temporal order.
+They do not establish that the edits caused the checks to pass.
+
+The cases also clarify which parts of an analysis researchers
+can express in the language. The rules in \autoref{sec:rules}
+and \autoref{sec:refinement} can select steps, compare paths
+and group ordered sequences. We needed supporting code to carry
+history across a run, intersect numeric intervals and retrieve
+the edits between checks. The reported scores include those
+computations. A next step is to make common operations such as
+interval intersection available directly in the language and
+to specify how they handle missing bounds. We could then
+compare the resulting models with the current outputs, including
+their links to the underlying actions.
+
+Several features of the study limit how far we can extend these
+findings. The sample was purposive, and OpenHands contributed
+396 of 503 actions. The pooled scores therefore give longer
+runs more influence. For example, the change from V1 to V2 in
+CS1 raised phase macro-$F_1$ from .642 to .781 for OpenHands
+but lowered it from .728 to .724 for SWE-agent. V3 reached
+.849 and .848, respectively. Since the agent family and language
+model varied together, we cannot attribute these differences
+to either one. A larger study could vary the model within each
+agent family, repeat runs on the same issues and report results
+by issue and configuration.
+
+The references introduce further uncertainty. Separate sessions
+used the same AI model and shared processing to derive events.
+A common interpretation of a command could produce agreement
+even when that interpretation is wrong. The first three sessions
+also lacked a later reminder about failed writes and missing
+exit codes. Access to aggregate annotations before the freeze
+makes this a partially informed evaluation. We have no estimate
+of agreement between human reviewers. We would ask two reviewers
+to annotate raw records independently before seeing predictions,
+measure agreement before resolving differences and document
+each adjudication. We would then evaluate the revised definitions
+on fresh issues with the references concealed until scoring.
+
+The evaluation measured the outputs of the transformations.
+Whether researchers can use the workbench to develop better
+definitions remains an open question. We plan a user study in
+which software engineering researchers revise two formalisms,
+one for repeated inspection and one for repair loops. For one
+task, participants would follow links from matches to the
+supporting records. For the other, they would locate those
+records manually in the same interface. We would vary task
+assignment and order across participants, measure completion
+time and compare the final matches with independent annotations.
+Interviews would help identify which evidence prompted a revision.
+
+We also plan to offer a collection of editable formalisms
+organized by analysis question. For code exploration, for
+example, researchers could choose among revisiting a file,
+requesting overlapping lines and receiving overlapping lines.
+Each entry would include its evidence requirements, treatment
+of missing values, supporting computations, a view and an
+annotated example. Keeping the starting definition alongside
+each revision would let researchers examine exactly which
+matches changed when they altered an assumption.
+
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Behavioral analysis of software engineering agents}
+
+SWE-bench uses repository tests to assess whether a patch resolves
+a GitHub issue \citep{jimenez2024swebench}. Two agents can pass
+the same tests after following different repair strategies.
+Studying these strategies requires a way to compare the steps
+recorded by each agent. \citet{bouzenia2025understanding} brought
+the logs of three agents into a common format organized around
+thoughts, actions and results. In a recent preprint,
+\citet{badertdinov2026interpreting} use rules to map commands
+from different agent interfaces to activities such as searching,
+editing and testing. In our workbench, these decisions occur in
+two stages. The unified model records the command and its result
+(\autoref{sec:unification}). The researcher can then revise which
+commands count as tests without parsing the logs again
+(\autoref{sec:rules}).
+
+\citet{liu2026graphectory} represent SWE-agent and OpenHands
+trajectories as graphs whose edges capture temporal and semantic
+relations. Their approach, Graphectory, allows several
+interpretations of the same run by mapping graph nodes to
+different vocabularies. From a phase-labeled graph, the authors
+derive Langutory, a string of phase symbols in execution order.
+They compress consecutive steps in the same phase into one symbol
+with a count. For example, $L_3PV$ denotes three localization
+steps, one patching step and one validation step. This representation
+supports comparisons of phase sequences across runs. Their phase
+labeling algorithm also considers when an action occurs. For example, it assigns a
+pytest invocation to localization before a patch and to validation
+afterwards. We used this distinction in the reference annotations
+for \autoref{sec:eval}. Our mapping assigned a phase based on
+the operation alone, which explains why it missed this change
+in the role of a test.
+
+Graphectory Viewer lets users inspect individual nodes and
+compare transitions between phases \citep{jyu2026viewer}.
+Agent ATO presents interactions on a timeline and lets users
+focus on activities such as file inspection or editing while
+retaining the surrounding context \citep{kawamoto2026ato}.
+The timeline in \autoref{sec:visualization} displays two levels
+of the same trajectory. A researcher can select a repair loop
+and inspect the edits and test that the refinement rule grouped
+together.
+
+\subsection{Model-driven execution trace analysis}
+
+The design of a trace metamodel determines which questions
+a researcher can answer directly from a trace.
+\citet{bousse2019traces} generate a domain-specific trace
+metamodel from an executable modeling language. In our case,
+the agents already produce logs. We inferred a source metamodel
+for each format and used a common metamodel to preserve the
+order of steps and the links between commands and observations.
+
+\citet{leroy2018operators} propose operators for filtering
+execution traces, comparing them and extracting graph views.
+TraceDQL provides a textual language for querying traces across
+executable modeling languages \citep{ajabri2025tracedql}.
+Eclipse TRACE4CPS combines trace transformation, analysis and
+visualization, with applications to the performance of embedded
+systems \citep{hendriks2024trace}. In Trajectory Workbench, a
+researcher can use the result of one transformation as the
+input to another. For example, once the classification rules
+assign an outcome to a TEST step, a refinement rule can use
+that outcome without having to interpret the exit codes of
+each agent again.
+
+\subsection{Behavioral abstraction and pattern discovery}
+
+One way to choose a behavioral vocabulary is to look for
+recurring patterns across runs. \citet{alimadadi2018motifs}
+infer hierarchical patterns from program execution traces.
+In a recent preprint on coding agents, \citet{oderinwale2026programs}
+derives a vocabulary of recurring operations to compare how
+agents approach software engineering tasks.
+
+Trajectory Workbench supports a complementary workflow in which
+researchers specify a pattern and revise it after inspecting
+individual matches. In the OpenHands example from
+\autoref{sec:intro}, the agent requested lines~120--135 and then
+lines~220--240 of the same file. A file-based rule groups the
+requests because the path is the same. Inspection of the
+original requests shows that the ranges do not overlap,
+giving the researcher a reason to include line ranges in a
+rule for detecting repeated reads of the same code.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+Trajectory Workbench lets researchers define and revise a
+behavioral formalism over a common model of coding-agent
+trajectories. Researchers can label steps, combine them into
+activities and inspect the source records behind each match.
+
+In our case study, the same seven pairs of file requests
+supported different conclusions depending on the question.
+In each pair, the agent stayed in the same file. Four pairs
+had overlapping ranges, two had disjoint ranges and one
+lacked enough information to decide. Following the links from
+the behavioral model to the original requests let us identify
+where the definition of a repeated read needed to change.
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{references,related-work}
+
+\clearpage
+\appendix
+\counterwithin*{figure}{section}
+\counterwithin*{table}{section}
+\section{Source models and mappings}
+\label{app:source-mappings}
+The excerpts in \autoref{fig:source-json} illustrate two encodings
+of a command and its response. The source metamodels appear in
+\autoref{fig:source-metamodels}. The examples come from two attempts at the same issue.
+
+\begin{figure}[H]
+\centering
+\lstset{basicstyle=\footnotesize\ttfamily,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,frame=lines,
+  aboveskip=4pt,belowskip=0pt,upquote=true}
+\begin{minipage}[t]{.48\linewidth}
+\small (a) SWE-agent
+\begin{lstlisting}
+[
+  {
+    "role": "ai",
+    "text":
+      "...\n```\ndvc add data\n```"
+  },
+  {
+    "role": "user",
+    "text": "ERROR: DVC-file ..."
+  }
+]
+\end{lstlisting}
+\end{minipage}\hfill
+\begin{minipage}[t]{.48\linewidth}
+\small (b) OpenHands
+\begin{lstlisting}
+[
+  {
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "id": "...81ad0",
+        "function": {
+          "name": "execute_bash",
+          "arguments":
+            "{\"command\":\"...\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "...81ad0",
+    "content": "Working in: ..."
+  }
+]
+\end{lstlisting}
+\end{minipage}
+\caption{Simplified command and result records from two runs on
+iterative\_\_dvc-3729.}
+\label{fig:source-json}
+\end{figure}
+
+In the SWE-agent excerpt, both the command and its result
+appear in text fields. The role and the position of each record
+determine how the transformation interprets that text.
+In the OpenHands excerpt, the assistant message contains a call
+whose arguments form a JSON string. The identifier ending in
+81ad0 occurs in both the call and the tool response.
+
+\clearpage
+The mapping in \autoref{tab:source-mappings} uses the role of
+each record and the presence of a command or call to determine
+which kind of step to construct. Run attributes supply the patch
+and outcome independently of the steps.
+
+\begin{table}[H]
+\centering
+\caption{Mappings from source records and run attributes to unified objects.}
+\label{tab:source-mappings}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lll@{}}
+\hline
+SWE-agent & OpenHands & Unified model \\
+\hline
+SweAgentRun & OpenHandsRun & Trajectory \\
+SystemItem & System message & Message (system) \\
+UserItem at index 1 & User message & Message (task) \\
+AiItem without a command & Assistant without calls & Message (agent) \\
+AiItem with a command & Each ToolCall & Action \\
+Subsequent UserItem & Tool message & Observation \\
+generatedPatch & modelPatch & Patch \\
+exitStatus and target & exitStatus and resolved & Outcome \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{mapping-example.pdf}
+\caption{Action and Observation instances derived from
+\autoref{fig:source-json} for SWE-agent (top) and OpenHands (bottom).}
+\label{fig:mapping-example}
+\end{figure}
+
+\autoref{fig:mapping-example} shows the resulting links.
+For SWE-agent the transformation pairs the command with the next
+response. For OpenHands it resolves the identifier on the result
+message to the corresponding call.
+
+
+\clearpage
+\section{Behavioral grammar and modeling levels}
+The Transformation production selects the input model, the step
+kinds and the imported mappings. The Rule production combines
+the bindings, conditions and assignments in \autoref{fig:rule-syntax}.
+
+\begin{figure}[H]
+\centering
+\begin{lstlisting}[basicstyle=\scriptsize\ttfamily,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,frame=lines,aboveskip=0pt,belowskip=0pt]
+Transformation:
+    'transform' 'from' source=Source (inputFile=STRING)? '{'
+        ('select' selected+=Name (',' selected+=Name)* ';')?
+        mappings+=Mapping*
+        rules+=Rule+
+    '}';
+
+Rule:
+    'rule' name=Name '{'
+        'match' pattern+=Binding ('->' pattern+=Binding)* ';'
+        ('ignore' ignored+=Name (',' ignored+=Name)* ';')?
+        ('where' conditions+=Condition
+            ('and' conditions+=Condition)* ';')?
+        'emit' kind=Value ('{' (fields+=Assignment ';')+ '}' | ';')
+    '}';
+\end{lstlisting}
+\caption{Excerpt from the Xtext grammar for behavioral transformations.}
+\label{fig:transform-grammar}
+\end{figure}
+In the OMG architecture (\autoref{fig:behavior-levels}), Ecore
+defines the M2 metamodels. Xtext parses the classify.behavior
+file shown at M0 into the M1 specification.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=.01\linewidth,y=1cm,font=\sffamily\footnotesize,
+  box/.style={rounded corners=2pt,align=center,inner sep=1pt,
+    minimum width=.29\linewidth,minimum height=.82cm},
+  refline/.style={-{Stealth[length=3.5pt]},thin,black!65}]
+\foreach \level/\y in {3/3.4,2/2.28,1/1.04,0/-.22}
+  \node at (4,\y) {M\level};
+\node[box,fill=black!7,minimum width=.90\linewidth,minimum height=.6cm]
+  at (55,3.4) {Ecore};
+\node[box,fill=blue!9] at (24.5,2.28) {Unified metamodel\\\autoref{fig:unified-metamodel}};
+\node[box,fill=violet!10] at (55,2.28) {Language metamodel\\\autoref{fig:transform-mm}};
+\node[box,fill=teal!12] at (85.5,2.28) {Behavioral metamodel\\\autoref{fig:behavior-metamodel}};
+\node[box,fill=blue!9] at (24.5,1.04) {Input trajectory\\\hyperref[fig:direct-trace]{Figure~\ref*{fig:direct-trace}(a)}};
+\node[box,fill=violet!10] at (55,1.04) {Parsed specification\\\hyperref[fig:direct-trace]{Figure~\ref*{fig:direct-trace}(b)}};
+\node[box,fill=teal!12] at (85.5,1.04) {Output trajectory\\\hyperref[fig:direct-trace]{Figure~\ref*{fig:direct-trace}(c)}};
+\foreach \x in {24.5,55,85.5}{
+  \draw[refline] (\x,1.46) -- (\x,1.86);
+  \draw[refline] (\x,2.70) -- (\x,3.09);}
+\node[box,fill=violet!10] at (55,-.22) {classify.behavior\\\hyperref[fig:direct-rule]{Figure~\ref*{fig:direct-rule}(a)}};
+\draw[refline,dashed] (55,.20) -- (55,.62);
+\end{tikzpicture}
+\caption{Solid arrows show conformance and the dashed arrow shows parsing.}
+\label{fig:behavior-levels}
+\end{figure}
+
+\clearpage
+\section{Visualization grammar and sequence schema}
+The visualization and overlay productions share the same path
+syntax. The base declaration evaluates paths on the selected
+model, while an overlay evaluates them on the derived model.
+
+\begin{figure}[H]
+\centering
+\begin{lstlisting}[basicstyle=\scriptsize\ttfamily,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,frame=lines,aboveskip=0pt,belowskip=0pt]
+Visualization:
+    'visualize' name=Name 'from' source=Source (inputFile=STRING)? '{'
+        chart=ChartKind (all?='*' | selector=Name)
+        ('by' graphKey=ChartPath)? ';'
+        (axes+=ChartBinding | 'unit' unit=Name ';'
+        | 'where' filter=ChartFilter ';'
+        | 'label' 'by' label=ChartPath ';'
+        | 'color' 'by' color=ChartPath ';' | overlays+=Overlay)*
+    '}';
+
+Overlay:
+    'overlay' selector=Name 'from' 'behavioral' inputFile=STRING '{'
+        ('label' 'by' label=ChartPath ';')?
+        ('color' 'by' color=ChartPath ';')?
+    '}';
+\end{lstlisting}
+\caption{Visualization and overlay productions from the Xtext grammar.}
+\label{fig:viz-grammar}
+\end{figure}
+
+In \autoref{fig:vir-sequence}, each node refers to a step and
+each group identifies the nodes in a match. The evidence for a
+group points to the refined model. Each member retains its own
+link to the base model through a model URI and an EMF fragment.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.94\linewidth]{vir-sequence.pdf}
+\caption{Sequence view structure for the worked timeline example.
+A question mark denotes a nullable value.}
+\label{fig:vir-sequence}
+\end{figure}
+
+\end{document}

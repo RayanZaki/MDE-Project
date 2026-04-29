@@ -1,0 +1,17 @@
+transform from behavioral "operations" {
+    rule failedLoop {
+        match EDIT as first -> TEST as check -> EDIT as last;
+        where check.outcome == "failed" and first.file == check.file;
+        emit "FailedLoop" {
+            beforeFile := first.file;
+            testFile := check.file;
+            afterFile := last.file;
+        }
+    }
+    // The equality marker is a subset of the candidate loops.
+    rule sameFile {
+        match EDIT as first -> TEST as check -> EDIT as last;
+        where check.outcome == "failed" and first.file == check.file and first.file == last.file;
+        emit "SameFileLoop";
+    }
+}

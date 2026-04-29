@@ -1,0 +1,32 @@
+@startuml behavior-mapping
+!pragma layout smetana
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 16
+skinparam classAttributeIconSize 0
+skinparam roundcorner 8
+skinparam minClassWidth 85
+skinparam linetype ortho
+hide circle
+hide empty members
+class BehaviorCorpus #D9E8FF
+class BehaviorTrajectory #CCF0E5
+class BehaviorStep #CCF0E5 {
+  kind : EString
+  rule : EString
+}
+class Field #CCF0E5 {
+  name : EString
+  value : EString
+}
+class EObject <<Ecore>> #F6D3E5
+
+BehaviorCorpus *-- "0..*" BehaviorTrajectory : trajectories
+BehaviorTrajectory *-- "0..*" BehaviorStep : steps
+BehaviorStep *-- "0..*" Field : fields
+BehaviorTrajectory --> EObject : origin [1]
+BehaviorStep --> EObject : origins [1..*]
+BehaviorStep --> EObject : matched [0..*]
+Field -[hidden]down- EObject
+@enduml

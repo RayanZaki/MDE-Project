@@ -1,0 +1,52 @@
+# 1. Introduction:
+
+1. I would mofify the start of the second paragraph to be like: 
+The diffucult lies in deciding which formalisms to create in order to compare trajectories given an intent of analysis
+
+I DON'T LIKE the dangling questions at paragraph 2 they are asked but without context it feels like they were just dropped
+
+When we say: Researchers often need to explore trajectorie sthemselves (we want to emphathise that the trajectories are raw and complex)
+
+
+I think we should introduce the term user-defined transformation in the introduction
+
+
+
+I need the last paragraph of the intro to be in a form of a storyline:
+
+
+something like: 
+> Throughout this paper, we will motivate the sollution with a set of use cases that Trajectory workbench enables in section 2,
+on section 3 we will introduce the proposed solution by giving an architectural overview, then map each component to a seprate subsection that details the data flow, we will then to evaluate on a selected set of use cases on chapter 4, have a discussion on chapter 5 about the limitations and future work, and finally reposition our contribution in the litterature in chapter 6, and conclude the work in chapter 7
+
+---
+
+
+
+2. Motication and running example:
+before talking about this: Suppose the researcher initially groups test commands into a single
+verification phase, we need to explain why he does in the first place, it's because of the comlexity of the trajectory, he can't easily visualize a complex trajectory so he has to find a suitable representation
+
+
+the repeated reads "example" in section 1 (add example)
+
+the motivation example is not complete, what does the research do with that? he needs to an analysis, he creates a histogram or a bar chart or what is suitable and identifies the patterns accross different agents for example (or maybe a better way is to define a metric and study it you decide to how to make it) it has to match the full data flow untill interactive view (so the refinement should also be talked about in the example and there should be a concrete sepration of phases that makes it more intuitive from the beggining)
+
+
+1. should have in between paranthisis (EDIT[src/a.py)])
+2. ... TEST...
+3. ....
+
+to make it clearer
+
+
+---
+
+
+Approach: 
+
+right after appraoch title, there should be a section introduction, it should explain how this section is layed out
+**Note for evaluation:**
+
+We can evaluate the suitablity of our DSL for a predifined set of analysis (maybe 4 or 5) and examine the capabilities and limitations
+

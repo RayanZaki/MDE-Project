@@ -1,0 +1,12 @@
+transform from behavioral "operations" {
+    rule assignPhase {
+        match READ as a;
+        emit "L";
+    }
+    rule search { match SEARCH as a; emit "L"; }
+    rule patch { match EDIT as a; emit "P"; }
+    rule verify { match TEST as a; emit "V"; }
+    rule setup { match SETUP as a; emit "G"; }
+    rule other { match OTHER as a; emit "G"; }
+    rule shell { match Shell as a; emit "G"; }
+}

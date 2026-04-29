@@ -1,0 +1,140 @@
+package mde.trajectory
+
+import java.util.List
+import java.util.regex.Pattern
+import org.eclipse.emf.ecore.EObject
+
+import static extension mde.trajectory.Dyn.*
+
+/** SWE-agent raw model -> unified model (section 3.1 of docs/internal/transformation-definition.md). */
+class SweAgentTransform extends TransformBase {
+	static val FENCE = Pattern.compile("(?s)```[^\\n]*\\n(.*?)```")
+
+	new(Context ctx) {
+		super(ctx)
+	}
+
+	def EObject transform(EObject run, String fileName) {
+		file = fileName
+		val agent = agent("SWE_AGENT", run.str("modelName"), Prov.OBSERVED)
+		val task = task(run.str("instanceId"), null)
+		val traj = trajectory(runIdOf(fileName), agent, task)
+		for (item : run.list("trajectory")) {
+			val raw = item.integer("index")
+			switch item.eClass.name {
+				case "SystemItem": message(traj, "SYSTEM", item.str("systemPrompt"), raw, "system_prompt")
+				case "UserItem":
+					if (raw == 1)
+						message(traj, "TASK", item.str("text"), raw, "text")
+					else
+						addObservation(traj, item, raw)
+				case "AiItem": addAction(traj, item, raw)
+			}
+		}
+		extractArguments(traj)
+		finish(traj, run.str("generatedPatch"), "generated_patch", run.str("exitStatus"),
+			run.get("target") as Boolean, "target")
+		traj
+	}
+
+	/** SWE-agent rows have no run ID; the fixture name ends with a content hash: <instance_id>__<hash>.json. */
+	private def String runIdOf(String fileName) {
+		val stem = fileName.replaceFirst("\\.json$", "")
+		stem.substring(stem.lastIndexOf("__") + 2)
+	}
+
+	// ---- stage 2-3: steps and positional links
+
+	private def void addAction(EObject traj, EObject item, Integer raw) {
+		val text = item.str("text") ?: ""
+		val m = FENCE.matcher(text)
+		var String command = null
+		var start = -1
+		while (m.find) {
+			command = m.group(1).trim
+			start = m.start
+		}
+		if (command === null || command.empty) {
+			message(traj, "AGENT", text, raw, "text")
+			warn("NO_COMMAND", raw, "ai item without a fenced command")
+			return;
+		}
+		action(traj, command.split("\\s+").get(0), command, text.substring(0, start), raw, "text", null)
+	}
+
+	private def void addObservation(EObject traj, EObject item, Integer raw) {
+		val text = item.str("text")
+		val footer = Derive.sweFooter(text)
+		val obs = observation(traj, if (footer === null) text else footer.content, raw, "text", null)
+		if (footer === null) {
+			warn("NO_FOOTER", raw, "user item without the bash-$ footer")
+		} else {
+			if (footer.openFile !== null)
+				obs.set("openFile", footer.openFile)
+			obs.set("workingDirectory", footer.workingDirectory)
+		}
+		val list = steps(traj)
+		val prev = if (list.size >= 2) list.get(list.size - 2) else null
+		if (prev !== null && prev.isKind("Action") && prev.obj("observation") === null)
+			link(prev, obs, "POSITIONAL")
+		else
+			warn("ORPHAN_RESULT", raw, "observation does not follow an action")
+	}
+
+	// ---- extract structured command arguments and paths
+
+	private def void extractArguments(EObject traj) {
+		val list = steps(traj)
+		for (i : 0 ..< list.size) {
+			val s = list.get(i)
+			if (s.isKind("Action")) {
+				val command = s.str("rawCommand")
+				arguments(s, command)
+			}
+		}
+	}
+
+	/** Extract only arguments supplied in the command; environment state stays on the observation. */
+	private def void arguments(EObject a, String command) {
+		val t = Classifier.tokens(command.split("\n").get(0))
+		val tool = a.str("tool")
+		var String target = null
+		switch tool {
+			case "open": {
+				a.argument("path", at(t, 1))
+				a.argument("line", at(t, 2))
+				target = at(t, 1)
+			}
+			case "create": {
+				a.argument("path", at(t, 1))
+				target = at(t, 1)
+			}
+			case "goto": {
+				a.argument("line", at(t, 1))
+			}
+			case "edit": {
+				a.argument("range", at(t, 1))
+			}
+			case "search_file": {
+				a.argument("term", at(t, 1))
+				a.argument("file", at(t, 2))
+				target = at(t, 2)
+			}
+			case "search_dir": {
+				a.argument("term", at(t, 1))
+				a.argument("dir", at(t, 2))
+			}
+			case "find_file": {
+				a.argument("name", at(t, 1))
+				a.argument("dir", at(t, 2))
+			}
+		}
+		if (target !== null)
+			a.set("targetPath", target)
+	}
+
+	private static def String at(List<String> t, int i) {
+		if (i < t.size) t.get(i) else null
+	}
+
+}

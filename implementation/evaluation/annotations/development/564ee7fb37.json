@@ -1,0 +1,420 @@
+{
+  "run_id": "564ee7fb37",
+  "issue_id": "cherrypy__cherrypy-1578",
+  "agent": "swe_agent",
+  "actions": [
+    {
+      "id": 1,
+      "source": {
+        "index": 2,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 3,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "other",
+      "phase": "L",
+      "file": null,
+      "range": null,
+      "range_basis": null,
+      "command": "ls -F",
+      "exit_code": null,
+      "outcome": "unknown",
+      "evidence": "Inspection or pre-change diagnosis: ls -F"
+    },
+    {
+      "id": 2,
+      "source": {
+        "index": 4,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 5,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "other",
+      "phase": "L",
+      "file": null,
+      "range": null,
+      "range_basis": null,
+      "command": "ls -F cherrypy",
+      "exit_code": null,
+      "outcome": "unknown",
+      "evidence": "Inspection or pre-change diagnosis: ls -F cherrypy"
+    },
+    {
+      "id": 3,
+      "source": {
+        "index": 6,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 7,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "other",
+      "phase": "L",
+      "file": null,
+      "range": null,
+      "range_basis": null,
+      "command": "ls -F cherrypy/lib",
+      "exit_code": null,
+      "outcome": "unknown",
+      "evidence": "Inspection or pre-change diagnosis: ls -F cherrypy/lib"
+    },
+    {
+      "id": 4,
+      "source": {
+        "index": 8,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 9,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "other",
+      "phase": "L",
+      "file": null,
+      "range": null,
+      "range_basis": null,
+      "command": "grep -r \"target URL\" cherrypy",
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "Inspection or pre-change diagnosis: grep -r \"target URL\" cherrypy"
+    },
+    {
+      "id": 5,
+      "source": {
+        "index": 10,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 11,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "other",
+      "phase": "L",
+      "file": null,
+      "range": null,
+      "range_basis": null,
+      "command": "grep -r \"URL\" cherrypy",
+      "exit_code": null,
+      "outcome": "unknown",
+      "evidence": "Inspection or pre-change diagnosis: grep -r \"URL\" cherrypy"
+    },
+    {
+      "id": 6,
+      "source": {
+        "index": 12,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 13,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "file": "/cherrypy/cherrypy/_cperror.py",
+      "range": [
+        1,
+        100
+      ],
+      "range_basis": "displayed",
+      "command": "open cherrypy/_cperror.py",
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "Inspection or pre-change diagnosis: open cherrypy/_cperror.py (bounds inferred from numbered output, review)"
+    },
+    {
+      "id": 7,
+      "source": {
+        "index": 14,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 15,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "other",
+      "phase": "L",
+      "file": null,
+      "range": null,
+      "range_basis": null,
+      "command": "grep -r \"target URL\" cherrypy/_cperror.py",
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "Inspection or pre-change diagnosis: grep -r \"target URL\" cherrypy/_cperror.py"
+    },
+    {
+      "id": 8,
+      "source": {
+        "index": 16,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 17,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "other",
+      "phase": "L",
+      "file": null,
+      "range": null,
+      "range_basis": null,
+      "command": "grep -r \"URL\" cherrypy/_cperror.py",
+      "exit_code": null,
+      "outcome": "unknown",
+      "evidence": "Inspection or pre-change diagnosis: grep -r \"URL\" cherrypy/_cperror.py"
+    },
+    {
+      "id": 9,
+      "source": {
+        "index": 18,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 19,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "file": "/cherrypy/cherrypy/_cperror.py",
+      "range": [
+        1,
+        100
+      ],
+      "range_basis": "displayed",
+      "command": "goto 1",
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "Inspection or pre-change diagnosis: goto 1 (bounds inferred from numbered output, review)"
+    },
+    {
+      "id": 10,
+      "source": {
+        "index": 20,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 21,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "file": "/cherrypy/cherrypy/_cperror.py",
+      "range": [
+        99,
+        198
+      ],
+      "range_basis": "displayed",
+      "command": "scroll_down",
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "Inspection or pre-change diagnosis: scroll_down (bounds inferred from numbered output, review)"
+    },
+    {
+      "id": 11,
+      "source": {
+        "index": 22,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 23,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "file": "/cherrypy/cherrypy/_cperror.py",
+      "range": [
+        197,
+        296
+      ],
+      "range_basis": "displayed",
+      "command": "scroll_down",
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "Inspection or pre-change diagnosis: scroll_down (bounds inferred from numbered output, review)"
+    },
+    {
+      "id": 12,
+      "source": {
+        "index": 24,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 25,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "edit",
+      "phase": "P",
+      "file": "/cherrypy/cherrypy/_cperror.py",
+      "range": null,
+      "range_basis": null,
+      "command": "edit 261:261\n            response.headers['Location'] = escape_html(self.urls[0])\nend_of_edit",
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "Product or configuration change: edit 261:261"
+    },
+    {
+      "id": 13,
+      "source": {
+        "index": 26,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 27,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "edit",
+      "phase": "P",
+      "file": "/cherrypy/cherrypy/_cperror.py",
+      "range": null,
+      "range_basis": null,
+      "command": "edit 274:274\n            msgs = [msg % (saxutils.quoteattr(u), escape_html(u)) for u in self.urls]\nend_of_edit",
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "Product or configuration change: edit 274:274"
+    },
+    {
+      "id": 14,
+      "source": {
+        "index": 28,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": null,
+      "operation": "other",
+      "phase": "G",
+      "file": null,
+      "range": null,
+      "range_basis": null,
+      "command": "submit",
+      "exit_code": null,
+      "outcome": "unknown",
+      "evidence": "Setup, planning or cleanup: submit"
+    }
+  ],
+  "events": [
+    {
+      "study": 1,
+      "action_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "label": "L",
+      "evidence": "Consecutive actions assigned to this phase.",
+      "length": 11
+    },
+    {
+      "study": 1,
+      "action_ids": [
+        12,
+        13
+      ],
+      "label": "P",
+      "evidence": "Consecutive actions assigned to this phase.",
+      "length": 2
+    },
+    {
+      "study": 1,
+      "action_ids": [
+        14
+      ],
+      "label": "G",
+      "evidence": "Consecutive actions assigned to this phase.",
+      "length": 1
+    },
+    {
+      "study": 3,
+      "action_ids": [
+        9,
+        10
+      ],
+      "label": "overlap",
+      "evidence": "[1, 100] and [99, 198] share 2 lines.",
+      "shared_lines": 2,
+      "explicit_ranges": false,
+      "paths": [
+        "/cherrypy/cherrypy/_cperror.py",
+        "/cherrypy/cherrypy/_cperror.py"
+      ],
+      "ranges": [
+        [
+          1,
+          100
+        ],
+        [
+          99,
+          198
+        ]
+      ],
+      "failed_request": false
+    },
+    {
+      "study": 3,
+      "action_ids": [
+        10,
+        11
+      ],
+      "label": "overlap",
+      "evidence": "[99, 198] and [197, 296] share 2 lines.",
+      "shared_lines": 2,
+      "explicit_ranges": false,
+      "paths": [
+        "/cherrypy/cherrypy/_cperror.py",
+        "/cherrypy/cherrypy/_cperror.py"
+      ],
+      "ranges": [
+        [
+          99,
+          198
+        ],
+        [
+          197,
+          296
+        ]
+      ],
+      "failed_request": false
+    }
+  ],
+  "review_notes": [
+    "The scroll and goto results establish displayed ranges."
+  ],
+  "first_product_edit": 12,
+  "phase_string": "L11P2G"
+}

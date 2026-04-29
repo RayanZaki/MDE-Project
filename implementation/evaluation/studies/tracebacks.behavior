@@ -1,0 +1,14 @@
+transform from behavioral "operations" {
+    // Keep known outcomes. Require a traceback ending in an exception signature.
+    rule exception {
+        match TEST as a;
+        where a.outcome == "unknown"
+          and a.checkOutput matches "(?s)Traceback [(]most recent call last[)]:.*[\\r\\n][A-Za-z_][A-Za-z_0-9.]*?(Error|Exception)(: [^\\r\\n]*)?\\s*";
+        emit "TEST" {
+            command := a.command;
+            file := a.file;
+            outcome := "failed";
+            evidence := "traceback";
+        }
+    }
+}

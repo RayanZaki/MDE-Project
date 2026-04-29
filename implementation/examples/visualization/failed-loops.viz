@@ -1,0 +1,7 @@
+visualize FailedLoops from behavioral "classify" {
+    sequence *;
+    color by outcome;
+    overlay FailedLoop from behavioral "repair-loops" {
+        label by testFile;
+    }
+}

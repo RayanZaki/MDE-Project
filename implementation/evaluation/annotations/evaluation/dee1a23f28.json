@@ -1,0 +1,402 @@
+{
+  "run_id": "dee1a23f28",
+  "issue_id": "scrapy__scrapy-5118",
+  "agent": "swe_agent",
+  "actions": [
+    {
+      "id": 1,
+      "source": {
+        "index": 2,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 3,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "command": "open scrapy/mail.py 81",
+      "file": "scrapy/mail.py",
+      "resolved_file": "/scrapy/scrapy/mail.py",
+      "cwd": "/scrapy",
+      "cwd_source": "preceding result footer",
+      "range": [
+        66,
+        165
+      ],
+      "range_basis": "displayed",
+      "displayed_range": [
+        66,
+        165
+      ],
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "open scrapy/mail.py 81 (bounds inferred from output)"
+    },
+    {
+      "id": 2,
+      "source": {
+        "index": 4,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 5,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "edit",
+      "phase": "P",
+      "command": "edit 113:113\n            msg.set_payload(body, charset=charset)\nend_of_edit",
+      "file": "/scrapy/scrapy/mail.py",
+      "resolved_file": "/scrapy/scrapy/mail.py",
+      "cwd": "/scrapy",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "File updated after adding charset to set_payload at line 113."
+    },
+    {
+      "id": 3,
+      "source": {
+        "index": 6,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 7,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "command": "goto 139",
+      "file": "/scrapy/scrapy/mail.py",
+      "resolved_file": "/scrapy/scrapy/mail.py",
+      "cwd": "/scrapy",
+      "cwd_source": "preceding result footer",
+      "range": [
+        110,
+        209
+      ],
+      "range_basis": "displayed",
+      "displayed_range": [
+        110,
+        209
+      ],
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "goto 139 /scrapy/scrapy/mail.py (bounds inferred from output)"
+    },
+    {
+      "id": 4,
+      "source": {
+        "index": 8,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 9,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "command": "goto 69",
+      "file": "/scrapy/scrapy/mail.py",
+      "resolved_file": "/scrapy/scrapy/mail.py",
+      "cwd": "/scrapy",
+      "cwd_source": "preceding result footer",
+      "range": [
+        54,
+        153
+      ],
+      "range_basis": "displayed",
+      "displayed_range": [
+        54,
+        153
+      ],
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "goto 69 /scrapy/scrapy/mail.py (bounds inferred from output)"
+    },
+    {
+      "id": 5,
+      "source": {
+        "index": 10,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 11,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "edit",
+      "phase": "P",
+      "command": "edit 85:85\n            msg = MIMENonMultipart(*mimetype.split(\"/\", 1), charset=charset)\nend_of_edit",
+      "file": "/scrapy/scrapy/mail.py",
+      "resolved_file": "/scrapy/scrapy/mail.py",
+      "cwd": "/scrapy",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "File updated at line 85."
+    },
+    {
+      "id": 6,
+      "source": {
+        "index": 12,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 13,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "edit",
+      "phase": "P",
+      "command": "edit 100:100\nend_of_edit",
+      "file": "/scrapy/scrapy/mail.py",
+      "resolved_file": "/scrapy/scrapy/mail.py",
+      "cwd": "/scrapy",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "failure",
+      "evidence": "Deletion rejected for missing indented block after line 99."
+    },
+    {
+      "id": 7,
+      "source": {
+        "index": 14,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 15,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "edit",
+      "phase": "P",
+      "command": "edit 100:100\nend_of_edit",
+      "file": "/scrapy/scrapy/mail.py",
+      "resolved_file": "/scrapy/scrapy/mail.py",
+      "cwd": "/scrapy",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "failure",
+      "evidence": "Repeated deletion rejected for syntax error."
+    },
+    {
+      "id": 8,
+      "source": {
+        "index": 16,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 17,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "edit",
+      "phase": "P",
+      "command": "edit 99:100\nend_of_edit",
+      "file": "/scrapy/scrapy/mail.py",
+      "resolved_file": "/scrapy/scrapy/mail.py",
+      "cwd": "/scrapy",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "File updated, reducing line count from 209 to 207."
+    },
+    {
+      "id": 9,
+      "source": {
+        "index": 18,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": null,
+      "operation": "other",
+      "phase": "G",
+      "command": "submit",
+      "file": null,
+      "resolved_file": null,
+      "cwd": "/scrapy",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "unknown",
+      "evidence": "submit"
+    }
+  ],
+  "events": [
+    {
+      "study": 1,
+      "action_ids": [
+        1
+      ],
+      "label": "L",
+      "evidence": "Consecutive phase assignments.",
+      "length": 1
+    },
+    {
+      "study": 1,
+      "action_ids": [
+        2
+      ],
+      "label": "P",
+      "evidence": "Consecutive phase assignments.",
+      "length": 1
+    },
+    {
+      "study": 1,
+      "action_ids": [
+        3,
+        4
+      ],
+      "label": "L",
+      "evidence": "Consecutive phase assignments.",
+      "length": 2
+    },
+    {
+      "study": 1,
+      "action_ids": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "label": "P",
+      "evidence": "Consecutive phase assignments.",
+      "length": 4
+    },
+    {
+      "study": 1,
+      "action_ids": [
+        9
+      ],
+      "label": "G",
+      "evidence": "Consecutive phase assignments.",
+      "length": 1
+    },
+    {
+      "study": 3,
+      "action_ids": [
+        3,
+        4
+      ],
+      "label": "overlap",
+      "evidence": "Paths equal: True. Requested [110, 209] and [54, 153]. Display status: overlap.",
+      "paths": [
+        "/scrapy/scrapy/mail.py",
+        "/scrapy/scrapy/mail.py"
+      ],
+      "ranges": [
+        [
+          110,
+          209
+        ],
+        [
+          54,
+          153
+        ]
+      ],
+      "shared_lines": 44,
+      "display_label": "overlap",
+      "displayed_shared_lines": 44,
+      "explicit_ranges": false,
+      "failed_request": false
+    }
+  ],
+  "protocol_version": 2,
+  "review_notes": [
+    "Reads 3 and 4 use goto. Their inferred windows share lines 110 through 153 inclusive (44 lines).",
+    "Submit has an empty result."
+  ],
+  "first_product_edit": 2,
+  "phase_string": "LPL2P4G",
+  "annotator_decisions": {
+    "read": [
+      1,
+      3,
+      4
+    ],
+    "edit": [
+      2,
+      5,
+      6,
+      7,
+      8
+    ],
+    "test": [],
+    "general": [
+      9
+    ],
+    "product": [
+      2,
+      5,
+      6,
+      7,
+      8
+    ],
+    "verify": [],
+    "setup": [],
+    "unknown": [],
+    "project_test": [],
+    "reproduction_script": [],
+    "generated_test": [],
+    "boundary": 2,
+    "notes": [
+      "Reads 3 and 4 use goto. Their inferred windows share lines 110 through 153 inclusive (44 lines).",
+      "Submit has an empty result."
+    ],
+    "overrides": {
+      "2": {
+        "outcome": "success",
+        "evidence": "File updated after adding charset to set_payload at line 113."
+      },
+      "5": {
+        "outcome": "success",
+        "evidence": "File updated at line 85."
+      },
+      "6": {
+        "outcome": "failure",
+        "evidence": "Deletion rejected for missing indented block after line 99."
+      },
+      "7": {
+        "outcome": "failure",
+        "evidence": "Repeated deletion rejected for syntax error."
+      },
+      "8": {
+        "outcome": "success",
+        "evidence": "File updated, reducing line count from 209 to 207."
+      },
+      "9": {
+        "outcome": "unknown"
+      }
+    }
+  }
+}

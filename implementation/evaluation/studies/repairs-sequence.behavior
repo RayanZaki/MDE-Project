@@ -1,0 +1,6 @@
+transform from behavioral "operations" {
+    rule triple {
+        match EDIT as first -> TEST as check -> EDIT as last;
+        emit "Candidate";
+    }
+}

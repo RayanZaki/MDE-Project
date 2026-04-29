@@ -1,0 +1,57 @@
+% Read across the source formats, then back along the behavioral pipeline.
+\begin{tikzpicture}[
+  x=1pt,y=1pt,font=\sffamily\footnotesize,
+  model/.style={fill=white,rounded corners=2pt,inner xsep=6pt,
+    minimum height=20pt,text=black!90},
+  flow/.style={draw=blue!42!black,line width=.75pt,-{Stealth[length=4pt]}},
+  action/.style={font=\sffamily\scriptsize,text=blue!42!black,inner sep=2pt},
+  input/.style={draw=teal!75!black,densely dashed,line width=.7pt,
+    -{Stealth[length=3.5pt]}}
+]
+% The shared corpus feeds abstraction. The lower row reads right to left.
+\tikzset{part/.style={font=\sffamily\footnotesize\bfseries,text=black!80}}
+\fill[blue!4!white,rounded corners=3pt] (-7,-29) rectangle (375,58);
+\fill[teal!6,rounded corners=3pt] (-7,-132) rectangle (129,-75);
+\fill[violet!6,rounded corners=3pt] (132,-132) rectangle (265,-75);
+\fill[orange!9,rounded corners=3pt] (268,-132) -- (375,-132) -- (375,-32) -- (292,-32) -- (292,-75) -- (268,-75) -- cycle;
+\node[part] at (184,46) {\ref{sec:unification} Trajectory representation and unification};
+\node[part] at (61,-121) {\ref{sec:visualization} Visualization};
+\node[part] at (198,-121) {\ref{sec:refinement} Refinement};
+\node[part] at (321,-121) {\ref{sec:rules} Behavioral abstraction};
+\foreach \y/\format in {23/A,-15/N}{
+  \begin{scope}[shift={(0,\y)},draw=black!65,line width=.6pt]
+    \draw (0,-7) -- (0,7) -- (7,7) -- (11,3) -- (11,-7) -- cycle;
+    \draw (7,7) -- (7,3) -- (11,3);
+    \draw (2,0) -- (9,0) (2,-3) -- (8,-3);
+  \end{scope}
+  \node[anchor=west] (log\format) at (13,\y) {Log \format};
+  \node[model] (source\format) at (131,\y) {Source model \format};
+  \draw[flow] (log\format.east) -- node[action,above] {Parse} (source\format.west);
+  \draw[blue!42!black,line width=.75pt] (source\format.east) -- (192,\y) -- (192,4);
+}
+% Intermediate formats share the same path into the corpus.
+\foreach \x in {27,131}{
+  \foreach \y in {1,4,7}{
+    \fill[black!70] (\x,\y) circle (.75pt);
+  }
+}
+\node[model] (corpus) at (321,4) {Unified corpus};
+\draw[flow] (192,4) -- node[action,above] {Unify} (corpus.west);
+\node[model] (behavior) at (321,-94) {Behavioral model};
+\node[model] (refined) at (180,-94) {Refined model};
+\node[model] (view) at (43,-94) {Interactive view};
+\draw[flow] (corpus.south) -- node[action,right] {Classify} (behavior.north);
+\draw[flow] (behavior.west) -- node[action,below] {Refine} (refined.east);
+\draw[flow] (refined.west) -- node[action,below] {Visualize} (view.east);
+% The actor supplies definitions at the three transformation arrows.
+\begin{scope}[shift={(180,-48)},draw=teal!75!black,line width=1pt,line cap=round]
+  \draw (0,10) circle (3.5pt);
+  \draw (0,6.5) -- (0,-3) (-7,3) -- (7,3) (-6,-12) -- (0,-3) -- (6,-12);
+  \node[below,text=teal!75!black] at (0,-12) {Researcher};
+\end{scope}
+\draw[input] (195,-45) -- node[above,text=teal!75!black] {Step labels} (320,-45);
+\draw[input,rounded corners=3pt] (194,-54) -| (249,-93);
+\draw[input,rounded corners=3pt] (171,-45) -| (111,-93);
+\node[text=teal!75!black,anchor=west] at (249,-65) {Patterns};
+\node[text=teal!75!black,anchor=east] at (111,-65) {View and scope};
+\end{tikzpicture}

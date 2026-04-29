@@ -1,0 +1,6 @@
+visualize SameFileReads from behavioral "reads" {
+    histogram SameFileRead;
+    x := count();
+    unit trajectory;
+    series := trajectory.agent.family;
+}

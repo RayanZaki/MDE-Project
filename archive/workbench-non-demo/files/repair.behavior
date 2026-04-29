@@ -1,9 +1,0 @@
-transform from behavioral "classify" {
-    rule attempt {
-        match EDIT as edit -> TEST as test;
-        emit "RepairAttempt" {
-            outcome := test.outcome;
-            file := edit.file;
-        }
-    }
-}

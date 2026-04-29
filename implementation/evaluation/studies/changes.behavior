@@ -1,0 +1,21 @@
+transform from behavioral "neighbors" {
+    // A line edit immediately after creating a test script often omits its path.
+    rule continueTest {
+        match EDIT as a;
+        where a.previousKind == "TestEdit" and a.tool == "edit";
+        emit "TestEdit";
+    }
+    // Only positive editor responses establish the boundary. Other edits remain attempts.
+    rule changed {
+        match EDIT as a;
+        where a.previousKind matches "(?!TestEdit$).*"
+          and a.response matches "(?s)(File created successfully at: |The file .+? has been edited[.]|\\[File: ).*";
+        emit "Changed";
+    }
+    rule explicitChangeAfterTest {
+        match EDIT as a;
+        where a.previousKind == "TestEdit" and a.tool matches "(?!edit$).*"
+          and a.response matches "(?s)(File created successfully at: |The file .+? has been edited[.]|\\[File: ).*";
+        emit "Changed";
+    }
+}

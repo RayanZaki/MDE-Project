@@ -1,0 +1,114 @@
+@startuml unified-metamodel
+!pragma layout smetana
+skinparam shadowing false
+!define RUN_CONTEXT #D9E8FF
+!define RUN_STEPS #CCF0E5
+!define METADATA #FFE8BF
+!define TRACEABILITY #F6D3E5
+skinparam classAttributeIconSize 0
+skinparam defaultFontSize 16
+skinparam defaultFontName Helvetica
+hide empty members
+hide circle
+class Corpus RUN_CONTEXT
+class Task RUN_CONTEXT {
+  instanceId : EString
+  repo : EString
+}
+class Agent RUN_CONTEXT {
+  family : AgentFamily
+  modelName : EString
+}
+class Trajectory RUN_STEPS {
+  runId : EString
+}
+abstract class Step <<abstract>> RUN_STEPS {
+  index : EInt
+  timestamp : EDate
+}
+class Message RUN_STEPS {
+  role : MessageRole
+  text : EString
+}
+class Action RUN_STEPS {
+  tool : EString
+  thought : EString
+  rawCommand : EString
+  targetPath : EString
+}
+class Argument RUN_STEPS {
+  name : EString
+  value : EString
+}
+class Observation RUN_STEPS {
+  content : EString
+  exitCode : EIntegerObject
+  exitCodeProvenance : Provenance
+  link : LinkKind
+}
+class SourceRef TRACEABILITY {
+  file : EString
+  itemIndex : EIntegerObject
+  field : EString
+  rawId : EString
+}
+class Patch METADATA {
+  diff : EString
+}
+class FileChange METADATA {
+  path : EString
+  changeType : ChangeType
+  linesAdded : EInt
+  linesRemoved : EInt
+}
+class Outcome METADATA {
+  rawExitStatus : EString
+  resolved : EBooleanObject
+}
+Corpus *-left- "*" Agent : agents
+Corpus *-right- "*" Task : tasks
+Corpus *-- "*" Trajectory
+Agent "1" -- "*" Trajectory
+Task "1" -- "*" Trajectory
+Trajectory *-- "0..1" Patch
+Trajectory *-- "1" Outcome
+Patch *-- "*" FileChange
+Trajectory *-right- "*" Step
+SourceRef "1" --* Step
+Step <|-- Message
+Step <|-- Action
+Step <|-- Observation
+Action "1" -right- "0..1" Observation : yields
+Action *-- "*" Argument
+
+enum AgentFamily <<enumeration>> RUN_CONTEXT {
+  SWE_AGENT
+  OPENHANDS
+}
+enum Provenance <<enumeration>> TRACEABILITY {
+  OBSERVED
+  INFERRED
+  MISSING
+}
+enum MessageRole <<enumeration>> RUN_STEPS {
+  SYSTEM
+  TASK
+  AGENT
+}
+enum LinkKind <<enumeration>> RUN_STEPS {
+  POSITIONAL
+  BY_ID
+}
+enum ChangeType <<enumeration>> METADATA {
+  MODIFIED
+  ADDED
+  DELETED
+}
+
+FileChange -[hidden]down- AgentFamily
+Argument -[hidden]down- LinkKind
+AgentFamily -[hidden]right- Provenance
+Provenance -[hidden]right- MessageRole
+MessageRole -[hidden]right- LinkKind
+LinkKind -[hidden]right- ChangeType
+@enduml

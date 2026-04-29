@@ -1,0 +1,1869 @@
+{
+  "F1": {
+    "scores": {
+      "check": {
+        "tp": 107,
+        "fp": 11,
+        "fn": 15,
+        "precision": 0.9067796610169492,
+        "recall": 0.8770491803278688,
+        "f1": 0.8916666666666667,
+        "unknown": 1,
+        "skipped": 1
+      },
+      "retry": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.7142857142857143,
+        "f1": 0.8333333333333334,
+        "unknown": 1,
+        "skipped": 0
+      },
+      "retained": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.7142857142857143,
+        "f1": 0.8333333333333334,
+        "unknown": 1,
+        "skipped": 0
+      }
+    },
+    "combinations": {
+      "recovered": {
+        "with_edit": 3,
+        "without_edit": 0
+      },
+      "still_failing": {
+        "with_edit": 2,
+        "without_edit": 0
+      }
+    },
+    "runs": [
+      {
+        "run_id": "a6aff6d3f6",
+        "retries": [],
+        "errors": {
+          "check": {
+            "missing": [
+              [
+                3,
+                "failure"
+              ]
+            ],
+            "extra": [
+              [
+                3,
+                "unknown"
+              ]
+            ]
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": [
+          3
+        ]
+      },
+      {
+        "run_id": "2c4b600210",
+        "retries": [],
+        "errors": {
+          "check": {
+            "missing": [
+              [
+                3,
+                "success"
+              ],
+              [
+                8,
+                "success"
+              ]
+            ],
+            "extra": [
+              [
+                3,
+                "unknown"
+              ],
+              [
+                8,
+                "unknown"
+              ]
+            ]
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": [
+          3,
+          8
+        ]
+      },
+      {
+        "run_id": "c7f6378f49",
+        "retries": [],
+        "errors": {
+          "check": {
+            "missing": [
+              [
+                3,
+                "failure"
+              ],
+              [
+                5,
+                "failure"
+              ],
+              [
+                11,
+                "failure"
+              ],
+              [
+                15,
+                "failure"
+              ]
+            ],
+            "extra": [
+              [
+                3,
+                "unknown"
+              ],
+              [
+                5,
+                "unknown"
+              ],
+              [
+                11,
+                "unknown"
+              ],
+              [
+                15,
+                "unknown"
+              ]
+            ]
+          },
+          "retry": {
+            "missing": [
+              [
+                3,
+                5,
+                [],
+                "still_failing"
+              ],
+              [
+                11,
+                15,
+                [
+                  12,
+                  13,
+                  14
+                ],
+                "still_failing"
+              ]
+            ],
+            "extra": []
+          },
+          "retained": {
+            "missing": [
+              [
+                3,
+                5,
+                [],
+                "still_failing",
+                [],
+                [
+                  "failure",
+                  "failure"
+                ],
+                "python reproduce.py"
+              ],
+              [
+                11,
+                15,
+                [
+                  12,
+                  13,
+                  14
+                ],
+                "still_failing",
+                [
+                  "/fairlearn/fairlearn/utils/_input_validation.py",
+                  "/fairlearn/fairlearn/utils/_input_validation.py",
+                  "/fairlearn/fairlearn/utils/_input_validation.py"
+                ],
+                [
+                  "failure",
+                  "failure"
+                ],
+                "python reproduce.py"
+              ]
+            ],
+            "extra": []
+          }
+        },
+        "unknown_checks": [
+          3,
+          5,
+          11,
+          15,
+          22
+        ]
+      },
+      {
+        "run_id": "11980d7d62",
+        "retries": [],
+        "errors": {
+          "check": {
+            "missing": [],
+            "extra": []
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": []
+      },
+      {
+        "run_id": "6ca14c52f9",
+        "retries": [],
+        "errors": {
+          "check": {
+            "missing": [
+              [
+                3,
+                "failure"
+              ],
+              [
+                6,
+                "success"
+              ],
+              [
+                15,
+                "success"
+              ]
+            ],
+            "extra": [
+              [
+                3,
+                "unknown"
+              ],
+              [
+                6,
+                "unknown"
+              ],
+              [
+                15,
+                "unknown"
+              ]
+            ]
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": [
+          3,
+          6,
+          15
+        ]
+      },
+      {
+        "run_id": "dee1a23f28",
+        "retries": [],
+        "errors": {
+          "check": {
+            "missing": [],
+            "extra": []
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": []
+      },
+      {
+        "run_id": "c0fc8196f3",
+        "retries": [],
+        "errors": {
+          "check": {
+            "missing": [
+              [
+                3,
+                "failure"
+              ],
+              [
+                4,
+                "failure"
+              ],
+              [
+                17,
+                "success"
+              ],
+              [
+                22,
+                "success"
+              ]
+            ],
+            "extra": []
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": []
+      },
+      {
+        "run_id": "chatcmpl-728d8aad28efd31255fd8cc2a5563cf7",
+        "retries": [
+          {
+            "checks": [
+              17,
+              19
+            ],
+            "edit_ids": [
+              18
+            ],
+            "edit_paths": [
+              "/workspace/PSLmodels__microdf__0.3/debug_indexing.py"
+            ],
+            "label": "still_failing",
+            "outcomes": [
+              "failure",
+              "failure"
+            ],
+            "command": "cd /workspace/PSLmodels__microdf__0.3 && python debug_indexing.py"
+          },
+          {
+            "checks": [
+              19,
+              21
+            ],
+            "edit_ids": [
+              20
+            ],
+            "edit_paths": [
+              "/workspace/PSLmodels__microdf__0.3/debug_indexing.py"
+            ],
+            "label": "recovered",
+            "outcomes": [
+              "failure",
+              "success"
+            ],
+            "command": "cd /workspace/PSLmodels__microdf__0.3 && python debug_indexing.py"
+          },
+          {
+            "checks": [
+              48,
+              50
+            ],
+            "edit_ids": [
+              49
+            ],
+            "edit_paths": [
+              "/workspace/PSLmodels__microdf__0.3/check_key_logic.py"
+            ],
+            "label": "recovered",
+            "outcomes": [
+              "failure",
+              "success"
+            ],
+            "command": "cd /workspace/PSLmodels__microdf__0.3 && python check_key_logic.py"
+          }
+        ],
+        "errors": {
+          "check": {
+            "missing": [
+              [
+                51,
+                "success"
+              ]
+            ],
+            "extra": []
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": []
+      },
+      {
+        "run_id": "chatcmpl-3031edf528b4929a223d94ae0d621e02",
+        "retries": [
+          {
+            "checks": [
+              44,
+              47
+            ],
+            "edit_ids": [
+              46
+            ],
+            "edit_paths": [
+              "/workspace/asottile__pyupgrade__2.28/pyupgrade/_plugins/legacy.py"
+            ],
+            "label": "recovered",
+            "outcomes": [
+              "failure",
+              "success"
+            ],
+            "command": "cd /workspace/asottile__pyupgrade__2.28 && python reproduce_issue.py"
+          }
+        ],
+        "errors": {
+          "check": {
+            "missing": [],
+            "extra": [
+              [
+                25,
+                "success"
+              ]
+            ]
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": []
+      },
+      {
+        "run_id": "chatcmpl-02b773525216f135b07da92fe0adfb32",
+        "retries": [],
+        "errors": {
+          "check": {
+            "missing": [],
+            "extra": []
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": []
+      },
+      {
+        "run_id": "chatcmpl-4260f338a995b4b62b5f058deffc3394",
+        "retries": [],
+        "errors": {
+          "check": {
+            "missing": [],
+            "extra": []
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": []
+      },
+      {
+        "run_id": "chatcmpl-ab7a19b4f3630b2ccea88d1cd7f92891",
+        "retries": [],
+        "errors": {
+          "check": {
+            "missing": [],
+            "extra": []
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": []
+      },
+      {
+        "run_id": "chatcmpl-71fc299e07a7308c70e9ed8bf02aa844",
+        "retries": [],
+        "errors": {
+          "check": {
+            "missing": [],
+            "extra": []
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": []
+      },
+      {
+        "run_id": "chatcmpl-2e00686e1172547021c6259fa8a501e3",
+        "retries": [
+          {
+            "checks": [
+              35,
+              37
+            ],
+            "edit_ids": [
+              36
+            ],
+            "edit_paths": [
+              "/workspace/sqlfluff__sqlfluff__1.4/reproduce_issue.py"
+            ],
+            "label": "still_failing",
+            "outcomes": [
+              "failure",
+              "failure"
+            ],
+            "command": "cd /workspace/sqlfluff__sqlfluff__1.4 && python reproduce_issue.py"
+          }
+        ],
+        "errors": {
+          "check": {
+            "missing": [],
+            "extra": []
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": []
+      }
+    ],
+    "chart": [
+      {
+        "agent": "OPENHANDS",
+        "category": "Recovered",
+        "actual": 3.0,
+        "reference": 3
+      },
+      {
+        "agent": "OPENHANDS",
+        "category": "StillFailing",
+        "actual": 2.0,
+        "reference": 2
+      },
+      {
+        "agent": "SWE_AGENT",
+        "category": "Recovered",
+        "actual": 0.0,
+        "reference": 0
+      },
+      {
+        "agent": "SWE_AGENT",
+        "category": "StillFailing",
+        "actual": 0.0,
+        "reference": 2
+      }
+    ]
+  },
+  "F2": {
+    "scores": {
+      "check": {
+        "tp": 110,
+        "fp": 8,
+        "fn": 12,
+        "precision": 0.9322033898305084,
+        "recall": 0.9016393442622951,
+        "f1": 0.9166666666666666,
+        "unknown": 1,
+        "skipped": 1
+      },
+      "retry": {
+        "tp": 5,
+        "fp": 1,
+        "fn": 2,
+        "precision": 0.8333333333333334,
+        "recall": 0.7142857142857143,
+        "f1": 0.7692307692307693,
+        "unknown": 1,
+        "skipped": 0
+      },
+      "retained": {
+        "tp": 5,
+        "fp": 1,
+        "fn": 2,
+        "precision": 0.8333333333333334,
+        "recall": 0.7142857142857143,
+        "f1": 0.7692307692307693,
+        "unknown": 1,
+        "skipped": 0
+      }
+    },
+    "combinations": {
+      "recovered": {
+        "with_edit": 3,
+        "without_edit": 0
+      },
+      "still_failing": {
+        "with_edit": 2,
+        "without_edit": 0
+      }
+    },
+    "runs": [
+      {
+        "run_id": "a6aff6d3f6",
+        "retries": [],
+        "errors": {
+          "check": {
+            "missing": [],
+            "extra": []
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": []
+      },
+      {
+        "run_id": "2c4b600210",
+        "retries": [],
+        "errors": {
+          "check": {
+            "missing": [
+              [
+                3,
+                "success"
+              ],
+              [
+                8,
+                "success"
+              ]
+            ],
+            "extra": [
+              [
+                3,
+                "unknown"
+              ],
+              [
+                8,
+                "unknown"
+              ]
+            ]
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": [
+          3,
+          8
+        ]
+      },
+      {
+        "run_id": "c7f6378f49",
+        "retries": [
+          {
+            "checks": [
+              3,
+              5
+            ],
+            "edit_ids": [],
+            "edit_paths": [],
+            "label": "unknown",
+            "outcomes": [
+              "failure",
+              "unknown"
+            ],
+            "command": "python reproduce.py"
+          }
+        ],
+        "errors": {
+          "check": {
+            "missing": [
+              [
+                5,
+                "failure"
+              ],
+              [
+                11,
+                "failure"
+              ],
+              [
+                15,
+                "failure"
+              ]
+            ],
+            "extra": [
+              [
+                5,
+                "unknown"
+              ],
+              [
+                11,
+                "unknown"
+              ],
+              [
+                15,
+                "unknown"
+              ]
+            ]
+          },
+          "retry": {
+            "missing": [
+              [
+                3,
+                5,
+                [],
+                "still_failing"
+              ],
+              [
+                11,
+                15,
+                [
+                  12,
+                  13,
+                  14
+                ],
+                "still_failing"
+              ]
+            ],
+            "extra": [
+              [
+                3,
+                5,
+                [],
+                "unknown"
+              ]
+            ]
+          },
+          "retained": {
+            "missing": [
+              [
+                3,
+                5,
+                [],
+                "still_failing",
+                [],
+                [
+                  "failure",
+                  "failure"
+                ],
+                "python reproduce.py"
+              ],
+              [
+                11,
+                15,
+                [
+                  12,
+                  13,
+                  14
+                ],
+                "still_failing",
+                [
+                  "/fairlearn/fairlearn/utils/_input_validation.py",
+                  "/fairlearn/fairlearn/utils/_input_validation.py",
+                  "/fairlearn/fairlearn/utils/_input_validation.py"
+                ],
+                [
+                  "failure",
+                  "failure"
+                ],
+                "python reproduce.py"
+              ]
+            ],
+            "extra": [
+              [
+                3,
+                5,
+                [],
+                "unknown",
+                [],
+                [
+                  "failure",
+                  "unknown"
+                ],
+                "python reproduce.py"
+              ]
+            ]
+          }
+        },
+        "unknown_checks": [
+          5,
+          11,
+          15,
+          22
+        ]
+      },
+      {
+        "run_id": "11980d7d62",
+        "retries": [],
+        "errors": {
+          "check": {
+            "missing": [],
+            "extra": []
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": []
+      },
+      {
+        "run_id": "6ca14c52f9",
+        "retries": [],
+        "errors": {
+          "check": {
+            "missing": [
+              [
+                6,
+                "success"
+              ],
+              [
+                15,
+                "success"
+              ]
+            ],
+            "extra": [
+              [
+                6,
+                "unknown"
+              ],
+              [
+                15,
+                "unknown"
+              ]
+            ]
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": [
+          6,
+          15
+        ]
+      },
+      {
+        "run_id": "dee1a23f28",
+        "retries": [],
+        "errors": {
+          "check": {
+            "missing": [],
+            "extra": []
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": []
+      },
+      {
+        "run_id": "c0fc8196f3",
+        "retries": [],
+        "errors": {
+          "check": {
+            "missing": [
+              [
+                3,
+                "failure"
+              ],
+              [
+                4,
+                "failure"
+              ],
+              [
+                17,
+                "success"
+              ],
+              [
+                22,
+                "success"
+              ]
+            ],
+            "extra": []
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": []
+      },
+      {
+        "run_id": "chatcmpl-728d8aad28efd31255fd8cc2a5563cf7",
+        "retries": [
+          {
+            "checks": [
+              17,
+              19
+            ],
+            "edit_ids": [
+              18
+            ],
+            "edit_paths": [
+              "/workspace/PSLmodels__microdf__0.3/debug_indexing.py"
+            ],
+            "label": "still_failing",
+            "outcomes": [
+              "failure",
+              "failure"
+            ],
+            "command": "cd /workspace/PSLmodels__microdf__0.3 && python debug_indexing.py"
+          },
+          {
+            "checks": [
+              19,
+              21
+            ],
+            "edit_ids": [
+              20
+            ],
+            "edit_paths": [
+              "/workspace/PSLmodels__microdf__0.3/debug_indexing.py"
+            ],
+            "label": "recovered",
+            "outcomes": [
+              "failure",
+              "success"
+            ],
+            "command": "cd /workspace/PSLmodels__microdf__0.3 && python debug_indexing.py"
+          },
+          {
+            "checks": [
+              48,
+              50
+            ],
+            "edit_ids": [
+              49
+            ],
+            "edit_paths": [
+              "/workspace/PSLmodels__microdf__0.3/check_key_logic.py"
+            ],
+            "label": "recovered",
+            "outcomes": [
+              "failure",
+              "success"
+            ],
+            "command": "cd /workspace/PSLmodels__microdf__0.3 && python check_key_logic.py"
+          }
+        ],
+        "errors": {
+          "check": {
+            "missing": [
+              [
+                51,
+                "success"
+              ]
+            ],
+            "extra": []
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": []
+      },
+      {
+        "run_id": "chatcmpl-3031edf528b4929a223d94ae0d621e02",
+        "retries": [
+          {
+            "checks": [
+              44,
+              47
+            ],
+            "edit_ids": [
+              46
+            ],
+            "edit_paths": [
+              "/workspace/asottile__pyupgrade__2.28/pyupgrade/_plugins/legacy.py"
+            ],
+            "label": "recovered",
+            "outcomes": [
+              "failure",
+              "success"
+            ],
+            "command": "cd /workspace/asottile__pyupgrade__2.28 && python reproduce_issue.py"
+          }
+        ],
+        "errors": {
+          "check": {
+            "missing": [],
+            "extra": [
+              [
+                25,
+                "success"
+              ]
+            ]
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": []
+      },
+      {
+        "run_id": "chatcmpl-02b773525216f135b07da92fe0adfb32",
+        "retries": [],
+        "errors": {
+          "check": {
+            "missing": [],
+            "extra": []
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": []
+      },
+      {
+        "run_id": "chatcmpl-4260f338a995b4b62b5f058deffc3394",
+        "retries": [],
+        "errors": {
+          "check": {
+            "missing": [],
+            "extra": []
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": []
+      },
+      {
+        "run_id": "chatcmpl-ab7a19b4f3630b2ccea88d1cd7f92891",
+        "retries": [],
+        "errors": {
+          "check": {
+            "missing": [],
+            "extra": []
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": []
+      },
+      {
+        "run_id": "chatcmpl-71fc299e07a7308c70e9ed8bf02aa844",
+        "retries": [],
+        "errors": {
+          "check": {
+            "missing": [],
+            "extra": []
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": []
+      },
+      {
+        "run_id": "chatcmpl-2e00686e1172547021c6259fa8a501e3",
+        "retries": [
+          {
+            "checks": [
+              35,
+              37
+            ],
+            "edit_ids": [
+              36
+            ],
+            "edit_paths": [
+              "/workspace/sqlfluff__sqlfluff__1.4/reproduce_issue.py"
+            ],
+            "label": "still_failing",
+            "outcomes": [
+              "failure",
+              "failure"
+            ],
+            "command": "cd /workspace/sqlfluff__sqlfluff__1.4 && python reproduce_issue.py"
+          }
+        ],
+        "errors": {
+          "check": {
+            "missing": [],
+            "extra": []
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": []
+      }
+    ],
+    "chart": [
+      {
+        "agent": "OPENHANDS",
+        "category": "Recovered",
+        "actual": 3.0,
+        "reference": 3
+      },
+      {
+        "agent": "OPENHANDS",
+        "category": "StillFailing",
+        "actual": 2.0,
+        "reference": 2
+      },
+      {
+        "agent": "OPENHANDS",
+        "category": "UnknownRetry",
+        "actual": 0.0,
+        "reference": 0
+      },
+      {
+        "agent": "SWE_AGENT",
+        "category": "Recovered",
+        "actual": 0.0,
+        "reference": 0
+      },
+      {
+        "agent": "SWE_AGENT",
+        "category": "StillFailing",
+        "actual": 0.0,
+        "reference": 2
+      },
+      {
+        "agent": "SWE_AGENT",
+        "category": "UnknownRetry",
+        "actual": 1.0,
+        "reference": 0
+      }
+    ]
+  },
+  "F3": {
+    "scores": {
+      "check": {
+        "tp": 110,
+        "fp": 8,
+        "fn": 12,
+        "precision": 0.9322033898305084,
+        "recall": 0.9016393442622951,
+        "f1": 0.9166666666666666,
+        "unknown": 1,
+        "skipped": 1
+      },
+      "retry": {
+        "tp": 5,
+        "fp": 1,
+        "fn": 2,
+        "precision": 0.8333333333333334,
+        "recall": 0.7142857142857143,
+        "f1": 0.7692307692307693,
+        "unknown": 1,
+        "skipped": 0
+      },
+      "retained": {
+        "tp": 5,
+        "fp": 1,
+        "fn": 2,
+        "precision": 0.8333333333333334,
+        "recall": 0.7142857142857143,
+        "f1": 0.7692307692307693,
+        "unknown": 1,
+        "skipped": 0
+      }
+    },
+    "combinations": {
+      "recovered": {
+        "with_edit": 3,
+        "without_edit": 0
+      },
+      "still_failing": {
+        "with_edit": 2,
+        "without_edit": 0
+      }
+    },
+    "runs": [
+      {
+        "run_id": "a6aff6d3f6",
+        "retries": [],
+        "errors": {
+          "check": {
+            "missing": [],
+            "extra": []
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": []
+      },
+      {
+        "run_id": "2c4b600210",
+        "retries": [],
+        "errors": {
+          "check": {
+            "missing": [
+              [
+                3,
+                "success"
+              ],
+              [
+                8,
+                "success"
+              ]
+            ],
+            "extra": [
+              [
+                3,
+                "unknown"
+              ],
+              [
+                8,
+                "unknown"
+              ]
+            ]
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": [
+          3,
+          8
+        ]
+      },
+      {
+        "run_id": "c7f6378f49",
+        "retries": [
+          {
+            "checks": [
+              3,
+              5
+            ],
+            "edit_ids": [],
+            "edit_paths": [],
+            "label": "unknown",
+            "outcomes": [
+              "failure",
+              "unknown"
+            ],
+            "command": "python reproduce.py"
+          }
+        ],
+        "errors": {
+          "check": {
+            "missing": [
+              [
+                5,
+                "failure"
+              ],
+              [
+                11,
+                "failure"
+              ],
+              [
+                15,
+                "failure"
+              ]
+            ],
+            "extra": [
+              [
+                5,
+                "unknown"
+              ],
+              [
+                11,
+                "unknown"
+              ],
+              [
+                15,
+                "unknown"
+              ]
+            ]
+          },
+          "retry": {
+            "missing": [
+              [
+                3,
+                5,
+                [],
+                "still_failing"
+              ],
+              [
+                11,
+                15,
+                [
+                  12,
+                  13,
+                  14
+                ],
+                "still_failing"
+              ]
+            ],
+            "extra": [
+              [
+                3,
+                5,
+                [],
+                "unknown"
+              ]
+            ]
+          },
+          "retained": {
+            "missing": [
+              [
+                3,
+                5,
+                [],
+                "still_failing",
+                [],
+                [
+                  "failure",
+                  "failure"
+                ],
+                "python reproduce.py"
+              ],
+              [
+                11,
+                15,
+                [
+                  12,
+                  13,
+                  14
+                ],
+                "still_failing",
+                [
+                  "/fairlearn/fairlearn/utils/_input_validation.py",
+                  "/fairlearn/fairlearn/utils/_input_validation.py",
+                  "/fairlearn/fairlearn/utils/_input_validation.py"
+                ],
+                [
+                  "failure",
+                  "failure"
+                ],
+                "python reproduce.py"
+              ]
+            ],
+            "extra": [
+              [
+                3,
+                5,
+                [],
+                "unknown",
+                [],
+                [
+                  "failure",
+                  "unknown"
+                ],
+                "python reproduce.py"
+              ]
+            ]
+          }
+        },
+        "unknown_checks": [
+          5,
+          11,
+          15,
+          22
+        ]
+      },
+      {
+        "run_id": "11980d7d62",
+        "retries": [],
+        "errors": {
+          "check": {
+            "missing": [],
+            "extra": []
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": []
+      },
+      {
+        "run_id": "6ca14c52f9",
+        "retries": [],
+        "errors": {
+          "check": {
+            "missing": [
+              [
+                6,
+                "success"
+              ],
+              [
+                15,
+                "success"
+              ]
+            ],
+            "extra": [
+              [
+                6,
+                "unknown"
+              ],
+              [
+                15,
+                "unknown"
+              ]
+            ]
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": [
+          6,
+          15
+        ]
+      },
+      {
+        "run_id": "dee1a23f28",
+        "retries": [],
+        "errors": {
+          "check": {
+            "missing": [],
+            "extra": []
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": []
+      },
+      {
+        "run_id": "c0fc8196f3",
+        "retries": [],
+        "errors": {
+          "check": {
+            "missing": [
+              [
+                3,
+                "failure"
+              ],
+              [
+                4,
+                "failure"
+              ],
+              [
+                17,
+                "success"
+              ],
+              [
+                22,
+                "success"
+              ]
+            ],
+            "extra": []
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": []
+      },
+      {
+        "run_id": "chatcmpl-728d8aad28efd31255fd8cc2a5563cf7",
+        "retries": [
+          {
+            "checks": [
+              17,
+              19
+            ],
+            "edit_ids": [
+              18
+            ],
+            "edit_paths": [
+              "/workspace/PSLmodels__microdf__0.3/debug_indexing.py"
+            ],
+            "label": "still_failing",
+            "outcomes": [
+              "failure",
+              "failure"
+            ],
+            "command": "cd /workspace/PSLmodels__microdf__0.3 && python debug_indexing.py"
+          },
+          {
+            "checks": [
+              19,
+              21
+            ],
+            "edit_ids": [
+              20
+            ],
+            "edit_paths": [
+              "/workspace/PSLmodels__microdf__0.3/debug_indexing.py"
+            ],
+            "label": "recovered",
+            "outcomes": [
+              "failure",
+              "success"
+            ],
+            "command": "cd /workspace/PSLmodels__microdf__0.3 && python debug_indexing.py"
+          },
+          {
+            "checks": [
+              48,
+              50
+            ],
+            "edit_ids": [
+              49
+            ],
+            "edit_paths": [
+              "/workspace/PSLmodels__microdf__0.3/check_key_logic.py"
+            ],
+            "label": "recovered",
+            "outcomes": [
+              "failure",
+              "success"
+            ],
+            "command": "cd /workspace/PSLmodels__microdf__0.3 && python check_key_logic.py"
+          }
+        ],
+        "errors": {
+          "check": {
+            "missing": [
+              [
+                51,
+                "success"
+              ]
+            ],
+            "extra": []
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": []
+      },
+      {
+        "run_id": "chatcmpl-3031edf528b4929a223d94ae0d621e02",
+        "retries": [
+          {
+            "checks": [
+              44,
+              47
+            ],
+            "edit_ids": [
+              46
+            ],
+            "edit_paths": [
+              "/workspace/asottile__pyupgrade__2.28/pyupgrade/_plugins/legacy.py"
+            ],
+            "label": "recovered",
+            "outcomes": [
+              "failure",
+              "success"
+            ],
+            "command": "cd /workspace/asottile__pyupgrade__2.28 && python reproduce_issue.py"
+          }
+        ],
+        "errors": {
+          "check": {
+            "missing": [],
+            "extra": [
+              [
+                25,
+                "success"
+              ]
+            ]
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": []
+      },
+      {
+        "run_id": "chatcmpl-02b773525216f135b07da92fe0adfb32",
+        "retries": [],
+        "errors": {
+          "check": {
+            "missing": [],
+            "extra": []
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": []
+      },
+      {
+        "run_id": "chatcmpl-4260f338a995b4b62b5f058deffc3394",
+        "retries": [],
+        "errors": {
+          "check": {
+            "missing": [],
+            "extra": []
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": []
+      },
+      {
+        "run_id": "chatcmpl-ab7a19b4f3630b2ccea88d1cd7f92891",
+        "retries": [],
+        "errors": {
+          "check": {
+            "missing": [],
+            "extra": []
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": []
+      },
+      {
+        "run_id": "chatcmpl-71fc299e07a7308c70e9ed8bf02aa844",
+        "retries": [],
+        "errors": {
+          "check": {
+            "missing": [],
+            "extra": []
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": []
+      },
+      {
+        "run_id": "chatcmpl-2e00686e1172547021c6259fa8a501e3",
+        "retries": [
+          {
+            "checks": [
+              35,
+              37
+            ],
+            "edit_ids": [
+              36
+            ],
+            "edit_paths": [
+              "/workspace/sqlfluff__sqlfluff__1.4/reproduce_issue.py"
+            ],
+            "label": "still_failing",
+            "outcomes": [
+              "failure",
+              "failure"
+            ],
+            "command": "cd /workspace/sqlfluff__sqlfluff__1.4 && python reproduce_issue.py"
+          }
+        ],
+        "errors": {
+          "check": {
+            "missing": [],
+            "extra": []
+          },
+          "retry": {
+            "missing": [],
+            "extra": []
+          },
+          "retained": {
+            "missing": [],
+            "extra": []
+          }
+        },
+        "unknown_checks": []
+      }
+    ],
+    "chart": [
+      {
+        "agent": "OPENHANDS",
+        "category": "Recovered",
+        "actual": 3.0,
+        "reference": 3
+      },
+      {
+        "agent": "OPENHANDS",
+        "category": "StillFailing",
+        "actual": 2.0,
+        "reference": 2
+      },
+      {
+        "agent": "OPENHANDS",
+        "category": "UnknownRetry",
+        "actual": 0.0,
+        "reference": 0
+      },
+      {
+        "agent": "SWE_AGENT",
+        "category": "Recovered",
+        "actual": 0.0,
+        "reference": 0
+      },
+      {
+        "agent": "SWE_AGENT",
+        "category": "StillFailing",
+        "actual": 0.0,
+        "reference": 2
+      },
+      {
+        "agent": "SWE_AGENT",
+        "category": "UnknownRetry",
+        "actual": 1.0,
+        "reference": 0
+      }
+    ]
+  }
+}

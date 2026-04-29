@@ -1,0 +1,7 @@
+visualize RetryOutcomes from behavioral "retries" {
+    bar *;
+    x := kind;
+    y := count();
+    series := trajectory.agent.family;
+    where kind matches "(Recovered|StillFailing|UnknownRetry)";
+}

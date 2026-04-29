@@ -1,0 +1,4 @@
+default: failed
+entries:
+  0: passed
+  null: unknown

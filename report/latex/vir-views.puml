@@ -1,0 +1,39 @@
+@startuml vir-views
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 16
+hide circle
+hide empty members
+class Artifact #D9E8FF {
+ declaration
+ sources
+}
+class View <<oneOf>> #D9E8FF
+class "Chart view" as Chart #CCF0E5 {
+ bar or stacked bar
+ histogram
+ --
+ axes, groups, rows
+}
+class "Point view" as Points #CCF0E5 {
+ line or scatter
+ --
+ axes, groups, points
+}
+class "Sequence view" as Seq #CCF0E5 {
+ timeline
+ --
+ nodes, edges, groups
+}
+class "Graph view" as Graph #CCF0E5 {
+ transition graph
+ --
+ nodes, edges
+}
+Artifact *-- "1..*" View : views
+View <|-- Chart
+View <|-- Points
+View <|-- Seq
+View <|-- Graph
+@enduml

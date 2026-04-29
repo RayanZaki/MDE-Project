@@ -1,0 +1,12 @@
+transform from behavioral "evidence" {
+    rule readFile { match READ as a; emit "L"; }
+    rule search { match SEARCH as a; emit "L"; }
+    rule review { match Diff as a; emit "L"; }
+    rule patch { match EDIT as a; emit "P"; }
+    rule metadata { match MetadataEdit as a; emit "P"; }
+    rule testEdit { match TestEdit as a; emit "V"; }
+    rule verify { match TEST as a; emit "V"; }
+    rule setup { match SETUP as a; emit "G"; }
+    rule other { match OTHER as a; emit "G"; }
+    rule shell { match Shell as a; emit "G"; }
+}

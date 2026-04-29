@@ -20,26 +20,26 @@ raw_trajectories
 .ipynb_checkpoints/
 
 # Data / generated artifacts
-trajectory_sampling/.venv/
-trajectory_sampling/venv/
-trajectory_sampling/data/cache/
-trajectory_sampling/data/samples/
-trajectory_sampling/data/models/
-eclipse/models-out/
-/output/
-/viewer/trajectory-viewer.html
-/viewer/swe-agent-replay.html
-/viewer/openhands-replay.html
-eclipse/mde.trajectory.behavior/model/generated/
-!trajectory_sampling/data/samples_tiny/
-!trajectory_sampling/data/samples_tiny/**
-trajectory_sampling/data/samples/*.eval_logs.txt
-trajectory_sampling/data/samples/**/*.eval_logs.txt
+/implementation/trajectory_sampling/.venv/
+/implementation/trajectory_sampling/venv/
+/implementation/trajectory_sampling/data/cache/
+/implementation/trajectory_sampling/data/samples/
+/implementation/trajectory_sampling/data/models/
+/implementation/eclipse/models-out/
+/implementation/output/
+/implementation/viewer/trajectory-viewer.html
+/implementation/viewer/swe-agent-replay.html
+/implementation/viewer/openhands-replay.html
+/implementation/eclipse/mde.trajectory.behavior/model/generated/
+!/implementation/trajectory_sampling/data/samples_tiny/
+!/implementation/trajectory_sampling/data/samples_tiny/**
+/implementation/trajectory_sampling/data/samples/*.eval_logs.txt
+/implementation/trajectory_sampling/data/samples/**/*.eval_logs.txt
 *.parquet
 *.csv
 
 # Eclipse / Xtext generated folders
-eclipse/mde.trajectory.behavior/lib/snakeyaml-engine-*.jar
+/implementation/eclipse/mde.trajectory.behavior/lib/snakeyaml-engine-*.jar
 **/.metadata/
 **/bin/
 **/target/
@@ -58,3 +58,22 @@ Thumbs.db
 # Git metadata that should not be committed when generated
 *.orig
 *.rej
+
+/docs/internal/.report-git/
+/submission.zip
+/report/*.aux
+/report/*.bbl
+/report/*.blg
+/report/*.fdb_latexmk
+/report/*.fls
+/report/*.out
+/report/*.spl
+/report/*.synctex.gz
+/report/latex/*.aux
+/report/latex/*.bbl
+/report/latex/*.blg
+/report/latex/*.fdb_latexmk
+/report/latex/*.fls
+/report/latex/*.out
+/report/latex/*.spl
+/report/latex/*.synctex.gz

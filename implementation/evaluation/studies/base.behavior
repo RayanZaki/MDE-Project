@@ -1,0 +1,16 @@
+transform from unified {
+    select Action;
+    import tools from "tools.yaml";
+    import exits from "outcomes.yaml";
+
+    rule operation {
+        match Action as a;
+        emit lookup tools[a.tool] {
+            tool := a.tool;
+            file := a.targetPath;
+            command := a.rawCommand;
+            checkOutput := a.observation.content;
+            outcome := lookup exits[a.observation.exitCode];
+        }
+    }
+}

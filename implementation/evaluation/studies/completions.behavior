@@ -1,0 +1,13 @@
+transform from behavioral "tracebacks" {
+    rule completed {
+        match TEST as a;
+        where a.outcome == "unknown"
+          and a.checkOutput matches "Script completed successfully, no errors[.]\\s*";
+        emit "TEST" {
+            command := a.command;
+            file := a.file;
+            outcome := "passed";
+            evidence := "completion message";
+        }
+    }
+}

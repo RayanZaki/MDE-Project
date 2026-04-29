@@ -1,0 +1,24 @@
+default: OTHER
+entries:
+  open: READ
+  goto: READ
+  scroll_up: READ
+  scroll_down: READ
+  str_replace_editor.view: READ
+  create: EDIT
+  edit: EDIT
+  str_replace_editor.create: EDIT
+  str_replace_editor.str_replace: EDIT
+  str_replace_editor.insert: EDIT
+  execute_bash: Shell
+  python: Shell
+  python3: Shell
+  pytest: Shell
+  unittest: Shell
+  pip: SETUP
+  ls: SEARCH
+  grep: SEARCH
+  search_dir: SEARCH
+  search_file: SEARCH
+  find_file: SEARCH
+  cd: SEARCH

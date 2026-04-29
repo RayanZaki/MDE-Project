@@ -1,0 +1,877 @@
+{
+  "run_id": "a6aff6d3f6",
+  "issue_id": "PSLmodels__microdf-219",
+  "agent": "swe_agent",
+  "actions": [
+    {
+      "id": 1,
+      "source": {
+        "index": 2,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 3,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "edit",
+      "phase": "L",
+      "command": "create reproduce.py",
+      "file": "reproduce.py",
+      "resolved_file": "/microdf/reproduce.py",
+      "cwd": "/microdf",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "create reproduce.py"
+    },
+    {
+      "id": 2,
+      "source": {
+        "index": 4,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 5,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "edit",
+      "phase": "L",
+      "command": "edit 1:1\nimport mdf\n\nd = mdf.MicroDataFrame({\"x\": [1, 2, 3], \"y\": [1, 2, 2]}, weights=[4, 5, 6])\nd2 = d[d.y > 1]\nprint(d2.shape)  # (2, 2)\nprint(d2.weights.shape)  # (3,)\n\ns = mdf.MicroSeries([1, 2, 3], weights=[4, 5, 6])\ns2 = s[s > 1]\nprint(s2.shape)  # (2,)\nprint(s2.weights.shape)  # (2,)\nend_of_edit",
+      "file": "/microdf/reproduce.py",
+      "resolved_file": "/microdf/reproduce.py",
+      "cwd": "/microdf",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "edit 1:1 /microdf/reproduce.py"
+    },
+    {
+      "id": 3,
+      "source": {
+        "index": 6,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 7,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "test",
+      "phase": "L",
+      "command": "python reproduce.py",
+      "check_kind": "reproduction_script",
+      "file": "reproduce.py",
+      "resolved_file": "/microdf/reproduce.py",
+      "cwd": "/microdf",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "failure",
+      "evidence": "ModuleNotFoundError for mdf at line 1 of /microdf/reproduce.py."
+    },
+    {
+      "id": 4,
+      "source": {
+        "index": 8,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 9,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "other",
+      "phase": "L",
+      "command": "find_file \"MicroDataFrame\"",
+      "file": null,
+      "resolved_file": null,
+      "cwd": "/microdf",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "unknown",
+      "evidence": "find_file \"MicroDataFrame\""
+    },
+    {
+      "id": 5,
+      "source": {
+        "index": 10,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 11,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "other",
+      "phase": "L",
+      "command": "search_dir \"MicroDataFrame\"",
+      "file": null,
+      "resolved_file": null,
+      "cwd": "/microdf",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "unknown",
+      "evidence": "search_dir \"MicroDataFrame\""
+    },
+    {
+      "id": 6,
+      "source": {
+        "index": 12,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 13,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "command": "open microdf/generic.py",
+      "file": "microdf/generic.py",
+      "resolved_file": "/microdf/microdf/generic.py",
+      "cwd": "/microdf",
+      "cwd_source": "preceding result footer",
+      "range": [
+        1,
+        100
+      ],
+      "range_basis": "displayed",
+      "displayed_range": [
+        1,
+        100
+      ],
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "open microdf/generic.py (bounds inferred from output)"
+    },
+    {
+      "id": 7,
+      "source": {
+        "index": 14,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 15,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "command": "scroll_down",
+      "file": "/microdf/microdf/generic.py",
+      "resolved_file": "/microdf/microdf/generic.py",
+      "cwd": "/microdf",
+      "cwd_source": "preceding result footer",
+      "range": [
+        99,
+        198
+      ],
+      "range_basis": "displayed",
+      "displayed_range": [
+        99,
+        198
+      ],
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "scroll_down /microdf/microdf/generic.py (bounds inferred from output)"
+    },
+    {
+      "id": 8,
+      "source": {
+        "index": 16,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 17,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "command": "goto 300",
+      "file": "/microdf/microdf/generic.py",
+      "resolved_file": "/microdf/microdf/generic.py",
+      "cwd": "/microdf",
+      "cwd_source": "preceding result footer",
+      "range": [
+        285,
+        384
+      ],
+      "range_basis": "displayed",
+      "displayed_range": [
+        285,
+        384
+      ],
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "goto 300 /microdf/microdf/generic.py (bounds inferred from output)"
+    },
+    {
+      "id": 9,
+      "source": {
+        "index": 18,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 19,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "command": "goto 500",
+      "file": "/microdf/microdf/generic.py",
+      "resolved_file": "/microdf/microdf/generic.py",
+      "cwd": "/microdf",
+      "cwd_source": "preceding result footer",
+      "range": [
+        485,
+        584
+      ],
+      "range_basis": "displayed",
+      "displayed_range": [
+        485,
+        584
+      ],
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "goto 500 /microdf/microdf/generic.py (bounds inferred from output)"
+    },
+    {
+      "id": 10,
+      "source": {
+        "index": 20,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 21,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "command": "scroll_up",
+      "file": "/microdf/microdf/generic.py",
+      "resolved_file": "/microdf/microdf/generic.py",
+      "cwd": "/microdf",
+      "cwd_source": "preceding result footer",
+      "range": [
+        387,
+        486
+      ],
+      "range_basis": "displayed",
+      "displayed_range": [
+        387,
+        486
+      ],
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "scroll_up /microdf/microdf/generic.py (bounds inferred from output)"
+    },
+    {
+      "id": 11,
+      "source": {
+        "index": 22,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 23,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "command": "scroll_up",
+      "file": "/microdf/microdf/generic.py",
+      "resolved_file": "/microdf/microdf/generic.py",
+      "cwd": "/microdf",
+      "cwd_source": "preceding result footer",
+      "range": [
+        289,
+        388
+      ],
+      "range_basis": "displayed",
+      "displayed_range": [
+        289,
+        388
+      ],
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "scroll_up /microdf/microdf/generic.py (bounds inferred from output)"
+    },
+    {
+      "id": 12,
+      "source": {
+        "index": 24,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 25,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "command": "scroll_up",
+      "file": "/microdf/microdf/generic.py",
+      "resolved_file": "/microdf/microdf/generic.py",
+      "cwd": "/microdf",
+      "cwd_source": "preceding result footer",
+      "range": [
+        191,
+        290
+      ],
+      "range_basis": "displayed",
+      "displayed_range": [
+        191,
+        290
+      ],
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "scroll_up /microdf/microdf/generic.py (bounds inferred from output)"
+    },
+    {
+      "id": 13,
+      "source": {
+        "index": 26,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 27,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "command": "scroll_up",
+      "file": "/microdf/microdf/generic.py",
+      "resolved_file": "/microdf/microdf/generic.py",
+      "cwd": "/microdf",
+      "cwd_source": "preceding result footer",
+      "range": [
+        93,
+        192
+      ],
+      "range_basis": "displayed",
+      "displayed_range": [
+        93,
+        192
+      ],
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "scroll_up /microdf/microdf/generic.py (bounds inferred from output)"
+    },
+    {
+      "id": 14,
+      "source": {
+        "index": 28,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 29,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "command": "goto 500",
+      "file": "/microdf/microdf/generic.py",
+      "resolved_file": "/microdf/microdf/generic.py",
+      "cwd": "/microdf",
+      "cwd_source": "preceding result footer",
+      "range": [
+        485,
+        584
+      ],
+      "range_basis": "displayed",
+      "displayed_range": [
+        485,
+        584
+      ],
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "goto 500 /microdf/microdf/generic.py (bounds inferred from output)"
+    },
+    {
+      "id": 15,
+      "source": {
+        "index": 30,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 31,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "command": "scroll_down",
+      "file": "/microdf/microdf/generic.py",
+      "resolved_file": "/microdf/microdf/generic.py",
+      "cwd": "/microdf",
+      "cwd_source": "preceding result footer",
+      "range": [
+        583,
+        682
+      ],
+      "range_basis": "displayed",
+      "displayed_range": [
+        583,
+        682
+      ],
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "scroll_down /microdf/microdf/generic.py (bounds inferred from output)"
+    },
+    {
+      "id": 16,
+      "source": {
+        "index": 32,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 33,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "edit",
+      "phase": "P",
+      "command": "edit 620:625\n    def __getitem__(self, key):\n        if isinstance(key, pd.Series):\n            # Boolean mask subset\n            result = super().__getitem__(key)\n            weights = self.weights[key]\n        else:\n            # Other types of subsetting\n            result = super().__getitem__(key)\n            weights = self.weights\n        if isinstance(result, pd.DataFrame):\n            return MicroDataFrame(result, weights=weights)\n        return result\nend_of_edit",
+      "file": "/microdf/microdf/generic.py",
+      "resolved_file": "/microdf/microdf/generic.py",
+      "cwd": "/microdf",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "Editor shows updated generic.py growing from 757 to 763 lines."
+    },
+    {
+      "id": 17,
+      "source": {
+        "index": 34,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": null,
+      "operation": "other",
+      "phase": "G",
+      "command": "submit",
+      "file": null,
+      "resolved_file": null,
+      "cwd": "/microdf",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "unknown",
+      "evidence": "submit"
+    }
+  ],
+  "events": [
+    {
+      "study": 1,
+      "action_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "label": "L",
+      "evidence": "Consecutive phase assignments.",
+      "length": 15
+    },
+    {
+      "study": 1,
+      "action_ids": [
+        16
+      ],
+      "label": "P",
+      "evidence": "Consecutive phase assignments.",
+      "length": 1
+    },
+    {
+      "study": 1,
+      "action_ids": [
+        17
+      ],
+      "label": "G",
+      "evidence": "Consecutive phase assignments.",
+      "length": 1
+    },
+    {
+      "study": 4,
+      "action_ids": [
+        3
+      ],
+      "label": "no_retry",
+      "evidence": "Interrupted by action 4.",
+      "checks": [
+        3,
+        null
+      ],
+      "edit_ids": [],
+      "edit_paths": [],
+      "outcomes": [
+        "failure",
+        null
+      ]
+    },
+    {
+      "study": 3,
+      "action_ids": [
+        6,
+        7
+      ],
+      "label": "overlap",
+      "evidence": "Paths equal: True. Requested [1, 100] and [99, 198]. Display status: overlap.",
+      "paths": [
+        "microdf/generic.py",
+        "/microdf/microdf/generic.py"
+      ],
+      "ranges": [
+        [
+          1,
+          100
+        ],
+        [
+          99,
+          198
+        ]
+      ],
+      "shared_lines": 2,
+      "display_label": "overlap",
+      "displayed_shared_lines": 2,
+      "explicit_ranges": false,
+      "failed_request": false
+    },
+    {
+      "study": 3,
+      "action_ids": [
+        7,
+        8
+      ],
+      "label": "no_overlap",
+      "evidence": "Paths equal: True. Requested [99, 198] and [285, 384]. Display status: no_overlap.",
+      "paths": [
+        "/microdf/microdf/generic.py",
+        "/microdf/microdf/generic.py"
+      ],
+      "ranges": [
+        [
+          99,
+          198
+        ],
+        [
+          285,
+          384
+        ]
+      ],
+      "shared_lines": 0,
+      "display_label": "no_overlap",
+      "displayed_shared_lines": 0,
+      "explicit_ranges": false,
+      "failed_request": false
+    },
+    {
+      "study": 3,
+      "action_ids": [
+        8,
+        9
+      ],
+      "label": "no_overlap",
+      "evidence": "Paths equal: True. Requested [285, 384] and [485, 584]. Display status: no_overlap.",
+      "paths": [
+        "/microdf/microdf/generic.py",
+        "/microdf/microdf/generic.py"
+      ],
+      "ranges": [
+        [
+          285,
+          384
+        ],
+        [
+          485,
+          584
+        ]
+      ],
+      "shared_lines": 0,
+      "display_label": "no_overlap",
+      "displayed_shared_lines": 0,
+      "explicit_ranges": false,
+      "failed_request": false
+    },
+    {
+      "study": 3,
+      "action_ids": [
+        9,
+        10
+      ],
+      "label": "overlap",
+      "evidence": "Paths equal: True. Requested [485, 584] and [387, 486]. Display status: overlap.",
+      "paths": [
+        "/microdf/microdf/generic.py",
+        "/microdf/microdf/generic.py"
+      ],
+      "ranges": [
+        [
+          485,
+          584
+        ],
+        [
+          387,
+          486
+        ]
+      ],
+      "shared_lines": 2,
+      "display_label": "overlap",
+      "displayed_shared_lines": 2,
+      "explicit_ranges": false,
+      "failed_request": false
+    },
+    {
+      "study": 3,
+      "action_ids": [
+        10,
+        11
+      ],
+      "label": "overlap",
+      "evidence": "Paths equal: True. Requested [387, 486] and [289, 388]. Display status: overlap.",
+      "paths": [
+        "/microdf/microdf/generic.py",
+        "/microdf/microdf/generic.py"
+      ],
+      "ranges": [
+        [
+          387,
+          486
+        ],
+        [
+          289,
+          388
+        ]
+      ],
+      "shared_lines": 2,
+      "display_label": "overlap",
+      "displayed_shared_lines": 2,
+      "explicit_ranges": false,
+      "failed_request": false
+    },
+    {
+      "study": 3,
+      "action_ids": [
+        11,
+        12
+      ],
+      "label": "overlap",
+      "evidence": "Paths equal: True. Requested [289, 388] and [191, 290]. Display status: overlap.",
+      "paths": [
+        "/microdf/microdf/generic.py",
+        "/microdf/microdf/generic.py"
+      ],
+      "ranges": [
+        [
+          289,
+          388
+        ],
+        [
+          191,
+          290
+        ]
+      ],
+      "shared_lines": 2,
+      "display_label": "overlap",
+      "displayed_shared_lines": 2,
+      "explicit_ranges": false,
+      "failed_request": false
+    },
+    {
+      "study": 3,
+      "action_ids": [
+        12,
+        13
+      ],
+      "label": "overlap",
+      "evidence": "Paths equal: True. Requested [191, 290] and [93, 192]. Display status: overlap.",
+      "paths": [
+        "/microdf/microdf/generic.py",
+        "/microdf/microdf/generic.py"
+      ],
+      "ranges": [
+        [
+          191,
+          290
+        ],
+        [
+          93,
+          192
+        ]
+      ],
+      "shared_lines": 2,
+      "display_label": "overlap",
+      "displayed_shared_lines": 2,
+      "explicit_ranges": false,
+      "failed_request": false
+    },
+    {
+      "study": 3,
+      "action_ids": [
+        13,
+        14
+      ],
+      "label": "no_overlap",
+      "evidence": "Paths equal: True. Requested [93, 192] and [485, 584]. Display status: no_overlap.",
+      "paths": [
+        "/microdf/microdf/generic.py",
+        "/microdf/microdf/generic.py"
+      ],
+      "ranges": [
+        [
+          93,
+          192
+        ],
+        [
+          485,
+          584
+        ]
+      ],
+      "shared_lines": 0,
+      "display_label": "no_overlap",
+      "displayed_shared_lines": 0,
+      "explicit_ranges": false,
+      "failed_request": false
+    },
+    {
+      "study": 3,
+      "action_ids": [
+        14,
+        15
+      ],
+      "label": "overlap",
+      "evidence": "Paths equal: True. Requested [485, 584] and [583, 682]. Display status: overlap.",
+      "paths": [
+        "/microdf/microdf/generic.py",
+        "/microdf/microdf/generic.py"
+      ],
+      "ranges": [
+        [
+          485,
+          584
+        ],
+        [
+          583,
+          682
+        ]
+      ],
+      "shared_lines": 2,
+      "display_label": "overlap",
+      "displayed_shared_lines": 2,
+      "explicit_ranges": false,
+      "failed_request": false
+    }
+  ],
+  "protocol_version": 2,
+  "review_notes": [
+    "Actions 6–15 use inferred ranges from numbered editor windows. Actions 4 and 5 return search metadata only.",
+    "Action 3 failed during import before exercising the bug. The run ends with submit and no verification."
+  ],
+  "first_product_edit": 16,
+  "phase_string": "L15PG",
+  "annotator_decisions": {
+    "read": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "edit": [
+      1,
+      2,
+      16
+    ],
+    "test": [
+      3
+    ],
+    "general": [
+      17
+    ],
+    "product": [
+      16
+    ],
+    "verify": [],
+    "setup": [],
+    "unknown": [],
+    "project_test": [],
+    "reproduction_script": [
+      3
+    ],
+    "generated_test": [],
+    "boundary": 16,
+    "notes": [
+      "Actions 6–15 use inferred ranges from numbered editor windows. Actions 4 and 5 return search metadata only.",
+      "Action 3 failed during import before exercising the bug. The run ends with submit and no verification."
+    ],
+    "overrides": {
+      "3": {
+        "outcome": "failure",
+        "evidence": "ModuleNotFoundError for mdf at line 1 of /microdf/reproduce.py."
+      },
+      "16": {
+        "outcome": "success",
+        "evidence": "Editor shows updated generic.py growing from 757 to 763 lines."
+      }
+    }
+  }
+}

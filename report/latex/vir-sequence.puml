@@ -1,0 +1,49 @@
+@startuml vir-sequence
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 16
+skinparam classAttributeIconSize 0
+hide circle
+hide empty members
+class Artifact #D9E8FF {
+}
+class Source #D9E8FF {
+ role : string
+ uri : string
+}
+class SequenceView #CCF0E5 {
+ id : string
+ trajectory : string
+}
+class Node #CCF0E5 {
+ id : string
+ position : integer
+ kind : string
+ label : string
+ outcome : string?
+}
+class Edge #CCF0E5 {
+ from : string
+ to : string
+}
+class Group #CCF0E5 {
+ id : string
+ kind : string
+ label : string
+ members : string [*]
+ children : string [*]
+}
+class Evidence #F6D3E5 {
+ uri : string
+ fragment : string
+ trajectory : string
+}
+Source "1..*" -left-* Artifact : sources
+Artifact *-left- "1..*" SequenceView : views
+SequenceView *-- "*" Node : nodes
+SequenceView *-- "*" Edge : edges
+SequenceView *-- "*" Group : groups
+Node *-- "1" Evidence : evidence
+Group *-- "1" Evidence : evidence
+@enduml

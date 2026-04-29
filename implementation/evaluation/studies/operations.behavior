@@ -1,0 +1,28 @@
+transform from behavioral "base" {
+    // Match direct test runners and Python scripts, including reproduction scripts.
+    rule check {
+        match Shell as a;
+        where a.command matches "(?s)(cd [^;&]+&&[ ]*)?((python3?[ ]+-m[ ]+)?(pytest|unittest)(?!.*[ ]--(collect-only|version|help)([ =]|$))|python3?[ ]+[^ ;]+[.]py)([ ].*)?";
+        emit "TEST" {
+            file := a.file;
+            command := a.command;
+            checkOutput := a.checkOutput;
+            outcome := a.outcome;
+        }
+    }
+    rule setup {
+        match Shell as a;
+        where a.command matches "(?s)(cd [^;&]+&&[ ]*)?(python3?[ ]+-m[ ]+)?pip3?[ ]+install[ ].*";
+        emit "SETUP" { command := a.command; }
+    }
+    rule inspect {
+        match Shell as a;
+        where a.command matches "(?s)(cd [^;&]+&&[ ]*)?(grep|rg|find|ls|pwd|awk|cat|head|tail|git[ ]+(log|status|diff)|python3?[ ]+-c)([ ].*)?";
+        emit "SEARCH" { command := a.command; }
+    }
+    rule discovery {
+        match Shell as a;
+        where a.command matches "(?s)(cd [^;&]+&&[ ]*)?(python3?[ ]+-m[ ]+)?(pytest|unittest)[ ]+.*--collect-only([ =].*)?";
+        emit "SEARCH" { command := a.command; }
+    }
+}

@@ -1,8 +1,0 @@
-// What the agent does immediately after a failed validation: edit or read.
-visualize FailureBacktracks from behavioral "detectors" {
-    stacked *;
-    x := kind;
-    y := count();
-    series := trajectory.agent.family;
-    where kind matches "(BacktrackAfterFailure|RetreatAfterFailure)";
-}

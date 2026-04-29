@@ -1,0 +1,13 @@
+transform from behavioral "operations" {
+    import results from "retry-results.yaml";
+    rule repeatedCheck {
+        match TEST as first -> TEST as next;
+        ignore READ, SETUP, EDIT;
+        where first.outcome == "failed" and first.command == next.command;
+        emit lookup results[next.outcome] {
+            command := first.command;
+            firstOutcome := first.outcome;
+            secondOutcome := next.outcome;
+        }
+    }
+}

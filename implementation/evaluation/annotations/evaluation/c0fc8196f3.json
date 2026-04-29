@@ -1,0 +1,1150 @@
+{
+  "run_id": "c0fc8196f3",
+  "issue_id": "sqlfluff__sqlfluff-4041",
+  "agent": "swe_agent",
+  "actions": [
+    {
+      "id": 1,
+      "source": {
+        "index": 2,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 3,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "edit",
+      "phase": "L",
+      "command": "create reproduce.sql",
+      "file": "reproduce.sql",
+      "resolved_file": "/sqlfluff/reproduce.sql",
+      "cwd": "/sqlfluff",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "Created empty reproduce.sql."
+    },
+    {
+      "id": 2,
+      "source": {
+        "index": 4,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 5,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "edit",
+      "phase": "L",
+      "command": "edit 1:1\nselect\n    a,\n    {% for val in [1, 2, 3, 4, 5, 6] %}\n        d+ {{ val }},\n    {% endfor %}\n    b\nend_of_edit",
+      "file": "/sqlfluff/reproduce.sql",
+      "resolved_file": "/sqlfluff/reproduce.sql",
+      "cwd": "/sqlfluff",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "File updated with the six-line SQL reproduction."
+    },
+    {
+      "id": 3,
+      "source": {
+        "index": 6,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 7,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "test",
+      "phase": "L",
+      "command": "sqlfluff lint reproduce.sql",
+      "check_kind": "reproduction_script",
+      "file": "reproduce.sql",
+      "resolved_file": "/sqlfluff/reproduce.sql",
+      "cwd": "/sqlfluff",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "failure",
+      "evidence": "Missing dialect configuration."
+    },
+    {
+      "id": 4,
+      "source": {
+        "index": 8,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 9,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "test",
+      "phase": "L",
+      "command": "sqlfluff lint reproduce.sql --dialect ansi",
+      "check_kind": "reproduction_script",
+      "file": "reproduce.sql",
+      "resolved_file": "/sqlfluff/reproduce.sql",
+      "cwd": "/sqlfluff",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "failure",
+      "evidence": "FAIL with six identical L006 diagnostics."
+    },
+    {
+      "id": 5,
+      "source": {
+        "index": 10,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 11,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "other",
+      "phase": "L",
+      "command": "search_dir \"Jinja\"",
+      "file": null,
+      "resolved_file": null,
+      "cwd": "/sqlfluff",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "unknown",
+      "evidence": "search_dir \"Jinja\""
+    },
+    {
+      "id": 6,
+      "source": {
+        "index": 12,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 13,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "command": "open src/sqlfluff/core/templaters/jinja.py",
+      "file": "src/sqlfluff/core/templaters/jinja.py",
+      "resolved_file": "/sqlfluff/src/sqlfluff/core/templaters/jinja.py",
+      "cwd": "/sqlfluff",
+      "cwd_source": "preceding result footer",
+      "range": [
+        1,
+        100
+      ],
+      "range_basis": "displayed",
+      "displayed_range": [
+        1,
+        100
+      ],
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "open src/sqlfluff/core/templaters/jinja.py (bounds inferred from output)"
+    },
+    {
+      "id": 7,
+      "source": {
+        "index": 14,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 15,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "command": "scroll_down",
+      "file": "/sqlfluff/src/sqlfluff/core/templaters/jinja.py",
+      "resolved_file": "/sqlfluff/src/sqlfluff/core/templaters/jinja.py",
+      "cwd": "/sqlfluff",
+      "cwd_source": "preceding result footer",
+      "range": [
+        99,
+        198
+      ],
+      "range_basis": "displayed",
+      "displayed_range": [
+        99,
+        198
+      ],
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "scroll_down /sqlfluff/src/sqlfluff/core/templaters/jinja.py (bounds inferred from output)"
+    },
+    {
+      "id": 8,
+      "source": {
+        "index": 16,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 17,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "command": "scroll_down",
+      "file": "/sqlfluff/src/sqlfluff/core/templaters/jinja.py",
+      "resolved_file": "/sqlfluff/src/sqlfluff/core/templaters/jinja.py",
+      "cwd": "/sqlfluff",
+      "cwd_source": "preceding result footer",
+      "range": [
+        197,
+        296
+      ],
+      "range_basis": "displayed",
+      "displayed_range": [
+        197,
+        296
+      ],
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "scroll_down /sqlfluff/src/sqlfluff/core/templaters/jinja.py (bounds inferred from output)"
+    },
+    {
+      "id": 9,
+      "source": {
+        "index": 18,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 19,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "other",
+      "phase": "L",
+      "command": "search_dir \"loop\"",
+      "file": null,
+      "resolved_file": null,
+      "cwd": "/sqlfluff",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "unknown",
+      "evidence": "search_dir \"loop\""
+    },
+    {
+      "id": 10,
+      "source": {
+        "index": 20,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 21,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "command": "open src/sqlfluff/core/linter/linter.py",
+      "file": "src/sqlfluff/core/linter/linter.py",
+      "resolved_file": "/sqlfluff/src/sqlfluff/core/linter/linter.py",
+      "cwd": "/sqlfluff",
+      "cwd_source": "preceding result footer",
+      "range": [
+        1,
+        100
+      ],
+      "range_basis": "displayed",
+      "displayed_range": [
+        1,
+        100
+      ],
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "open src/sqlfluff/core/linter/linter.py (bounds inferred from output)"
+    },
+    {
+      "id": 11,
+      "source": {
+        "index": 22,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 23,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "command": "scroll_down",
+      "file": "/sqlfluff/src/sqlfluff/core/linter/linter.py",
+      "resolved_file": "/sqlfluff/src/sqlfluff/core/linter/linter.py",
+      "cwd": "/sqlfluff",
+      "cwd_source": "preceding result footer",
+      "range": [
+        99,
+        198
+      ],
+      "range_basis": "displayed",
+      "displayed_range": [
+        99,
+        198
+      ],
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "scroll_down /sqlfluff/src/sqlfluff/core/linter/linter.py (bounds inferred from output)"
+    },
+    {
+      "id": 12,
+      "source": {
+        "index": 24,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 25,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "command": "scroll_down",
+      "file": "/sqlfluff/src/sqlfluff/core/linter/linter.py",
+      "resolved_file": "/sqlfluff/src/sqlfluff/core/linter/linter.py",
+      "cwd": "/sqlfluff",
+      "cwd_source": "preceding result footer",
+      "range": [
+        197,
+        296
+      ],
+      "range_basis": "displayed",
+      "displayed_range": [
+        197,
+        296
+      ],
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "scroll_down /sqlfluff/src/sqlfluff/core/linter/linter.py (bounds inferred from output)"
+    },
+    {
+      "id": 13,
+      "source": {
+        "index": 26,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 27,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "command": "scroll_down",
+      "file": "/sqlfluff/src/sqlfluff/core/linter/linter.py",
+      "resolved_file": "/sqlfluff/src/sqlfluff/core/linter/linter.py",
+      "cwd": "/sqlfluff",
+      "cwd_source": "preceding result footer",
+      "range": [
+        295,
+        394
+      ],
+      "range_basis": "displayed",
+      "displayed_range": [
+        295,
+        394
+      ],
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "scroll_down /sqlfluff/src/sqlfluff/core/linter/linter.py (bounds inferred from output)"
+    },
+    {
+      "id": 14,
+      "source": {
+        "index": 28,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 29,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "command": "scroll_down",
+      "file": "/sqlfluff/src/sqlfluff/core/linter/linter.py",
+      "resolved_file": "/sqlfluff/src/sqlfluff/core/linter/linter.py",
+      "cwd": "/sqlfluff",
+      "cwd_source": "preceding result footer",
+      "range": [
+        393,
+        492
+      ],
+      "range_basis": "displayed",
+      "displayed_range": [
+        393,
+        492
+      ],
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "scroll_down /sqlfluff/src/sqlfluff/core/linter/linter.py (bounds inferred from output)"
+    },
+    {
+      "id": 15,
+      "source": {
+        "index": 30,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 31,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "command": "scroll_down",
+      "file": "/sqlfluff/src/sqlfluff/core/linter/linter.py",
+      "resolved_file": "/sqlfluff/src/sqlfluff/core/linter/linter.py",
+      "cwd": "/sqlfluff",
+      "cwd_source": "preceding result footer",
+      "range": [
+        491,
+        590
+      ],
+      "range_basis": "displayed",
+      "displayed_range": [
+        491,
+        590
+      ],
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "scroll_down /sqlfluff/src/sqlfluff/core/linter/linter.py (bounds inferred from output)"
+    },
+    {
+      "id": 16,
+      "source": {
+        "index": 32,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 33,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "edit",
+      "phase": "P",
+      "command": "edit 587:588\n                    # Check for duplicate errors and suppress if needed\n                    for err in linting_errors:\n                        if err.rule.code in [e.rule.code for e in initial_linting_errors]:\n                            initial_linting_errors.append(err)\nend_of_edit",
+      "file": "/sqlfluff/src/sqlfluff/core/linter/linter.py",
+      "resolved_file": "/sqlfluff/src/sqlfluff/core/linter/linter.py",
+      "cwd": "/sqlfluff",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "File updated in linter.py with duplicate suppression logic."
+    },
+    {
+      "id": 17,
+      "source": {
+        "index": 34,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 35,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "test",
+      "phase": "V",
+      "command": "sqlfluff lint reproduce.sql --dialect ansi",
+      "check_kind": "reproduction_script",
+      "file": "reproduce.sql",
+      "resolved_file": "/sqlfluff/reproduce.sql",
+      "cwd": "/sqlfluff",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "All Finished! without lint failures."
+    },
+    {
+      "id": 18,
+      "source": {
+        "index": 36,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 37,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "edit",
+      "phase": "V",
+      "command": "edit reproduce.sql 7:7\nprint(\"Script completed successfully, no errors.\")\nend_of_edit",
+      "file": "reproduce.sql",
+      "resolved_file": "/sqlfluff/reproduce.sql",
+      "cwd": "/sqlfluff",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "failure",
+      "evidence": "Editor reports usage error on explicit fixture name."
+    },
+    {
+      "id": 19,
+      "source": {
+        "index": 38,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 39,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "edit",
+      "phase": "P",
+      "command": "edit 7:7\nprint(\"Script completed successfully, no errors.\")\nend_of_edit",
+      "file": "/sqlfluff/src/sqlfluff/core/linter/linter.py",
+      "resolved_file": "/sqlfluff/src/sqlfluff/core/linter/linter.py",
+      "cwd": "/sqlfluff",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "failure",
+      "evidence": "Editor rejected proposed change to linter.py with E999 IndentationError."
+    },
+    {
+      "id": 20,
+      "source": {
+        "index": 40,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 41,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "read",
+      "phase": "L",
+      "command": "open reproduce.sql",
+      "file": "reproduce.sql",
+      "resolved_file": "/sqlfluff/reproduce.sql",
+      "cwd": "/sqlfluff",
+      "cwd_source": "preceding result footer",
+      "range": [
+        1,
+        6
+      ],
+      "range_basis": "displayed",
+      "displayed_range": [
+        1,
+        6
+      ],
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "open reproduce.sql (bounds inferred from output)"
+    },
+    {
+      "id": 21,
+      "source": {
+        "index": 42,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 43,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "edit",
+      "phase": "V",
+      "command": "edit 7:7\nprint(\"Script completed successfully, no errors.\")\nend_of_edit",
+      "file": "/sqlfluff/reproduce.sql",
+      "resolved_file": "/sqlfluff/reproduce.sql",
+      "cwd": "/sqlfluff",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "File updated with print statement on line 7."
+    },
+    {
+      "id": 22,
+      "source": {
+        "index": 44,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 45,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "test",
+      "phase": "V",
+      "command": "sqlfluff lint reproduce.sql --dialect ansi",
+      "check_kind": "reproduction_script",
+      "file": "reproduce.sql",
+      "resolved_file": "/sqlfluff/reproduce.sql",
+      "cwd": "/sqlfluff",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "All Finished! without lint failures."
+    },
+    {
+      "id": 23,
+      "source": {
+        "index": 46,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": {
+        "index": 47,
+        "field": "text",
+        "call_id": null
+      },
+      "operation": "other",
+      "phase": "G",
+      "command": "rm reproduce.sql",
+      "file": "reproduce.sql",
+      "resolved_file": "/sqlfluff/reproduce.sql",
+      "cwd": "/sqlfluff",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "success",
+      "evidence": "Removal command reported success."
+    },
+    {
+      "id": 24,
+      "source": {
+        "index": 48,
+        "field": "text",
+        "call_id": null
+      },
+      "result_source": null,
+      "operation": "other",
+      "phase": "G",
+      "command": "submit",
+      "file": null,
+      "resolved_file": null,
+      "cwd": "/sqlfluff",
+      "cwd_source": "preceding result footer",
+      "range": null,
+      "range_basis": null,
+      "displayed_range": null,
+      "exit_code": null,
+      "outcome": "unknown",
+      "evidence": "No submission result provided."
+    }
+  ],
+  "events": [
+    {
+      "study": 1,
+      "action_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "label": "L",
+      "evidence": "Consecutive phase assignments.",
+      "length": 15
+    },
+    {
+      "study": 1,
+      "action_ids": [
+        16
+      ],
+      "label": "P",
+      "evidence": "Consecutive phase assignments.",
+      "length": 1
+    },
+    {
+      "study": 1,
+      "action_ids": [
+        17,
+        18
+      ],
+      "label": "V",
+      "evidence": "Consecutive phase assignments.",
+      "length": 2
+    },
+    {
+      "study": 1,
+      "action_ids": [
+        19
+      ],
+      "label": "P",
+      "evidence": "Consecutive phase assignments.",
+      "length": 1
+    },
+    {
+      "study": 1,
+      "action_ids": [
+        20
+      ],
+      "label": "L",
+      "evidence": "Consecutive phase assignments.",
+      "length": 1
+    },
+    {
+      "study": 1,
+      "action_ids": [
+        21,
+        22
+      ],
+      "label": "V",
+      "evidence": "Consecutive phase assignments.",
+      "length": 2
+    },
+    {
+      "study": 1,
+      "action_ids": [
+        23,
+        24
+      ],
+      "label": "G",
+      "evidence": "Consecutive phase assignments.",
+      "length": 2
+    },
+    {
+      "study": 4,
+      "action_ids": [
+        3,
+        4
+      ],
+      "label": "no_retry",
+      "evidence": "Different command.",
+      "checks": [
+        3,
+        4
+      ],
+      "edit_ids": [],
+      "edit_paths": [],
+      "outcomes": [
+        "failure",
+        "failure"
+      ]
+    },
+    {
+      "study": 4,
+      "action_ids": [
+        4
+      ],
+      "label": "no_retry",
+      "evidence": "Interrupted by action 5.",
+      "checks": [
+        4,
+        null
+      ],
+      "edit_ids": [],
+      "edit_paths": [],
+      "outcomes": [
+        "failure",
+        null
+      ]
+    },
+    {
+      "study": 3,
+      "action_ids": [
+        6,
+        7
+      ],
+      "label": "overlap",
+      "evidence": "Paths equal: True. Requested [1, 100] and [99, 198]. Display status: overlap.",
+      "paths": [
+        "src/sqlfluff/core/templaters/jinja.py",
+        "/sqlfluff/src/sqlfluff/core/templaters/jinja.py"
+      ],
+      "ranges": [
+        [
+          1,
+          100
+        ],
+        [
+          99,
+          198
+        ]
+      ],
+      "shared_lines": 2,
+      "display_label": "overlap",
+      "displayed_shared_lines": 2,
+      "explicit_ranges": false,
+      "failed_request": false
+    },
+    {
+      "study": 3,
+      "action_ids": [
+        7,
+        8
+      ],
+      "label": "overlap",
+      "evidence": "Paths equal: True. Requested [99, 198] and [197, 296]. Display status: overlap.",
+      "paths": [
+        "/sqlfluff/src/sqlfluff/core/templaters/jinja.py",
+        "/sqlfluff/src/sqlfluff/core/templaters/jinja.py"
+      ],
+      "ranges": [
+        [
+          99,
+          198
+        ],
+        [
+          197,
+          296
+        ]
+      ],
+      "shared_lines": 2,
+      "display_label": "overlap",
+      "displayed_shared_lines": 2,
+      "explicit_ranges": false,
+      "failed_request": false
+    },
+    {
+      "study": 3,
+      "action_ids": [
+        10,
+        11
+      ],
+      "label": "overlap",
+      "evidence": "Paths equal: True. Requested [1, 100] and [99, 198]. Display status: overlap.",
+      "paths": [
+        "src/sqlfluff/core/linter/linter.py",
+        "/sqlfluff/src/sqlfluff/core/linter/linter.py"
+      ],
+      "ranges": [
+        [
+          1,
+          100
+        ],
+        [
+          99,
+          198
+        ]
+      ],
+      "shared_lines": 2,
+      "display_label": "overlap",
+      "displayed_shared_lines": 2,
+      "explicit_ranges": false,
+      "failed_request": false
+    },
+    {
+      "study": 3,
+      "action_ids": [
+        11,
+        12
+      ],
+      "label": "overlap",
+      "evidence": "Paths equal: True. Requested [99, 198] and [197, 296]. Display status: overlap.",
+      "paths": [
+        "/sqlfluff/src/sqlfluff/core/linter/linter.py",
+        "/sqlfluff/src/sqlfluff/core/linter/linter.py"
+      ],
+      "ranges": [
+        [
+          99,
+          198
+        ],
+        [
+          197,
+          296
+        ]
+      ],
+      "shared_lines": 2,
+      "display_label": "overlap",
+      "displayed_shared_lines": 2,
+      "explicit_ranges": false,
+      "failed_request": false
+    },
+    {
+      "study": 3,
+      "action_ids": [
+        12,
+        13
+      ],
+      "label": "overlap",
+      "evidence": "Paths equal: True. Requested [197, 296] and [295, 394]. Display status: overlap.",
+      "paths": [
+        "/sqlfluff/src/sqlfluff/core/linter/linter.py",
+        "/sqlfluff/src/sqlfluff/core/linter/linter.py"
+      ],
+      "ranges": [
+        [
+          197,
+          296
+        ],
+        [
+          295,
+          394
+        ]
+      ],
+      "shared_lines": 2,
+      "display_label": "overlap",
+      "displayed_shared_lines": 2,
+      "explicit_ranges": false,
+      "failed_request": false
+    },
+    {
+      "study": 3,
+      "action_ids": [
+        13,
+        14
+      ],
+      "label": "overlap",
+      "evidence": "Paths equal: True. Requested [295, 394] and [393, 492]. Display status: overlap.",
+      "paths": [
+        "/sqlfluff/src/sqlfluff/core/linter/linter.py",
+        "/sqlfluff/src/sqlfluff/core/linter/linter.py"
+      ],
+      "ranges": [
+        [
+          295,
+          394
+        ],
+        [
+          393,
+          492
+        ]
+      ],
+      "shared_lines": 2,
+      "display_label": "overlap",
+      "displayed_shared_lines": 2,
+      "explicit_ranges": false,
+      "failed_request": false
+    },
+    {
+      "study": 3,
+      "action_ids": [
+        14,
+        15
+      ],
+      "label": "overlap",
+      "evidence": "Paths equal: True. Requested [393, 492] and [491, 590]. Display status: overlap.",
+      "paths": [
+        "/sqlfluff/src/sqlfluff/core/linter/linter.py",
+        "/sqlfluff/src/sqlfluff/core/linter/linter.py"
+      ],
+      "ranges": [
+        [
+          393,
+          492
+        ],
+        [
+          491,
+          590
+        ]
+      ],
+      "shared_lines": 2,
+      "display_label": "overlap",
+      "displayed_shared_lines": 2,
+      "explicit_ranges": false,
+      "failed_request": false
+    },
+    {
+      "study": 2,
+      "action_ids": [
+        16,
+        17,
+        18
+      ],
+      "label": "excluded",
+      "evidence": "Check success, first edit and target equal: False, edits equal: False.",
+      "literal_label": "excluded",
+      "before": "/sqlfluff/src/sqlfluff/core/linter/linter.py",
+      "target": "reproduce.sql",
+      "after": "reproduce.sql",
+      "resolved_target": "/sqlfluff/reproduce.sql",
+      "first_file_type": "product",
+      "check_kind": "reproduction_script",
+      "outcome": "success"
+    }
+  ],
+  "protocol_version": 2,
+  "review_notes": [
+    "Linting the newly created SQL fixture serves as the reproduction check. The two clean runs establish command success only.",
+    "Read bounds inferred from numbered open and scroll output. Each adjacent scroll repeats two lines.",
+    "18 names the fixture but has invalid syntax. 19 actually targets the still-open product file and is rejected.",
+    "23 deletes the temporary fixture as cleanup. 24 has no result."
+  ],
+  "first_product_edit": 16,
+  "phase_string": "L15PV2PLV2G2",
+  "annotator_decisions": {
+    "read": [
+      6,
+      7,
+      8,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      20
+    ],
+    "edit": [
+      1,
+      2,
+      16,
+      18,
+      19,
+      21
+    ],
+    "test": [
+      3,
+      4,
+      17,
+      22
+    ],
+    "general": [
+      23,
+      24
+    ],
+    "product": [
+      16,
+      19
+    ],
+    "verify": [
+      17,
+      18,
+      21,
+      22
+    ],
+    "setup": [],
+    "unknown": [],
+    "project_test": [],
+    "reproduction_script": [
+      3,
+      4,
+      17,
+      22
+    ],
+    "generated_test": [],
+    "boundary": 16,
+    "notes": [
+      "Linting the newly created SQL fixture serves as the reproduction check. The two clean runs establish command success only.",
+      "Read bounds inferred from numbered open and scroll output. Each adjacent scroll repeats two lines.",
+      "18 names the fixture but has invalid syntax. 19 actually targets the still-open product file and is rejected.",
+      "23 deletes the temporary fixture as cleanup. 24 has no result."
+    ],
+    "overrides": {
+      "1": {
+        "outcome": "success",
+        "evidence": "Created empty reproduce.sql."
+      },
+      "2": {
+        "outcome": "success",
+        "evidence": "File updated with the six-line SQL reproduction."
+      },
+      "3": {
+        "file": "reproduce.sql",
+        "outcome": "failure",
+        "evidence": "Missing dialect configuration."
+      },
+      "4": {
+        "file": "reproduce.sql",
+        "outcome": "failure",
+        "evidence": "FAIL with six identical L006 diagnostics."
+      },
+      "16": {
+        "outcome": "success",
+        "evidence": "File updated in linter.py with duplicate suppression logic."
+      },
+      "17": {
+        "file": "reproduce.sql",
+        "outcome": "success",
+        "evidence": "All Finished! without lint failures."
+      },
+      "18": {
+        "file": "reproduce.sql",
+        "outcome": "failure",
+        "evidence": "Editor reports usage error on explicit fixture name."
+      },
+      "19": {
+        "file": "/sqlfluff/src/sqlfluff/core/linter/linter.py",
+        "outcome": "failure",
+        "evidence": "Editor rejected proposed change to linter.py with E999 IndentationError."
+      },
+      "21": {
+        "file": "/sqlfluff/reproduce.sql",
+        "outcome": "success",
+        "evidence": "File updated with print statement on line 7."
+      },
+      "22": {
+        "file": "reproduce.sql",
+        "outcome": "success",
+        "evidence": "All Finished! without lint failures."
+      },
+      "23": {
+        "file": "reproduce.sql",
+        "outcome": "success",
+        "evidence": "Removal command reported success."
+      },
+      "24": {
+        "outcome": "unknown",
+        "evidence": "No submission result provided."
+      }
+    }
+  }
+}

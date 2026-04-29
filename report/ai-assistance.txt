@@ -1,0 +1,8 @@
+AI ASSISTANCE DECLARATION — DRAFT FOR AUTHOR REVIEW
+
+OpenAI Codex assisted with implementation and evaluation scripts, DSL
+rules, tests, LaTeX report drafts and revisions, diagrams, and submission
+packaging. The held-out reference annotations were generated in separate
+Codex sessions with GPT-6.3 Astra using a shared protocol and the raw
+trajectories. Each run received one annotation pass. These provisional
+reference labels await human adjudication.

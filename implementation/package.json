@@ -1,0 +1,9 @@
+{
+  "name": "mde-trajectory-workbench",
+  "private": true,
+  "scripts": {
+    "setup": "node viewer/setup.mjs",
+    "demo": "node viewer/run-demo.mjs",
+    "graphectory": "node viewer/run-graphectory.mjs"
+  }
+}

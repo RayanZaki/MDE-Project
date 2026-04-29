@@ -1,0 +1,28 @@
+transform from behavioral "operations" {
+    // Unmatched operations pass through. Inspect the target rather than the full source text.
+    rule testArtifact {
+        match EDIT as a;
+        where a.file matches "(?i)(.*/)?(tests?/.*|([^/]*[_.-])?(tests?|repro(duce|duction)?|debug|verification)([_.-][^/]*)?)";
+        emit "TestEdit";
+    }
+    rule inspectPath {
+        match OTHER as a;
+        where a.command matches "open[.][^ ]+";
+        emit "READ";
+    }
+    rule script {
+        match OTHER as a;
+        where a.command matches "(bash|sh)[ ]+[^ ]+.*";
+        emit "TEST";
+    }
+    rule trackData {
+        match OTHER as a;
+        where a.command matches "dvc[ ]+add[ ]+.+";
+        emit "MetadataEdit";
+    }
+    rule reviewDiff {
+        match SEARCH as a;
+        where a.command matches "(cd [^;&]+&&[ ]*)?git diff( .*)?";
+        emit "Diff";
+    }
+}

@@ -1,0 +1,4 @@
+default: UnknownRetry
+entries:
+  passed: Recovered
+  failed: StillFailing

@@ -1,0 +1,59 @@
+@startuml viz-instance
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 16
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam packageBorderColor #AAB4BC
+hide circle
+package "(a) Behavioral models" {
+object "s : BehaviorStep" as s #CCF0E5 {
+ kind = "TEST"
+ outcome = "failed"
+}
+object "g : BehaviorStep" as g #CCF0E5 {
+ kind = "FailedLoop"
+ testFile = "src/a.py"
+}
+g -up-> s : matched[1]
+}
+package "(b) Parsed specification" {
+object "v : Visualization" as v #EAE1F4 {
+ name = "FailedLoops"
+ source = BEHAVIORAL
+ inputFile = "classify"
+ chart = SEQUENCE
+ all = true
+}
+object "o : Overlay" as o #EAE1F4 {
+ selector = "FailedLoop"
+ inputFile = "repair-loops"
+}
+object "p : ChartPath" as p #EAE1F4 {
+ parts = ["outcome"]
+}
+object "q : ChartPath" as q #EAE1F4 {
+ parts = ["testFile"]
+}
+v *-- o : overlays
+v *-up- p : color
+o *-- q : label
+}
+package "(c) Compiled view" {
+object "n : Node" as n #D9E8FF {
+ position = 2
+ label = "TEST"
+ outcome = "failed"
+}
+object "h : Group" as h #D9E8FF {
+ kind = "FailedLoop"
+ label = "src/a.py"
+}
+h -up-> n : members[1]
+}
+s .right.> v
+v .right.> n
+g .right.> o
+o .right.> h
+@enduml

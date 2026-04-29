@@ -1,0 +1,69 @@
+@startuml transformation
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 16
+skinparam classAttributeIconSize 0
+hide empty members
+hide circle
+class Declaration #D9E8FF {
+ source : Source
+ inputFile : EString
+}
+class Transformation #D9E8FF {
+ selected : EString [*]
+}
+class Mapping #D9E8FF {
+ name : EString
+ file : EString
+}
+class Rule #CCF0E5 {
+ name : EString
+ ignored : EString [*]
+}
+class Binding #CCF0E5 {
+ kind : EString
+ alias : EString
+}
+class Condition #CCF0E5 {
+ operator : Operator
+}
+class Assignment #CCF0E5 {
+ name : EString
+}
+class Value #EAE1F4
+class Literal #EAE1F4 {
+ value : EString
+}
+class FieldPath #EAE1F4 {
+ alias : EString
+ fields : EString [*]
+}
+class Lookup #EAE1F4 {
+ mapping : EString
+}
+enum Source <<enumeration>> #D9E8FF {
+ UNIFIED
+ BEHAVIORAL
+}
+enum Operator <<enumeration>> #CCF0E5 {
+ EQUAL
+ MATCHES
+}
+Declaration <|-right- Transformation
+Transformation *-right- "*" Mapping : mappings
+Transformation *-- "*" Rule : rules
+Rule *-left- "*" Binding : pattern
+Rule *-- "*" Condition : conditions
+Rule *-- Value : kind [0..1]
+Rule *-- "*" Assignment : fields
+Condition *-- "0..1" FieldPath : left
+Condition *-right- Value : right [0..1]
+Assignment *-left- Value : value [0..1]
+Value <|-- FieldPath
+Value <|-- Lookup
+Value <|-- Literal
+Lookup *-left- "*" FieldPath : keys
+Binding -[hidden]down- Source
+Source -[hidden]down- Operator
+@enduml

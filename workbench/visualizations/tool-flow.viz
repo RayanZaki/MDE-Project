@@ -1,4 +1,0 @@
-// Graphectory temporal graph over distinct actions (node identity is the tool).
-visualize ToolFlow from behavioral "phases" {
-    transitions * by tool;
-}
