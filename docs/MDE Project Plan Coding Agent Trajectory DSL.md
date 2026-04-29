@@ -61,17 +61,22 @@ Seven phases, done in order. Each ends with something you can show, and the meta
 
 ### Phase 0: setup and corpus
 
-- [ ] Create the Git repo. Install Eclipse Modeling Tools plus Xtext, OCL, ATL or Epsilon, and Acceleo or EGL. Note the versions.
-- [ ] Run a hello-world Xtext project in the runtime Eclipse, and one tiny transformation.
-- [ ] Pick 2 agents whose trace formats differ (for example OpenHands and SWE-agent) and 5 to 10 tasks from one benchmark.
-- [ ] Run both agents on the same tasks and keep the raw traces, patches and test results unedited.
-- [ ] Write a one-page scope note: research question, metrics, detectors, non-goals.
+- [x] Trace collection exists: `trajectory_sampling` already holds OpenHands and SWE-agent trajectories on the same tasks, with resolved and failed runs.
+- [x] Fix `.gitignore`: `.venv/`, `data/cache/`, `.DS_Store`, and the Eclipse entries (`.metadata/`, `bin/`, `target/`, `src-gen/`, `xtend-gen/`). Untrack anything already committed with `git rm -r --cached`.
+- [x] Commit `data/samples_tiny`. Commit `data/samples` only if it is small, otherwise ignore it and document how to regenerate it.
+- [x] Add a top-level `eclipse/` folder as the Eclipse workspace, and move the course page and the plan into `docs/`.
+- [x] Write a README: how to create the Python environment, run the sampling script, and open the Eclipse workspace.
+- [x] Install Eclipse Modeling Tools plus Xtext, OCL, ATL or Epsilon, and Acceleo or EGL. Note the versions.
+- [x] Run a hello-world Xtext project in the runtime Eclipse, and one tiny transformation.
+- [x] Choose the working set: a few tasks where both agents ran, ideally with one task where both resolved and one where they differ in outcome.
+- [x] Write a one-page scope note: research question, metrics, detectors, non-goals.
 
 ### Phase 1: raw-trace metamodel
 
-- [ ] For each format, list message types, nesting, ids, timestamps and how tool calls link to results.
+- [ ] Open one OpenHands trajectory and one SWE-agent trajectory for the same task. For each, list message types, nesting, ids, timestamps, and how a tool call links to its result.
+- [ ] Record where each format keeps the patch or file edits, test output, and the final status.
 - [ ] Write one Ecore metamodel per format, close to the log structure. Try a JSON discoverer to bootstrap it, otherwise draw it by hand.
-- [ ] Load every trace as a model and fix whatever does not fit.
+- [ ] Load every trace in the working set as a model and fix whatever does not fit.
 - [ ] Write the report section on how the metamodels were derived.
 
 ### Phase 2: canonical model and T2M
