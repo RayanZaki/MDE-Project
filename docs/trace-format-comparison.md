@@ -155,7 +155,7 @@ row
 | evaluation | `eval_logs` with per-test results | none (only summary doubles) | `Evaluation` is optional (0..1) |
 | status vocab | `submitted…`, `exit_context`, `early_exit`; `target` bool | `submit`, `RuntimeError…`; `resolved` int | keep raw string + normalized `Termination` enum + `resolved` boolean |
 | run identity | none (instance_id + model) | `trajectory_id` | canonical `runId` = `trajectory_id`, or the fixture hash for SWE-agent |
-| model | `model_name` column | not in row (dataset card) | `Trajectory.modelName` set by the transformation |
+| model | `model_name` column | not in row (dataset card) | `Agent.modelName` set by the transformation, with `modelNameProvenance` OBSERVED (SWE-agent) or INFERRED (OpenHands) |
 
 Design decisions taken for the first metamodels:
 

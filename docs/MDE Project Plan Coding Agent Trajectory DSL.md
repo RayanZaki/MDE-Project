@@ -73,17 +73,17 @@ Seven phases, done in order. Each ends with something you can show, and the meta
 
 ### Phase 1: raw-trace metamodel
 
-- [ ] Open one OpenHands trajectory and one SWE-agent trajectory for the same task. For each, list message types, nesting, ids, timestamps, and how a tool call links to its result.
-- [ ] Record where each format keeps the patch or file edits, test output, and the final status.
-- [ ] Write one Ecore metamodel per format, close to the log structure. Try a JSON discoverer to bootstrap it, otherwise draw it by hand.
-- [ ] Load every trace in the working set as a model and fix whatever does not fit.
-- [ ] Write the report section on how the metamodels were derived.
+- [x] Open one OpenHands trajectory and one SWE-agent trajectory for the same task. For each, list message types, nesting, ids, timestamps, and how a tool call links to its result.
+- [x] Record where each format keeps the patch or file edits, test output, and the final status.
+- [x] Write one Ecore metamodel per format, close to the log structure. Try a JSON discoverer to bootstrap it, otherwise draw it by hand.
+- [x] Load every trace in the working set as a model and fix whatever does not fit.
+- [x] Write the report section on how the metamodels were derived.
 
 ### Phase 2: canonical model and T2M
 
-- [ ] Define the canonical metamodel: Trajectory, Task, Agent, Step subtypes (reasoning, context retrieval, search, edit, test, environment, termination), Artifact, TestRun, and a `sourceEvent` link on every step.
-- [ ] Add an observed or inferred or missing flag on derived attributes such as step kind and test result.
-- [ ] Write the mapping table from raw tool calls to canonical steps (for example a file read becomes a context retrieval, a test command becomes a test step).
+- [x] Define the canonical metamodel: Trajectory, Task, Agent, Step subtypes (reasoning, context retrieval, search, edit, test, environment, termination), Artifact, TestRun, and a `sourceEvent` link on every step.
+- [x] Add an observed or inferred or missing flag on derived attributes such as step kind and test result.
+- [x] Write the mapping table from raw tool calls to canonical steps (for example a file read becomes a context retrieval, a test command becomes a test step).
 - [ ] Implement T2M for both formats. Use ETL or Java if ATL struggles with the logic.
 - [ ] Report warnings for events that cannot be classified.
 
