@@ -19,14 +19,28 @@ ENV/
 .ipynb_checkpoints/
 
 # Data / generated artifacts
+trajectory_sampling/.venv/
+trajectory_sampling/venv/
 trajectory_sampling/data/cache/
-trajectory_sampling/data/samples_tiny/
+trajectory_sampling/data/samples/
+!trajectory_sampling/data/samples_tiny/
+!trajectory_sampling/data/samples_tiny/**
 trajectory_sampling/data/samples/*.eval_logs.txt
 trajectory_sampling/data/samples/**/*.eval_logs.txt
 *.parquet
 *.csv
 
-# OS/editor noise
+# Eclipse / Xtext generated folders
+**/.metadata/
+**/bin/
+**/target/
+**/src-gen/
+**/xtend-gen/
+**/.settings/
+**/*.class
+**/*.log
+
+# macOS/editor noise
 .DS_Store
 Thumbs.db
 .vscode/

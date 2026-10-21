@@ -1,0 +1,11 @@
+dataset,file,instance_id,model,resolved,exit_status,n_trajectory_items,patch_chars,eval_logs_chars,in_both,notes
+swe_agent,swe_agent/streamlink__streamlink-1696__e96806ab8e.json,streamlink__streamlink-1696,swe-agent-llama-8b,true,submitted,9,667,1686,false,bucket=regular; length=short_medium
+swe_agent,swe_agent/ebmdatalab__datalab-pandas-29__3bd15b933d.json,ebmdatalab__datalab-pandas-29,swe-agent-llama-8b,true,submitted,9,507,1968,false,bucket=regular; length=short_medium
+swe_agent,swe_agent/dropbox__stone-117__d2849eb06f.json,dropbox__stone-117,swe-agent-llama-405b,true,submitted,9,539,3021,false,bucket=regular; length=short_medium
+swe_agent,swe_agent/iterative__dvc-3729__b870550ae4.json,iterative__dvc-3729,swe-agent-llama-70b,false,submitted,39,649,6440,true,bucket=shared; length=short_medium; shared_task
+swe_agent,swe_agent/pika__pika-1041__bf34168e71.json,pika__pika-1041,swe-agent-llama-8b,false,submitted,21,423,4467,true,bucket=shared; length=short_medium; shared_task
+openhands,openhands/adamchainz__apig-wsgi-53__chatcmpl-e64e661185f1138c16281f1c0a112797.json,adamchainz__apig-wsgi-53,Qwen3-Coder-480B-A35B-Instruct,true,submit,67,979,,false,"bucket=regular; length=short_medium; model from dataset card, not a column"
+openhands,openhands/ShawHahnLab__igseq-57__chatcmpl-2d65c7d07e958659950019c91ab75278.json,ShawHahnLab__igseq-57,Qwen3-Coder-480B-A35B-Instruct,true,submit,77,2426,,true,"bucket=shared; length=short_medium; shared_task; model from dataset card, not a column"
+openhands,openhands/bridgecrewio__checkov-281__chatcmpl-ca558dc1d32cdec1f4e911a1e422a49f.json,bridgecrewio__checkov-281,Qwen3-Coder-480B-A35B-Instruct,true,submit,115,1349,,false,"bucket=regular; length=short_medium; model from dataset card, not a column"
+openhands,openhands/CORE-GATECH-GROUP__serpent-tools-412__chatcmpl-27942e8b1264929e7b9747995a8c6bef.json,CORE-GATECH-GROUP__serpent-tools-412,Qwen3-Coder-480B-A35B-Instruct,false,submit,111,737,,false,"bucket=regular; length=short_medium; model from dataset card, not a column"
+openhands,openhands/pytorch__ignite-461__chatcmpl-2689fb0cffe245d76f710f36bb8103b9.json,pytorch__ignite-461,Qwen3-Coder-480B-A35B-Instruct,false,submit,87,752,,false,"bucket=regular; length=short_medium; model from dataset card, not a column"

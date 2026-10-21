@@ -1,0 +1,84 @@
+# MDE Project: Coding Agent Trajectory DSL
+
+This repository explores how to turn raw coding-agent traces into a canonical trajectory model and then analyze them with a domain-specific language (DSL) built in Xtext.
+
+## Goal
+
+The project compares trajectories from multiple coding agents on the same tasks and derives a compact, evidence-backed analysis model that can be reported as a table.
+
+## Repository layout
+
+- `docs/` — course materials and project notes
+  - `docs/IFT 6253 - Aut 2026.html` — course page
+  - `docs/MDE Project Plan Coding Agent Trajectory DSL.md` — project plan
+  - `docs/scope-note.md` — short project scope and non-goals
+- `eclipse/` — Eclipse workspace for the modeling toolchain
+- `trajectory_sampling/` — dataset sampling, source data handling, and small fixtures
+  - `trajectory_sampling/data/samples_tiny/` — kept in Git as the portable sample set
+  - `trajectory_sampling/data/samples/` — ignored; contains full generated sample rows
+  - `trajectory_sampling/data/cache/` — ignored; downloaded or derived cache data
+  - `trajectory_sampling/sample_trajectories.py` — deterministic sampler for dataset rows
+- `archive/` — older exploratory notes
+
+## Sample folder decision
+
+We keep only the tiny, reviewable sample set under `trajectory_sampling/data/samples_tiny/` in Git.
+
+The following are intentionally ignored and regenerated locally:
+
+- `trajectory_sampling/.venv/`
+- `trajectory_sampling/data/cache/`
+- `trajectory_sampling/data/samples/`
+- Eclipse-generated folders such as `.metadata/`, `bin/`, `target/`, `src-gen/`, `xtend-gen/`
+- macOS metadata such as `.DS_Store`
+
+This keeps the repo portable and lightweight while preserving a valid, small fixture set for development and demos.
+
+## Eclipse / Xtext setup
+
+The modeling work happens inside the workspace under `eclipse/`.
+
+Recommended toolchain:
+
+- Eclipse Modeling Tools
+- Xtext / Xtend
+- MWE2 workflow support
+- EMF tooling
+- optional: ATL or Epsilon for transformations
+
+Hello-world workflow to run locally in Eclipse:
+
+1. Create an Xtext project from the wizard.
+2. Define a minimal grammar such as a tiny DSL with a few entities and fields.
+3. Generate the language infrastructure.
+4. Create a small Java or Xtend transformation project.
+5. Run a minimal hello-world transformation from model to text or model to model.
+
+The repo includes the Eclipse workspace folder but not the generated build output.
+
+## Working set of tasks
+
+The project is intentionally scoped to a solo MVP:
+
+1. Raw-trace metamodels for the two agent formats
+2. Canonical trajectory metamodel + provenance links
+3. A small transformation from raw traces to canonical models
+4. Behavioral model with a few phase indicators
+5. Analysis DSL with a small set of metrics and detectors
+6. Comparison report generated from two tasks
+
+This keeps the implementation realistic and avoids sprawling to a full benchmark comparison.
+
+## Scope note
+
+See [docs/scope-note.md](docs/scope-note.md) for the project scope, non-goals, and the exact working set of tasks.
+
+## Roadmap
+
+- Phase 0: prepare toolchain and workspace
+- Phase 1: reverse-engineer the raw trace formats
+- Phase 2: canonical model and trace-to-model transformation
+- Phase 3: behavioral model
+- Phase 4: Xtext DSL + evaluator
+- Phase 5: comparison report output
+- Phase 6: evaluation and delivery

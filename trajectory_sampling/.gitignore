@@ -3,8 +3,11 @@ venv/
 __pycache__/
 *.py[cod]
 
-# Downloaded/generated cache data
+# Downloaded/generated data
 data/cache/
+data/samples/
+!data/samples_tiny/
+!data/samples_tiny/**
 
 # Eclipse / Xtend generated folders
 .metadata/
@@ -12,34 +15,13 @@ bin/
 target/
 src-gen/
 extend-gen/
-
-# macOS
-.DS_Store
-
-# Eclipse workspace state (personal, not portable)
-eclipse/.metadata/
-.recommenders/
-
-# Build output
-bin/
-target/
-*.class
-
-# Generated code (regenerate with the .mwe2 workflow or the genmodel's Generate action)
-src-gen/
-xtend-gen/
-*/src-gen/
-*/xtend-gen/
-
-# Xtext / MWE2 generated leftovers
-*.dsl.ide/src-gen/
-*.dsl.ui/src-gen/
-.antlr-generator-*.jar
-
-# Eclipse misc
+.settings/
 .apt_generated/
 .apt_generated_tests/
-.settings/
+.antlr-generator-*.jar
+*.class
 *.launch
 *.log
+
+# macOS
 .DS_Store
