@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+ENV/
+
+# Virtual environments and env files
+.env
+.env.*
+
+# Jupyter / notebooks
+.ipynb_checkpoints/
+
+# Data / generated artifacts
+trajectory_sampling/data/cache/
+trajectory_sampling/data/samples_tiny/
+trajectory_sampling/data/samples/*.eval_logs.txt
+trajectory_sampling/data/samples/**/*.eval_logs.txt
+*.parquet
+*.csv
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Git metadata that should not be committed when generated
+*.orig
+*.rej
