@@ -1,0 +1,7 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: MDE-Project
+Bundle-SymbolicName: MDE-Project
+Bundle-Version: 1.0.0.qualifier
+Automatic-Module-Name: MDE.Project
+Bundle-RequiredExecutionEnvironment: JavaSE-17
