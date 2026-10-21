@@ -6,8 +6,6 @@
     <details key="documentation" value="Canonical trajectory model (first draft). Agent-neutral ordered steps; every element derived from raw data carries a SourceRef. Timestamps are optional (0..1): neither current source format has them, but other formats may, so ordering is always by Step.index and time-based metrics fall back to step counts when timestamps are null."/>
   </eAnnotations>
   <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
-    <details key="invocationDelegates" value="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot"/>
-    <details key="settingDelegates" value="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot"/>
     <details key="validationDelegates" value="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot"/>
   </eAnnotations>
   <eClassifiers xsi:type="ecore:EClass" name="Corpus">
@@ -245,10 +243,14 @@
         containment="true"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EEnum" name="TestStatus">
-    <eLiterals name="PASSED"/>
-    <eLiterals name="FAILED" value="1"/>
-    <eLiterals name="ERROR" value="2"/>
-    <eLiterals name="SKIPPED" value="3"/>
+    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+      <details key="documentation" value="UNKNOWN is the first literal on purpose: an unset enum attribute reads as its first literal in EMF and can never be null, so the 'cannot be determined' state needs a literal of its own."/>
+    </eAnnotations>
+    <eLiterals name="UNKNOWN"/>
+    <eLiterals name="PASSED" value="1"/>
+    <eLiterals name="FAILED" value="2"/>
+    <eLiterals name="ERROR" value="3"/>
+    <eLiterals name="SKIPPED" value="4"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="Evaluation">
     <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
@@ -281,7 +283,7 @@
     </eAnnotations>
     <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot">
       <details key="actionIsTest" value="self.action.kind = ActionKind::TEST"/>
-      <details key="statusProvenanceConsistent" value="(self.statusProvenance = Provenance::MISSING) = self.status.oclIsUndefined()"/>
+      <details key="statusProvenanceConsistent" value="(self.statusProvenance = Provenance::MISSING) = (self.status = TestStatus::UNKNOWN)"/>
     </eAnnotations>
     <eStructuralFeatures xsi:type="ecore:EReference" name="action" lowerBound="1" eType="#//Action"/>
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="origin" lowerBound="1" eType="#//TestOrigin"/>

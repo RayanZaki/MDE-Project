@@ -56,6 +56,16 @@ Hello-world workflow to run locally in Eclipse:
 
 The repo includes the Eclipse workspace folder but not the generated build output.
 
+## Raw → canonical transformation
+
+`eclipse/src/mde/trajectory/` (Xtend) turns the raw traces into the canonical model of `eclipse/model/trajectory.ecore`.
+The rules it follows are in [docs/transformation-definition.md](docs/transformation-definition.md).
+
+- Run `mde.trajectory.Main` in Eclipse as a Java application (working directory: the `eclipse/` project). It reads
+  `trajectory_sampling/data/samples_tiny/`, prints a summary with the warnings, and writes
+  `trajectory_sampling/data/models/corpus.xmi` (ignored by Git), which opens in Eclipse's model editor.
+- Tests are in `eclipse/test/mde/trajectory/`; run them as JUnit tests.
+
 ## Working set of tasks
 
 The project is intentionally scoped to a solo MVP:

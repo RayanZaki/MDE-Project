@@ -5,13 +5,17 @@ This note defines the transformation (T2M) from each raw-trace model to the cano
 and the derivation rules for observations, test runs, patches and outcomes. The rules were chosen from counts over the
 120 local sample rows (60 per agent), quoted where they decided something.
 
-Status: **definition only, nothing implemented yet.** Every rule below is something the implementation must do and the
-tests must check.
+Status: **implemented in Xtend** (`eclipse/src/mde/trajectory/`, section 11) and checked by 43 tests plus runs on the 12
+committed fixtures and the 120 local rows. This note is the specification the code follows; where they differ, one of
+the two is wrong.
 
 ## 1. Principles
 
-1. **Index order is canonical.** A canonical `Step.index` equals the item's index in the raw list. No steps are
-   reordered, merged or dropped, so provenance is simple.
+1. **Index order is canonical.** `Step.index` is the position in the canonical step list, and every step keeps its raw
+   index in `SourceRef.itemIndex`. In all current data the two are equal, because each raw item becomes exactly one
+   step. A raw item that yields several steps (an OpenHands message with several tool calls) gets consecutive step
+   indices and the same `itemIndex`, so `Step.index` stays strictly increasing. No steps are reordered, merged or
+   dropped.
 2. **Every element carries a `SourceRef`** (`file`, `itemIndex`, `field`, optional `rawId`). Row-level elements (patch,
    outcome, evaluation) have `itemIndex = null`.
 3. **Every derived attribute gets a `Provenance`.** `OBSERVED` when the raw log states it, `INFERRED` when a rule here
@@ -79,7 +83,7 @@ Stages 4–7 work on the canonical model only. Stages 1–3 are the only code th
 
 - **Linking:** match `ToolCall.id` to `ChatMessage.toolCallId`; `link = BY_ID`. The sample has at most one call per
   message and no orphan results, but the transformation must handle several calls per message (one `Action` per call,
-  all sharing the message index plus a call position in `SourceRef.field`, e.g. `tool_calls[1]`).
+  all sharing the message's `itemIndex` and told apart by `SourceRef.field`, e.g. `tool_calls[1]`).
 - **Dangling call:** a call without a result is allowed for the last call of the run. Anywhere else it is a warning.
 - **Arguments:** every key of the decoded JSON becomes an `Argument`. A JSON parse failure keeps `rawCommand` as the
   raw string, sets no arguments, and warns.
@@ -147,23 +151,29 @@ Measured in the sample: OH 1,899 `execute_bash` calls (1,880 are compound, almos
 
 | segment pattern | kind | notes |
 |---|---|---|
-| `pytest`, `python -m pytest`, `python -m unittest`, `tox`, `nosetests`, `manage.py test`, `make test`, `./scripts/test` | `TEST` | 444 in the sample (423 OH + 21 SWE) |
+| `pytest`, `python -m pytest`, `python -m unittest`, `tox`, `nosetests`, `manage.py test`, `make test`, `./scripts/test` | `TEST` | 441 in the sample (420 OH + 21 SWE) |
 | `python <file>` where the file name was **created earlier in the same trajectory** by a `CREATE` action | `TEST` | 598 in the sample (490 OH + 108 SWE). It is the agent's own reproduction or verification script |
-| `python -c …`, `python - <<EOF` | `TEST` | origin `AD_HOC`. 180 `-c` in OH, none in SWE. An ad-hoc check, not a test suite |
+| `python -c …`, `python - <<EOF` | `TEST` | origin `AD_HOC`. 184 in OH (`-c` and heredocs), none in SWE. An ad-hoc check, not a test suite |
 | `python <file>` where the file was **not** created by the agent | `RUN` | 15 in the sample; could be a repo script or a CLI |
 | `grep`, `find`, `rg`, `ag` | `SEARCH` | |
+| `cat > file`, `tee file` (writes a file) | `CREATE` | the written file counts as agent-created |
 | `cat`, `head`, `tail`, `sed -n`, `wc` | `READ` | |
 | `ls`, `pwd`, `tree` | `NAVIGATE` | |
 | `git diff/status/log/show`, `pip`, `conda`, `rm`, `mkdir`, `mv`, `chmod`, `export`, `make`, `echo`, anything else | `RUN` | |
+| only `cd` | `NAVIGATE` | the directory change is the action |
 | empty after normalising | `OTHER` + warning | |
 
 Why an agent-created script is a `TEST`: the validation-ratio metric needs to count "the agent checked its work", and
 in both agents the checking is mostly done by running its own script. Counting only real test runners would leave
-about 57% of verification invisible (598 of 1,042 test-like runs). The cost is that the same kind also covers
+about 58% of verification invisible (598 of the 1,039 runs that are test runners or the agent's own scripts). The cost is that the same kind also covers
 **reproduction before the fix**. The DSL separates these by position (a `TEST` before the first `EDIT` is
 reproduction; a `TEST` after is validation), so the canonical model does not need two kinds.
 
 Every shell classification is `INFERRED`. A rule that cannot say is better than a wrong `OBSERVED`.
+
+Known blind spot: a reproduction through the project's own command line (for example `igseq tree …` in the shared
+task) is a plain `RUN`, because nothing in the command says it is a check. The SWE-agent run of `igseq-57` has no
+`TEST` for that reason.
 
 **Origin of a test.** `ActionKind` stays the same for all three kinds of test. The origin is recorded on the
 `TestRun` (section 6.1), so no kind has to be split:
@@ -198,7 +208,7 @@ The DSL can expose the plan's names as definitions over `ActionKind`.
 | value | OpenHands | SWE-agent |
 |---|---|---|
 | `exitCode` | regex `\[The command completed with exit code (\d+)\.\]` on `execute_bash` results → **OBSERVED**. Other tools: null, **MISSING** | always null, **MISSING** |
-| `isError` | `exitCode ≠ 0` → true, **OBSERVED**. `str_replace_editor` result starting with `ERROR` or `Invalid` → true, **INFERRED** | see below, **INFERRED** |
+| `isError` | `exitCode ≠ 0` → true, `= 0` → false, both **OBSERVED**. `str_replace_editor` result starting with `ERROR` or `Invalid` → true, otherwise false, both **INFERRED**. `think`, `finish`, `task_tracker`: null, **MISSING** | see below, **INFERRED** |
 
 SWE-agent has no exit codes, so `isError` is guessed from the text:
 
@@ -217,8 +227,9 @@ metric is trusted.
 One per `Action` with `kind = TEST`.
 
 - `status`: OH with an exit code → `PASSED` if 0 else `FAILED`, **OBSERVED**. Otherwise a pytest summary line
-  (`N failed`, `N passed`) → **OBSERVED**. Otherwise `isError` of the observation → **INFERRED**. Otherwise null,
-  **MISSING**.
+  (`N failed`, `N passed`) → **OBSERVED**. Otherwise `isError` of the observation → **INFERRED**. Otherwise `UNKNOWN`,
+  **MISSING**. (`UNKNOWN` is a literal of `TestStatus` because an unset enum attribute reads as its first literal in
+  EMF and can never be null.)
 - `passed` / `failed`: parsed from the pytest summary line when present, else null.
 - `origin`: from the table in section 4.2, **INFERRED** (`originProvenance`).
 
@@ -319,7 +330,7 @@ EMF does not enforce lower bounds or OCL when an object is built, so nothing is 
 | `Observation` | `observationFollowsAction` | the action's index is smaller than the observation's |
 | `Observation` | `exitCodeProvenanceConsistent`, `isErrorProvenanceConsistent` | the value is null exactly when its provenance is `MISSING` |
 | `TestRun` | `actionIsTest` | the action's kind is `TEST` |
-| `TestRun` | `statusProvenanceConsistent` | `status` is null exactly when its provenance is `MISSING` |
+| `TestRun` | `statusProvenanceConsistent` | `status` is `UNKNOWN` exactly when its provenance is `MISSING` |
 
 The constraints use the Pivot OCL delegate. They are validated in Eclipse (Ecore Tools / the OCL console). They have not
 been run yet, because there is no canonical model instance to run them on until the transformation exists.
@@ -328,8 +339,8 @@ been run yet, because there is no canonical model instance to run them on until 
 
 These compare the canonical model with the raw one, which no single metamodel can see:
 
-1. `Step.index` equals the index of the raw item it came from (the `SourceRef.itemIndex`).
-2. The number of steps equals the number of raw items, except for OpenHands messages with several tool calls (one step per call).
+1. `Step.index` equals `SourceRef.itemIndex` for every step whose raw item produced a single step (all of the fixtures).
+2. The number of steps equals the number of raw items, plus one per extra tool call in an OpenHands message with several calls.
 3. SWE-agent: every `user` item after index 1 ends with the shell-prompt footer `bash-$`. A missing footer produces the
    warning `NO_FOOTER`, because the item may be a real user turn and not an observation (section 3.1).
 
@@ -343,10 +354,65 @@ These compare the canonical model with the raw one, which no single metamodel ca
 
 ## 10. Open decisions
 
-1. **Implementation language.** Java/Xtend or ETL (the plan allows both) are the candidates. I'd use Xtend/Java: the
-   classification is regex and precedence logic, which ATL handles poorly, and the mapping table maps naturally to a
-   rule list in code.
+1. ~~Implementation language.~~ Settled: Xtend (section 11).
 2. ~~`python <agent-created script>` as `TEST`~~ Settled: the kind stays `TEST` and the origin `AGENT_SCRIPT` is recorded on
    `TestRun` (section 4.2). The validation-ratio metric filters on `REPO_TEST_SUITE`, so it no longer depends on this rule.
    What still needs checking is the file-creation detection behind `AGENT_SCRIPT`, which is part of the implementation tests.
 3. ~~`view` of file vs directory~~ Settled in section 4.1: the reply text decides, the path heuristic is a fallback.
+
+## 11. Implementation
+
+Code is in `eclipse/src/mde/trajectory/` (Xtend); tests are in `eclipse/test/mde/trajectory/`.
+
+| file | role |
+|---|---|
+| `Main` | command line: transforms a fixture folder, validates, writes `corpus.xmi`, prints a summary |
+| `Pipeline` | loads every fixture of both agents and runs the two transformations on a shared `Context` |
+| `RawLoader` | stage 1: JSON → raw model |
+| `SweAgentTransform`, `OpenHandsTransform` | stages 2–5 for each format |
+| `TransformBase` | building canonical elements, and the derivations of stage 6 (`TestRun`, `Patch`, `Outcome`, `Evaluation`) |
+| `Classifier` | section 4, as pure functions on strings |
+| `Derive` | the parsing and mapping rules of sections 3, 5 and 6, as pure functions |
+| `Validation` | section 8 |
+| `Dyn`, `Meta`, `Context`, `Warnings` | dynamic-EMF helper, metamodel loading, shared state, warning list |
+
+Design choices:
+
+- **Dynamic EMF.** The code reads and writes models through the `.ecore` files at run time, so it needs no genmodel and no
+  code generation. A misspelled class or feature name throws at once. Switching to generated classes later would only
+  touch `Dyn` and the call sites.
+- **`Classifier` and `Derive` do not touch EMF.** Every rule of sections 4–6 is a function from strings to values, so it is
+  unit-tested without building a model.
+- **Canonical text is XML-safe.** XML 1.0 cannot carry control characters, and terminal output contains ANSI escapes
+  (0x1b). In canonical text they appear as `\uXXXX`; the raw model and the source files keep the original.
+- **The OCL constraints are mirrored in `Validation`** under the same names, so a headless run can check them. Eclipse's OCL
+  tooling is still the reference implementation of section 8.2.
+
+Running it: in Eclipse, run `mde.trajectory.Main` as a Java application. The defaults assume the working directory is the
+`eclipse/` project folder, and write `trajectory_sampling/data/models/corpus.xmi` (ignored by Git). Open that file in
+Eclipse (reflective model editor) to browse the canonical model.
+
+Results:
+
+- **43 tests pass**: 17 classifier, 11 parsing, 15 pipeline. The pipeline tests check the shared task `igseq-57` against
+  values read from the raw files by hand.
+- **12 committed fixtures:** 12 trajectories, 3 agents, 6 tasks (each task has one run per agent family), 0 validation
+  problems, 0 warnings.
+- **120 local sample rows:** 0 validation problems and 8 warnings: 1 `UNKNOWN_STATUS` (`early_exit`), 6 `NO_PATCH` (rows
+  whose patch is empty, which the sample includes on purpose), and 1 `VIEW_FALLBACK` (the last call of a run, which has
+  no reply).
+- **No step lost:** the 120 rows give 1,194 SWE-agent actions and 3,626 OpenHands actions, exactly the counts of the
+  raw files.
+- **Action mix over the sample:** SWE-agent is 35% `EDIT`, 17% `SEARCH`, 11% `TEST`; OpenHands is 30% `TEST`, 21% `READ`,
+  15% `SEARCH`, 7% `EDIT`. `TEST` origins: SWE-agent 108 `AGENT_SCRIPT` and 21 `REPO_TEST_SUITE`; OpenHands 490
+  `AGENT_SCRIPT`, 420 `REPO_TEST_SUITE` and 184 `AD_HOC`.
+
+Found while building it (each is now covered by a test):
+
+- `TestRun.status` could not express "unknown", because an unset enum reads as its first literal. `TestStatus` now has
+  `UNKNOWN` first.
+- A lone `cd` command was reported as unclassifiable; it is now `NAVIGATE`.
+- Observations with ANSI escapes made the XMI file unwritable (see "XML-safe" above).
+
+Not done yet: the `kind` values have not been hand-checked against the raw traces beyond the shared task (that is the
+Phase 6 accuracy check), and the OCL constraints have not run in Eclipse's OCL tooling.

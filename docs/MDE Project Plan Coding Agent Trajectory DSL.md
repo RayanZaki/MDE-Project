@@ -84,8 +84,8 @@ Seven phases, done in order. Each ends with something you can show, and the meta
 - [x] Define the canonical metamodel: Trajectory, Task, Agent, Step subtypes (reasoning, context retrieval, search, edit, test, environment, termination), Artifact, TestRun, and a `sourceEvent` link on every step.
 - [x] Add an observed or inferred or missing flag on derived attributes such as step kind and test result.
 - [x] Write the mapping table from raw tool calls to canonical steps (for example a file read becomes a context retrieval, a test command becomes a test step).
-- [ ] Implement T2M for both formats. Use ETL or Java if ATL struggles with the logic.
-- [ ] Report warnings for events that cannot be classified.
+- [x] Implement T2M for both formats. Use ETL or Java if ATL struggles with the logic.
+- [x] Report warnings for events that cannot be classified.
 
 ### Phase 3: behavioral model (M2M)
 
