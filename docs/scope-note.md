@@ -2,7 +2,7 @@
 
 ## Research question
 
-How can we turn heterogeneous coding-agent trajectories into a common representational model and then analyze them with a lightweight DSL that supports comparison across agents on the same tasks?
+How can user-defined rules turn heterogeneous coding-agent trajectories into behavioral models, and how can a separate DSL compare canonical or behavioral models for agents on the same tasks?
 
 ## Working set of tasks
 
@@ -12,14 +12,14 @@ The current working set is intentionally small and concrete:
 2. Select a small shared task set of 5 to 10 tasks from the same benchmark.
 3. Parse the raw traces into a model for each format.
 4. Convert both to a common canonical trajectory model with provenance links.
-5. Define a few key metrics and detector patterns.
-6. Implement a minimal Xtext analysis DSL and run it on both agent runs.
+5. Define an Xtext model-building DSL and evaluator that generate one behavioral model per trajectory.
+6. Define a separate comparison DSL and evaluator over two canonical or two behavioral models, with a few metrics and detectors.
 7. Produce a comparison table with evidence links to the underlying raw events.
 
 ## Metrics in scope
 
 - validation ratio
-- time to first edit
+- actions before first edit (elapsed time is unavailable in the current traces)
 - context before edit
 - repetition rate
 - recovery rate

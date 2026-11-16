@@ -1,0 +1,113 @@
+# AGENTS.md
+
+Guidance for Codex when working in this repository.
+
+## Project purpose
+
+Solo MDE project: compare coding-agent trajectories using two DSLs built in Xtext.
+
+Pipeline:
+
+1. collect raw traces from coding agents,
+2. map them into one canonical trajectory model,
+3. apply user-written model-building DSL rules to derive a behavioral model for each trajectory,
+4. use a separate comparison DSL on two behavioral models or two canonical models,
+5. output a compact comparison table with evidence links.
+
+## Read first
+
+When starting fresh, read in order:
+
+1. `README.md`
+2. `docs/MDE Project Plan Coding Agent Trajectory DSL.md`
+3. `docs/scope-note.md`
+4. `trajectory_sampling/sample_trajectories.py`
+
+## Repository structure
+
+- `docs/` — course materials, project plan, scope notes
+  - `docs/MDE Project Plan Coding Agent Trajectory DSL.md` — main plan
+  - `docs/scope-note.md` — bounded scope, metrics/detectors in scope, non-goals
+  - `docs/behavior-model-design.md` — initial behavioral metamodel and model-building DSL semantics
+- `eclipse/` — EMF metamodels and Xtend raw-to-canonical transformation
+- `trajectory_sampling/` — Python sampler and data for the trajectory corpus
+  - `sample_trajectories.py` — downloads/parses two Hugging Face datasets: `nebius/SWE-agent-trajectories` (SWE-agent) and `nebius/SWE-rebench-openhands-trajectories` (OpenHands)
+  - `requirements.txt` — `huggingface_hub`, `pyarrow`, `pandas`
+  - `data/samples_tiny/` — portable sample set (`manifest.csv`, `openhands/`, `swe_agent/`), kept in Git
+- `archive/` — older exploratory notes
+
+## Commands
+
+Sampler (Python 3.10+, run from `trajectory_sampling/`):
+
+```bash
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python sample_trajectories.py --n 60 --seed 42 --out data/samples
+python sample_trajectories.py --inspect-only   # schema/stats/overlap report only
+python sample_trajectories.py --help
+```
+
+The sampler downloads multi-GB parquet files (~1.1 GB and ~2.1 GB) into `data/cache/`. Do not run it without need; prefer `data/samples_tiny/` for development. Rows are saved exactly as stored (no cleaning or reshaping); selection is deterministic (seed 42).
+
+There is no build/test command for the Eclipse side; EMF/Xtext/Xtend work happens in Eclipse Modeling Tools.
+
+## Scope guardrails
+
+Do not expand this into a full benchmark suite or a broad generalized framework. The MVP is intentionally bounded:
+
+- 2 agent formats
+- 5–10 shared tasks
+- a few metrics and detectors (see `docs/scope-note.md`)
+- one compact comparison artifact
+
+Non-goals: human-agent interaction analysis, broad benchmark comparisons, large graphical views or Sirius, large-scale synthetic data generation, intervention generation or agent policy optimization, hidden chain-of-thought analysis.
+
+## Working sequence
+
+Tasks, in order — do not jump to the DSL before the raw formats and canonical model are understood:
+
+1. reverse-engineer raw trace formats,
+2. define a canonical trajectory metamodel,
+3. implement trace-to-model transformations,
+4. build a behavioral model per trajectory using the model-building DSL,
+5. design a separate Xtext DSL for comparing canonical or behavioral models,
+6. generate a comparison report table.
+
+Typical workflow:
+
+1. Start from a shared task that appears in both agent datasets.
+2. Compare the raw traces and note structural differences.
+3. Create or refine the raw-trace metamodels.
+4. Define the canonical model and mapping rules.
+5. Implement a small transformation.
+6. Validate on a tiny working set before expanding.
+7. Build the DSL and evaluator only after the canonical model is stable.
+
+## Conventions
+
+- The core modeling stack (Eclipse Modeling Tools, Xtext/Xtend, EMF transformations) matters more than broad dataset work.
+- Keep provenance links from every derived result back to raw events.
+- Neither DSL parses raw logs: construction rules consume canonical trajectories; comparison rules consume canonical or behavioral models.
+- Prefer a small working set that demonstrates the conversion pipeline; keep it simple enough for a solo effort.
+
+### Data policy
+
+- Never commit virtual environments, downloaded caches, or generated data. Keep only small, reviewable fixtures in Git.
+- Kept in Git: `trajectory_sampling/data/samples_tiny/`
+- Ignored (regenerable): `trajectory_sampling/.venv/`, `trajectory_sampling/data/cache/`, `trajectory_sampling/data/samples/`, `.metadata/`, `bin/`, `target/`, `src-gen/`, `xtend-gen/`, `.DS_Store`, plus `*.parquet` and `*.csv` globally. `samples_tiny/` is re-included by `.gitignore` negation rules, so `samples_tiny/manifest.csv` is tracked.
+
+## Current status
+
+The canonical metamodel and raw-to-canonical transformations are implemented. A draft behavioral metamodel and model-building rule design exist; both DSLs and their evaluators remain to be implemented.
+
+## Maintaining this file
+
+Keep AGENTS.md accurate and short. Update it in the same change whenever you:
+
+- add, move, or remove a top-level directory or key file,
+- change the sampler's CLI, dependencies, or data policy,
+- finish a milestone (update "Current status") or change scope in `docs/scope-note.md`,
+- add build/test/run commands for the Eclipse, Xtext, or transformation projects (add them under "Commands").
+
+Do not duplicate content from `README.md` or `docs/`; link to them instead. Remove entries that no longer match the repo.

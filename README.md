@@ -1,6 +1,6 @@
 # MDE Project: Coding Agent Trajectory DSL
 
-This repository explores how to turn raw coding-agent traces into a canonical trajectory model and then analyze them with a domain-specific language (DSL) built in Xtext.
+This repository turns raw coding-agent traces into a canonical trajectory model. The planned model-building DSL will define rules for deriving behavioral models; a separate comparison DSL will compare two behavioral or two canonical models.
 
 ## Goal
 
@@ -73,8 +73,8 @@ The project is intentionally scoped to a solo MVP:
 1. Raw-trace metamodels for the two agent formats
 2. Canonical trajectory metamodel + provenance links
 3. A small transformation from raw traces to canonical models
-4. Behavioral model with a few phase indicators
-5. Analysis DSL with a small set of metrics and detectors
+4. Behavioral metamodel and rule-driven model-building DSL
+5. Comparison DSL with a small set of metrics and detectors over either model level
 6. Comparison report generated from two tasks
 
 This keeps the implementation realistic and avoids sprawling to a full benchmark comparison.
@@ -88,7 +88,9 @@ See [docs/scope-note.md](docs/scope-note.md) for the project scope, non-goals, a
 - Phase 0: prepare toolchain and workspace
 - Phase 1: reverse-engineer the raw trace formats
 - Phase 2: canonical model and trace-to-model transformation
-- Phase 3: behavioral model
-- Phase 4: Xtext DSL + evaluator
+- Phase 3: behavioral model and model-building DSL + evaluator
+- Phase 4: comparison DSL + evaluator
 - Phase 5: comparison report output
 - Phase 6: evaluation and delivery
+
+The [behavioral model design](docs/behavior-model-design.md) defines the first proposed rule subset. Its syntax and evaluator are not implemented yet.
