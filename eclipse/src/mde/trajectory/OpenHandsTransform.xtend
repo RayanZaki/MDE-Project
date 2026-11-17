@@ -10,7 +10,7 @@ import org.eclipse.emf.ecore.EObject
 
 import static extension mde.trajectory.Dyn.*
 
-/** OpenHands raw model -> canonical model (section 3.2 of docs/transformation-definition.md). */
+/** OpenHands raw model -> unified model (section 3.2 of docs/transformation-definition.md). */
 class OpenHandsTransform extends TransformBase {
 	/** The rows have no model column; this is the model named on the dataset card, hence INFERRED. */
 	public static val MODEL_NAME = "Qwen3-Coder-480B-A35B-Instruct"

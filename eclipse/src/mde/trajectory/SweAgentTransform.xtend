@@ -7,7 +7,7 @@ import org.eclipse.emf.ecore.EObject
 
 import static extension mde.trajectory.Dyn.*
 
-/** SWE-agent raw model -> canonical model (section 3.1 of docs/transformation-definition.md). */
+/** SWE-agent raw model -> unified model (section 3.1 of docs/transformation-definition.md). */
 class SweAgentTransform extends TransformBase {
 	static val FENCE = Pattern.compile("(?s)```[^\\n]*\\n(.*?)```")
 

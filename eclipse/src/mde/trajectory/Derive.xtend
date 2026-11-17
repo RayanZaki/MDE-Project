@@ -64,7 +64,7 @@ class Derive {
 
 	/**
 	 * XML 1.0 cannot carry control characters other than tab, LF and CR (terminal output has ANSI escapes, 0x1b).
-	 * Canonical text shows them as \\uXXXX; the raw model keeps the original and every SourceRef points back to it.
+	 * Unified text shows them as \\uXXXX; the raw model keeps the original and every SourceRef points back to it.
 	 */
 	static def String xmlSafe(String s) {
 		if (s === null)

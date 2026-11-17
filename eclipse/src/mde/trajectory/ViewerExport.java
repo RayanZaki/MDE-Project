@@ -18,7 +18,7 @@ import org.eclipse.emf.ecore.resource.impl.ResourceSetImpl;
 import org.eclipse.emf.ecore.xmi.impl.EcoreResourceFactoryImpl;
 import org.eclipse.emf.ecore.xmi.impl.XMIResourceFactoryImpl;
 
-/** Exports a saved canonical corpus as an offline HTML viewer. */
+/** Exports a saved unified corpus as an offline HTML viewer. */
 public final class ViewerExport {
     private ViewerExport() {}
 

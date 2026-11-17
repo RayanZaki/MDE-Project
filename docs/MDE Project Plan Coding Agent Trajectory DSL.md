@@ -4,11 +4,11 @@ Oct 21, 2026 · @Rayan
 
 ## Summary and architecture
 
-The project turns raw logs from two coding agents into canonical trajectories. A user-written model-building DSL defines rules that an evaluator applies to each trajectory to generate a behavioral model. A separate comparison DSL compares two behavioral models or two canonical models and produces an evidence-backed table.
+The project turns raw logs from two coding agents into unified trajectories. A user-written model-building DSL defines rules that an evaluator applies to each trajectory to generate a behavioral model. A separate comparison DSL compares two behavioral models or two unified models and produces an evidence-backed table.
 
 &#91;embedded content: pipeline · 5 stages, 1 DSL\]
 
-The two DSLs have different jobs: the first defines behavioral model construction; the second defines comparisons at the behavioral or canonical level. Neither parses raw logs. Every result keeps links back to the raw events that support it. Human-agent interaction is out of scope, and the comparison output is a table. See [the first behavioral design](behavior-model-design.md).
+The two DSLs have different jobs: the first defines behavioral model construction; the second defines comparisons at the behavioral or unified level. Neither parses raw logs. Every result keeps links back to the raw events that support it. Human-agent interaction is out of scope, and the comparison output is a table. See [the first behavioral design](behavior-model-design.md).
 
 ## Scope
 
@@ -16,7 +16,7 @@ All four course tasks stay, but the DSL is now an analysis language and the prop
 
 | Course task | Where it lands |
 | --- | --- |
-| 1. Reverse engineer the traces into a model | Phase 1 (raw-trace metamodel) and Phase 2 (canonical metamodel) |
+| 1. Reverse engineer the traces into a model | Phase 1 (raw-trace metamodel) and Phase 2 (unified metamodel) |
 | 2. Design DSLs for model construction and comparison | Phases 3–4 (Xtext grammars and evaluators) |
 | 3. Transform the trace model to the behavioral models | Phase 2 (T2M) and rule-driven Phase 3 (M2M) |
 | 4. Visual comparison of the models of 2 agents | Phase 5 (generated comparison table) |
@@ -51,9 +51,9 @@ Seven phases, done in order. Each ends with something you can show. Develop and 
 | --- | --- | --- |
 | 0. Setup and corpus | Working Eclipse toolchain, 2 agents run on the same tasks, raw traces saved | Hello-world Xtext and ETL or ATL run, traces in the repo |
 | 1. Raw-trace metamodel | Reverse engineer each log format into an Ecore model | Both raw traces load as models |
-| 2. Canonical model and T2M | Canonical trajectory metamodel plus a transformation from each raw-trace model, with provenance and observed or inferred flags | Both agents' traces become canonical models, every step links to a raw event |
+| 2. Unified model and T2M | Unified trajectory metamodel plus a transformation from each raw-trace model, with provenance and observed or inferred flags | Both agents' traces become unified models, every step links to a raw event |
 | 3. Model-building DSL and behavioral model (M2M) | Define the behavioral metamodel and rules for phases and episodes, and evaluate the rules for each trajectory | Same rules generate evidence-linked behavioral models for both runs of a shared task; metamodels reviewed |
-| 4. Comparison DSL and evaluator | Define comparisons over pairs of canonical or behavioral models | Example comparisons run on both levels with evidence |
+| 4. Comparison DSL and evaluator | Define comparisons over pairs of unified or behavioral models | Example comparisons run on both levels with evidence |
 | 5. Comparison report (M2T) | Generate a table comparing 2 agents on the same task, with links to evidence | Table generated from the DSL file with one command; **feature freeze** |
 | 6. Evaluation and delivery | Check transformation accuracy on the hand-annotated sample, write the report and slides | Report, slides and demo rehearsed |
 
@@ -79,11 +79,11 @@ Seven phases, done in order. Each ends with something you can show. Develop and 
 - [x] Load every trace in the working set as a model and fix whatever does not fit.
 - [x] Write the report section on how the metamodels were derived.
 
-### Phase 2: canonical model and T2M
+### Phase 2: unified model and T2M
 
-- [x] Define the canonical metamodel: Trajectory, Task, Agent, Step subtypes (reasoning, context retrieval, search, edit, test, environment, termination), Artifact, TestRun, and a `sourceEvent` link on every step.
+- [x] Define the unified metamodel: Trajectory, Task, Agent, Step subtypes (reasoning, context retrieval, search, edit, test, environment, termination), Artifact, TestRun, and a `sourceEvent` link on every step.
 - [x] Add an observed or inferred or missing flag on derived attributes such as step kind and test result.
-- [x] Write the mapping table from raw tool calls to canonical steps (for example a file read becomes a context retrieval, a test command becomes a test step).
+- [x] Write the mapping table from raw tool calls to unified steps (for example a file read becomes a context retrieval, a test command becomes a test step).
 - [x] Implement T2M for both formats. Use ETL or Java if ATL struggles with the logic.
 - [x] Report warnings for events that cannot be classified.
 
@@ -91,13 +91,13 @@ Seven phases, done in order. Each ends with something you can show. Develop and 
 
 - [ ] Define the behavioral metamodel: phases (exploration, implementation, verification, recovery), transitions, loops, recovery episodes.
 - [ ] Define an Xtext rule language and validation for behavioral model construction.
-- [ ] Write the rule evaluator / canonical-to-behavioral transformation, generating one model per trajectory.
+- [ ] Write the rule evaluator / unified-to-behavioral transformation, generating one model per trajectory.
 - [ ] Check the output on one trajectory by hand.
 - [ ] Freeze both metamodels.
 
 ### Phase 4: comparison DSL and evaluator
 
-- [ ] Define a minimal comparison metamodel and grammar for pairs of canonical models or pairs of behavioral models.
+- [ ] Define a minimal comparison metamodel and grammar for pairs of unified models or pairs of behavioral models.
 - [ ] Define metrics, detectors and input scoping for the selected model level.
 - [ ] Add validation rules (unknown step type, empty pattern, metric without scope).
 - [ ] Implement the evaluator: metric formulas first, then sequence patterns such as edit, failed test, edit, failed test.
@@ -136,7 +136,7 @@ The biggest solo risk is the evaluator, because it is real code and not modeling
 **Report, written as you go**
 
 - Phase 1: how the raw-trace metamodels were derived.
-- Phase 2: canonical metamodel, mapping table, provenance and observed or inferred flags.
+- Phase 2: unified metamodel, mapping table, provenance and observed or inferred flags.
 - Phase 3: behavioral model and phase rules.
 - Phase 4: DSL design, grammar excerpts, evaluator.
 - Phase 5: the comparison table and what it shows.

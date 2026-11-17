@@ -1,6 +1,6 @@
 # MDE Project: Coding Agent Trajectory DSL
 
-This repository turns raw coding-agent traces into a canonical trajectory model. The planned model-building DSL will define rules for deriving behavioral models; a separate comparison DSL will compare two behavioral or two canonical models.
+This repository turns raw coding-agent traces into a unified trajectory model. The planned model-building DSL will define rules for deriving behavioral models; a separate comparison DSL will compare two behavioral or two unified models.
 
 ## Goal
 
@@ -56,9 +56,9 @@ Hello-world workflow to run locally in Eclipse:
 
 The repo includes the Eclipse workspace folder but not the generated build output.
 
-## Raw → canonical transformation
+## Raw → unified transformation
 
-`eclipse/src/mde/trajectory/` (Xtend) turns the raw traces into the canonical model of `eclipse/model/trajectory.ecore`.
+`eclipse/src/mde/trajectory/` (Xtend) turns the raw traces into the unified model of `eclipse/model/trajectory.ecore`.
 The rules it follows are in [docs/transformation-definition.md](docs/transformation-definition.md).
 
 - Run `mde.trajectory.Main` in Eclipse as a Java application (working directory: the `eclipse/` project). It reads
@@ -68,11 +68,11 @@ The rules it follows are in [docs/transformation-definition.md](docs/transformat
 
 ## Interactive trajectory viewer
 
-The viewer exports a saved canonical corpus as a self-contained HTML file. Choose a trajectory to show its ordered
+The viewer exports a saved unified corpus as a self-contained HTML file. Choose a trajectory to show its ordered
 messages, actions, and observations, or select “Actions only” to hide other steps. Select a step to inspect its
 details and source; hover over an action for a reasoning preview. It runs offline and makes no assumptions about
 unrecorded reasoning.
-An action and its linked observation share an action number; their canonical step indices remain distinct. Selecting
+An action and its linked observation share an action number; their unified step indices remain distinct. Selecting
 either highlights its visible partner. In actions-only mode, observation nodes are hidden.
 
 First run `mde.trajectory.Main` to create the corpus. Then run `mde.trajectory.ViewerExport` as an Eclipse Java
@@ -92,8 +92,8 @@ output folder is not immediately visible.
 The project is intentionally scoped to a solo MVP:
 
 1. Raw-trace metamodels for the two agent formats
-2. Canonical trajectory metamodel + provenance links
-3. A small transformation from raw traces to canonical models
+2. Unified trajectory metamodel + provenance links
+3. A small transformation from raw traces to unified models
 4. Behavioral metamodel and rule-driven model-building DSL
 5. Comparison DSL with a small set of metrics and detectors over either model level
 6. Comparison report generated from two tasks
@@ -108,7 +108,7 @@ See [docs/scope-note.md](docs/scope-note.md) for the project scope, non-goals, a
 
 - Phase 0: prepare toolchain and workspace
 - Phase 1: reverse-engineer the raw trace formats
-- Phase 2: canonical model and trace-to-model transformation
+- Phase 2: unified model and trace-to-model transformation
 - Phase 3: behavioral model and model-building DSL + evaluator
 - Phase 4: comparison DSL + evaluator
 - Phase 5: comparison report output

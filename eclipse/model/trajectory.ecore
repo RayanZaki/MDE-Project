@@ -3,7 +3,7 @@
     xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" name="trajectory" nsURI="http://mde-project/trajectory/0.1"
     nsPrefix="trajectory">
   <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
-    <details key="documentation" value="Canonical trajectory model (first draft). Agent-neutral ordered steps; every element derived from raw data carries a SourceRef. Timestamps are optional (0..1): neither current source format has them, but other formats may, so ordering is always by Step.index and time-based metrics fall back to step counts when timestamps are null."/>
+    <details key="documentation" value="Unified trajectory model (first draft). Agent-neutral ordered steps; every element derived from raw data carries a SourceRef. Timestamps are optional (0..1): neither current source format has them, but other formats may, so ordering is always by Step.index and time-based metrics fall back to step counts when timestamps are null."/>
   </eAnnotations>
   <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
     <details key="validationDelegates" value="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot"/>

@@ -2,7 +2,7 @@
 
 ## Research question
 
-How can user-defined rules turn heterogeneous coding-agent trajectories into behavioral models, and how can a separate DSL compare canonical or behavioral models for agents on the same tasks?
+How can user-defined rules turn heterogeneous coding-agent trajectories into behavioral models, and how can a separate DSL compare unified or behavioral models for agents on the same tasks?
 
 ## Working set of tasks
 
@@ -11,9 +11,9 @@ The current working set is intentionally small and concrete:
 1. Use two agent families with different trace formats (for example OpenHands and SWE-agent).
 2. Select a small shared task set of 5 to 10 tasks from the same benchmark.
 3. Parse the raw traces into a model for each format.
-4. Convert both to a common canonical trajectory model with provenance links.
+4. Convert both to a common unified trajectory model with provenance links.
 5. Define an Xtext model-building DSL and evaluator that generate one behavioral model per trajectory.
-6. Define a separate comparison DSL and evaluator over two canonical or two behavioral models, with a few metrics and detectors.
+6. Define a separate comparison DSL and evaluator over two unified or two behavioral models, with a few metrics and detectors.
 7. Produce a comparison table with evidence links to the underlying raw events.
 
 ## Metrics in scope

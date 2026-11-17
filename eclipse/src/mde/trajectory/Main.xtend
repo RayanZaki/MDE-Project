@@ -7,14 +7,14 @@ import org.eclipse.emf.common.util.URI
 import static extension mde.trajectory.Dyn.*
 
 /**
- * Raw traces -> canonical corpus (docs/transformation-definition.md).
+ * Raw traces -> unified corpus (docs/transformation-definition.md).
  *
  *   --fixtures DIR   folder with swe_agent/ and openhands/ JSON files   (default ../trajectory_sampling/data/samples_tiny)
  *   --models DIR     folder with the three .ecore files                 (default model)
  *   --out DIR        where corpus.xmi is written                        (default output)
  *
  * Defaults assume the working directory is the eclipse/ project folder, which is Eclipse's default for a Java run.
- * Exit code 1 if the canonical model violates a multiplicity or constraint of section 8.
+ * Exit code 1 if the unified model violates a multiplicity or constraint of section 8.
  */
 class Main {
 	def static void main(String[] args) {

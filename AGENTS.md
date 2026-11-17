@@ -9,9 +9,9 @@ Solo MDE project: compare coding-agent trajectories using two DSLs built in Xtex
 Pipeline:
 
 1. collect raw traces from coding agents,
-2. map them into one canonical trajectory model,
+2. map them into one unified trajectory model,
 3. apply user-written model-building DSL rules to derive a behavioral model for each trajectory,
-4. use a separate comparison DSL on two behavioral models or two canonical models,
+4. use a separate comparison DSL on two behavioral models or two unified models,
 5. output a compact comparison table with evidence links.
 
 ## Read first
@@ -29,8 +29,8 @@ When starting fresh, read in order:
   - `docs/MDE Project Plan Coding Agent Trajectory DSL.md` — main plan
   - `docs/scope-note.md` — bounded scope, metrics/detectors in scope, non-goals
   - `docs/behavior-model-design.md` — initial behavioral metamodel and model-building DSL semantics
-- `eclipse/` — EMF metamodels, raw-to-canonical transformation, and offline trajectory viewer (`viewer/`)
-  - `output/` — generated canonical corpus and viewer (ignored by Git)
+- `eclipse/` — EMF metamodels, raw-to-unified transformation, and offline trajectory viewer (`viewer/`)
+  - `output/` — generated unified corpus and viewer (ignored by Git)
 - `trajectory_sampling/` — Python sampler and data for the trajectory corpus
   - `sample_trajectories.py` — downloads/parses two Hugging Face datasets: `nebius/SWE-agent-trajectories` (SWE-agent) and `nebius/SWE-rebench-openhands-trajectories` (OpenHands)
   - `requirements.txt` — `huggingface_hub`, `pyarrow`, `pandas`
@@ -66,13 +66,13 @@ Non-goals: human-agent interaction analysis, broad benchmark comparisons, large 
 
 ## Working sequence
 
-Tasks, in order — do not jump to the DSL before the raw formats and canonical model are understood:
+Tasks, in order — do not jump to the DSL before the raw formats and unified model are understood:
 
 1. reverse-engineer raw trace formats,
-2. define a canonical trajectory metamodel,
+2. define a unified trajectory metamodel,
 3. implement trace-to-model transformations,
 4. build a behavioral model per trajectory using the model-building DSL,
-5. design a separate Xtext DSL for comparing canonical or behavioral models,
+5. design a separate Xtext DSL for comparing unified or behavioral models,
 6. generate a comparison report table.
 
 Typical workflow:
@@ -80,16 +80,16 @@ Typical workflow:
 1. Start from a shared task that appears in both agent datasets.
 2. Compare the raw traces and note structural differences.
 3. Create or refine the raw-trace metamodels.
-4. Define the canonical model and mapping rules.
+4. Define the unified model and mapping rules.
 5. Implement a small transformation.
 6. Validate on a tiny working set before expanding.
-7. Build the DSL and evaluator only after the canonical model is stable.
+7. Build the DSL and evaluator only after the unified model is stable.
 
 ## Conventions
 
 - The core modeling stack (Eclipse Modeling Tools, Xtext/Xtend, EMF transformations) matters more than broad dataset work.
 - Keep provenance links from every derived result back to raw events.
-- Neither DSL parses raw logs: construction rules consume canonical trajectories; comparison rules consume canonical or behavioral models.
+- Neither DSL parses raw logs: construction rules consume unified trajectories; comparison rules consume unified or behavioral models.
 - Prefer a small working set that demonstrates the conversion pipeline; keep it simple enough for a solo effort.
 
 ### Data policy
@@ -100,7 +100,7 @@ Typical workflow:
 
 ## Current status
 
-The canonical metamodel and raw-to-canonical transformations are implemented. A draft behavioral metamodel and model-building rule design exist; both DSLs and their evaluators remain to be implemented.
+The unified metamodel and raw-to-unified transformations are implemented. A draft behavioral metamodel and model-building rule design exist; both DSLs and their evaluators remain to be implemented.
 
 ## Maintaining this file
 

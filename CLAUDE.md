@@ -9,7 +9,7 @@ Solo MDE project: compare coding-agent trajectories from multiple agents and ana
 Pipeline:
 
 1. collect raw traces from coding agents,
-2. map them into one canonical trajectory model,
+2. map them into one unified trajectory model,
 3. derive a behavioral model,
 4. query and compare them with a DSL,
 5. output a compact comparison table with evidence links.
@@ -64,10 +64,10 @@ Non-goals: human-agent interaction analysis, broad benchmark comparisons, large 
 
 ## Working sequence
 
-Tasks, in order — do not jump to the DSL before the raw formats and canonical model are understood:
+Tasks, in order — do not jump to the DSL before the raw formats and unified model are understood:
 
 1. reverse-engineer raw trace formats,
-2. define a canonical trajectory metamodel,
+2. define a unified trajectory metamodel,
 3. implement trace-to-model transformations,
 4. derive a behavioral model,
 5. design a tiny Xtext DSL for metrics and detectors,
@@ -78,16 +78,16 @@ Typical workflow:
 1. Start from a shared task that appears in both agent datasets.
 2. Compare the raw traces and note structural differences.
 3. Create or refine the raw-trace metamodels.
-4. Define the canonical model and mapping rules.
+4. Define the unified model and mapping rules.
 5. Implement a small transformation.
 6. Validate on a tiny working set before expanding.
-7. Build the DSL and evaluator only after the canonical model is stable.
+7. Build the DSL and evaluator only after the unified model is stable.
 
 ## Conventions
 
 - The core modeling stack (Eclipse Modeling Tools, Xtext/Xtend, EMF transformations) matters more than broad dataset work.
 - Keep provenance links from every derived result back to raw events.
-- Treat the DSL as analysis logic over the canonical model, not as a parser for raw logs.
+- Treat the DSL as analysis logic over the unified model, not as a parser for raw logs.
 - Prefer a small working set that demonstrates the conversion pipeline; keep it simple enough for a solo effort.
 
 ### Data policy
@@ -98,7 +98,7 @@ Typical workflow:
 
 ## Current status
 
-Repo is organized for a small reproducible prototype. Next milestone: model one shared task across both trace formats and use it to define the canonical metamodel and mappings.
+Repo is organized for a small reproducible prototype. Next milestone: model one shared task across both trace formats and use it to define the unified metamodel and mappings.
 
 ## Maintaining this file
 

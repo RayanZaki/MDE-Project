@@ -8,8 +8,8 @@ import org.eclipse.emf.ecore.EObject
 import static extension mde.trajectory.Dyn.*
 
 /**
- * Everything the two raw-to-canonical transformations share: building canonical elements with a SourceRef
- * on each, and the derivations that work on the canonical model only (stages 4-6 of the pipeline).
+ * Everything the two raw-to-unified transformations share: building unified elements with a SourceRef
+ * on each, and the derivations that work on the unified model only (stages 4-6 of the pipeline).
  */
 abstract class TransformBase {
 	protected val Context ctx
@@ -148,7 +148,7 @@ abstract class TransformBase {
 		step.eClass.name == className
 	}
 
-	// ---- derivations on the canonical model (stages 5-6)
+	// ---- derivations on the unified model (stages 5-6)
 
 	protected def void finish(EObject traj, String patchText, String patchField, String rawStatus, boolean resolved,
 		String evalText, String evalField) {

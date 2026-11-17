@@ -4,7 +4,7 @@ import java.io.File
 import java.util.Arrays
 import java.util.List
 
-/** Loads every fixture of both agents, transforms it, and returns the shared canonical corpus. */
+/** Loads every fixture of both agents, transforms it, and returns the shared unified corpus. */
 class Pipeline {
 	static def Context run(File fixtures, File modelDir) {
 		val ctx = new Context(new Meta(modelDir))
