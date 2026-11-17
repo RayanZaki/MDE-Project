@@ -1,7 +1,6 @@
 package mde.trajectory
 
 import java.util.List
-import java.util.Set
 import java.util.regex.Pattern
 import org.eclipse.emf.ecore.EObject
 
@@ -32,7 +31,7 @@ class SweAgentTransform extends TransformBase {
 				case "AiItem": addAction(traj, item, raw)
 			}
 		}
-		classify(traj)
+		extractArguments(traj)
 		finish(traj, run.str("generatedPatch"), "generated_patch", run.str("exitStatus"),
 			Boolean.TRUE == run.get("target"), run.str("evalLogs"), "eval_logs")
 		traj
@@ -82,30 +81,22 @@ class SweAgentTransform extends TransformBase {
 			warn("ORPHAN_RESULT", raw, "observation does not follow an action")
 	}
 
-	// ---- stage 4-5: classification, arguments, observation facts
+	// ---- extract structured command arguments and paths
 
-	private def void classify(EObject traj) {
-		val created = <String>newHashSet
+	private def void extractArguments(EObject traj) {
 		val list = steps(traj)
 		for (i : 0 ..< list.size) {
 			val s = list.get(i)
 			if (s.isKind("Action")) {
 				val command = s.str("rawCommand")
-				val cl = Classifier.swe(command, created)
-				setKind(s, cl, i)
-				if (cl.kind == Kind.OTHER)
-					warn("UNCLASSIFIED_SHELL", rawIndexOf(s), command)
 				val prev = if (i > 0) list.get(i - 1) else null
-				arguments(s, command, if (prev !== null && prev.isKind("Observation")) prev else null, created)
-				created.addAll(Classifier.shellCreated(command))
-			} else if (s.isKind("Observation")) {
-				analyse(s)
+				arguments(s, command, if (prev !== null && prev.isKind("Observation")) prev else null)
 			}
 		}
 	}
 
 	/** Arguments and targetPath of section 3.1. openFile and cwd come from the footer of the preceding observation. */
-	private def void arguments(EObject a, String command, EObject prevObs, Set<String> created) {
+	private def void arguments(EObject a, String command, EObject prevObs) {
 		val t = Classifier.tokens(command.split("\n").get(0))
 		val cwd = prevObs?.str("workingDirectory")
 		val open = Derive.normalizePath(prevObs?.str("openFile"), cwd)
@@ -120,8 +111,6 @@ class SweAgentTransform extends TransformBase {
 			case "create": {
 				a.argument("path", at(t, 1))
 				target = Derive.normalizePath(at(t, 1), cwd)
-				if (t.size > 1)
-					created.add(Classifier.basename(t.get(1)))
 			}
 			case "goto": {
 				a.argument("line", at(t, 1))
@@ -156,12 +145,4 @@ class SweAgentTransform extends TransformBase {
 		if (i < t.size) t.get(i) else null
 	}
 
-	/** No exit codes in this format: isError is guessed from the text (section 5) or stays MISSING. */
-	private def void analyse(EObject obs) {
-		val err = Derive.sweIsError(obs.str("content"))
-		if (err !== null) {
-			obs.set("isError", err)
-			setProv(obs, "isErrorProvenance", Prov.INFERRED)
-		}
-	}
 }

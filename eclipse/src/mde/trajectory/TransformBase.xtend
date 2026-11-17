@@ -1,8 +1,6 @@
 package mde.trajectory
 
-import java.util.IdentityHashMap
 import java.util.List
-import java.util.Map
 import org.eclipse.emf.ecore.EObject
 
 import static extension mde.trajectory.Dyn.*
@@ -14,8 +12,6 @@ import static extension mde.trajectory.Dyn.*
 abstract class TransformBase {
 	protected val Context ctx
 	protected val Dyn c
-	/** Test origin of each TEST action, kept until the TestRun is derived. */
-	protected val Map<EObject, Origin> origins = new IdentityHashMap
 	protected var String file
 
 	new(Context ctx) {
@@ -113,7 +109,6 @@ abstract class TransformBase {
 		if (content !== null)
 			o.set("content", Derive.xmlSafe(content))
 		setProv(o, "exitCodeProvenance", Prov.MISSING)
-		setProv(o, "isErrorProvenance", Prov.MISSING)
 		addStep(traj, o, rawIndex, field, rawId)
 	}
 
@@ -131,15 +126,6 @@ abstract class TransformBase {
 		}
 	}
 
-	protected def void setKind(EObject action, Classification cl, int stepIndex) {
-		action.set("kind", c.lit("ActionKind", cl.kind.name))
-		setProv(action, "kindProvenance", cl.provenance)
-		if (cl.origin !== null)
-			origins.put(action, cl.origin)
-		if (cl.note == "VIEW_FALLBACK")
-			warn("VIEW_FALLBACK", rawIndexOf(action), "kind decided by the path heuristic: " + action.str("rawCommand"))
-	}
-
 	protected def Integer rawIndexOf(EObject step) {
 		step.obj("source").integer("itemIndex")
 	}
@@ -152,7 +138,6 @@ abstract class TransformBase {
 
 	protected def void finish(EObject traj, String patchText, String patchField, String rawStatus, boolean resolved,
 		String evalText, String evalField) {
-		deriveTestRuns(traj)
 		derivePatch(traj, patchText, patchField)
 		deriveOutcome(traj, rawStatus, resolved, patchText)
 		deriveEvaluation(traj, evalText, evalField)
@@ -166,44 +151,6 @@ abstract class TransformBase {
 			val s = list.get(i)
 			if (s.isKind("Action") && s.obj("observation") === null && i != list.size - 1)
 				warn("DANGLING_CALL", rawIndexOf(s), s.str("tool") + " has no result")
-		}
-	}
-
-	private def void deriveTestRuns(EObject traj) {
-		for (s : steps(traj)) {
-			if (s.isKind("Action") && s.enumName("kind") == "TEST") {
-				val tr = c.create("TestRun")
-				tr.set("action", s)
-				tr.set("origin", c.lit("TestOrigin", origins.getOrDefault(s, Origin.AD_HOC).name))
-				setProv(tr, "originProvenance", Prov.INFERRED)
-				var String status = null
-				var Prov provenance = Prov.MISSING
-				val obs = s.obj("observation")
-				if (obs !== null) {
-					val exit = obs.integer("exitCode")
-					val summary = Derive.pytestSummary(obs.str("content"))
-					val isError = obs.get("isError") as Boolean
-					if (exit !== null) {
-						status = if (exit.intValue == 0) "PASSED" else "FAILED"
-						provenance = Prov.OBSERVED
-					} else if (summary !== null) {
-						status = if (summary.failed !== null && summary.failed > 0) "FAILED" else "PASSED"
-						provenance = Prov.OBSERVED
-					} else if (isError !== null) {
-						status = if (isError.booleanValue) "FAILED" else "PASSED"
-						provenance = Prov.INFERRED
-					}
-					if (summary !== null) {
-						if (summary.passed !== null)
-							tr.set("passed", summary.passed)
-						if (summary.failed !== null)
-							tr.set("failed", summary.failed)
-					}
-				}
-				tr.set("status", c.lit("TestStatus", status ?: "UNKNOWN"))
-				setProv(tr, "statusProvenance", provenance)
-				traj.add("testRuns", tr)
-			}
 		}
 	}
 
@@ -225,19 +172,12 @@ abstract class TransformBase {
 	}
 
 	private def void deriveOutcome(EObject traj, String rawStatus, boolean resolved, String patchText) {
-		val term = Derive.termination(rawStatus)
 		val o = c.create("Outcome")
 		if (rawStatus !== null)
 			o.set("rawExitStatus", rawStatus)
-		o.set("termination", c.lit("Termination", term.name))
-		setProv(o, "terminationProvenance", if (rawStatus === null) Prov.MISSING else Prov.INFERRED)
 		o.set("resolved", resolved)
 		o.set("source", ref(null, "exit_status", null))
 		traj.set("outcome", o)
-		if (!term.known)
-			warn("UNKNOWN_STATUS", null, '''exit_status «rawStatus»''')
-		if (term.name == "SUBMITTED" && (patchText === null || patchText.trim.empty))
-			warn("NO_PATCH", null, '''exit_status «rawStatus» but no patch''')
 	}
 
 	private def void deriveEvaluation(EObject traj, String evalText, String evalField) {

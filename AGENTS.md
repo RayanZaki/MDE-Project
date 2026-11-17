@@ -100,6 +100,11 @@ Typical workflow:
 
 ## Current status
 
+On the structural unified-model branch, action kinds, derived test runs, inferred error flags and
+normalized termination categories are no longer produced. Behavioral rule design is pending; the
+existing behavioral design and transformation definition include historical material that must be
+revised before implementing a DSL.
+
 The unified metamodel and raw-to-unified transformations are implemented. A draft behavioral metamodel and model-building rule design exist; both DSLs and their evaluators remain to be implemented.
 
 ## Maintaining this file

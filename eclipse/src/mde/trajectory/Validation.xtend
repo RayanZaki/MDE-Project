@@ -58,15 +58,7 @@ class Validation {
 					out.add('''observationFollowsAction: «id» step «s.integer("index")»''')
 				if ((s.enumName("exitCodeProvenance") == "MISSING") != (s.get("exitCode") === null))
 					out.add('''exitCodeProvenanceConsistent: «id» step «s.integer("index")»''')
-				if ((s.enumName("isErrorProvenance") == "MISSING") != (s.get("isError") === null))
-					out.add('''isErrorProvenanceConsistent: «id» step «s.integer("index")»''')
 			}
-		}
-		for (tr : traj.list("testRuns")) {
-			if (tr.obj("action").enumName("kind") != "TEST")
-				out.add('''actionIsTest: «id» step «tr.obj("action").integer("index")»''')
-			if ((tr.enumName("statusProvenance") == "MISSING") != (tr.enumName("status") == "UNKNOWN"))
-				out.add('''statusProvenanceConsistent: «id» step «tr.obj("action").integer("index")»''')
 		}
 		out
 	}

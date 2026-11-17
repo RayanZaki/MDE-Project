@@ -81,8 +81,6 @@
         eType="#//Outcome" containment="true"/>
     <eStructuralFeatures xsi:type="ecore:EReference" name="evaluation" eType="#//Evaluation"
         containment="true"/>
-    <eStructuralFeatures xsi:type="ecore:EReference" name="testRuns" upperBound="-1"
-        eType="#//TestRun" containment="true"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="SourceRef">
     <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
@@ -127,27 +125,7 @@
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="role" lowerBound="1" eType="#//MessageRole"/>
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="text" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
   </eClassifiers>
-  <eClassifiers xsi:type="ecore:EEnum" name="ActionKind">
-    <eLiterals name="READ"/>
-    <eLiterals name="SEARCH" value="1"/>
-    <eLiterals name="NAVIGATE" value="2"/>
-    <eLiterals name="EDIT" value="3"/>
-    <eLiterals name="CREATE" value="4"/>
-    <eLiterals name="RUN" value="5"/>
-    <eLiterals name="TEST" value="6"/>
-    <eLiterals name="THINK" value="7"/>
-    <eLiterals name="PLAN" value="8"/>
-    <eLiterals name="SUBMIT" value="9"/>
-    <eLiterals name="OTHER" value="10"/>
-  </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="Action" eSuperTypes="#//Step">
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="kind" lowerBound="1" eType="#//ActionKind"/>
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="kindProvenance" lowerBound="1"
-        eType="#//Provenance">
-      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
-        <details key="documentation" value="OBSERVED when the tool itself fixes the kind (e.g. OpenHands think, finish; SWE-agent submit); INFERRED when a rule classifies a shell command (e.g. pytest means TEST)."/>
-      </eAnnotations>
-    </eStructuralFeatures>
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="tool" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
       <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
         <details key="documentation" value="Native tool or command name: e.g. edit, open, submit (SWE-agent); execute_bash, str_replace_editor.view, finish (OpenHands)."/>
@@ -171,12 +149,11 @@
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="Observation" eSuperTypes="#//Step">
     <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
-      <details key="constraints" value="observationFollowsAction exitCodeProvenanceConsistent isErrorProvenanceConsistent"/>
+      <details key="constraints" value="observationFollowsAction exitCodeProvenanceConsistent"/>
     </eAnnotations>
     <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot">
       <details key="observationFollowsAction" value="self.action.index &lt; self.index"/>
       <details key="exitCodeProvenanceConsistent" value="(self.exitCodeProvenance = Provenance::MISSING) = self.exitCode.oclIsUndefined()"/>
-      <details key="isErrorProvenanceConsistent" value="(self.isErrorProvenance = Provenance::MISSING) = self.isError.oclIsUndefined()"/>
     </eAnnotations>
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="content" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="exitCode" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EIntegerObject">
@@ -188,13 +165,6 @@
         eType="#//Provenance">
       <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
         <details key="documentation" value="OBSERVED for OpenHands execute_bash (parsed from the footer); MISSING for SWE-agent and for OpenHands tools without a footer."/>
-      </eAnnotations>
-    </eStructuralFeatures>
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="isError" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EBooleanObject"/>
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="isErrorProvenance" lowerBound="1"
-        eType="#//Provenance">
-      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
-        <details key="documentation" value="OBSERVED when derived from an exit code; INFERRED when guessed from the output text (e.g. a traceback)."/>
       </eAnnotations>
     </eStructuralFeatures>
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="workingDirectory" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
@@ -221,23 +191,8 @@
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="linesAdded" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"/>
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="linesRemoved" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"/>
   </eClassifiers>
-  <eClassifiers xsi:type="ecore:EEnum" name="Termination">
-    <eLiterals name="SUBMITTED"/>
-    <eLiterals name="CONTEXT_EXHAUSTED" value="1"/>
-    <eLiterals name="STEP_LIMIT" value="2"/>
-    <eLiterals name="ERROR" value="3"/>
-    <eLiterals name="OTHER" value="4"/>
-  </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="Outcome">
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="rawExitStatus" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="termination" lowerBound="1"
-        eType="#//Termination"/>
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="terminationProvenance" lowerBound="1"
-        eType="#//Provenance">
-      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
-        <details key="documentation" value="rawExitStatus is always OBSERVED. termination is INFERRED from it by a mapping table, or MISSING if the status is unknown."/>
-      </eAnnotations>
-    </eStructuralFeatures>
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="resolved" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EBoolean"/>
     <eStructuralFeatures xsi:type="ecore:EReference" name="source" lowerBound="1" eType="#//SourceRef"
         containment="true"/>
@@ -265,42 +220,5 @@
   <eClassifiers xsi:type="ecore:EClass" name="TestResult">
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="testId" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="status" lowerBound="1" eType="#//TestStatus"/>
-  </eClassifiers>
-  <eClassifiers xsi:type="ecore:EEnum" name="TestOrigin">
-    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
-      <details key="documentation" value="Who wrote the code a test run executed. REPO_TEST_SUITE: a test runner (pytest, tox, make test). AGENT_SCRIPT: a python file the agent created in this trajectory. AD_HOC: python -c or a heredoc. Only REPO_TEST_SUITE counts as running the project's tests."/>
-    </eAnnotations>
-    <eLiterals name="REPO_TEST_SUITE"/>
-    <eLiterals name="AGENT_SCRIPT" value="1"/>
-    <eLiterals name="AD_HOC" value="2"/>
-  </eClassifiers>
-  <eClassifiers xsi:type="ecore:EClass" name="TestRun">
-    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
-      <details key="documentation" value="A test execution done by the agent during the trajectory, derived from an Action of kind TEST and its Observation. Distinct from Evaluation, which is the harness grading after the run."/>
-    </eAnnotations>
-    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
-      <details key="constraints" value="actionIsTest statusProvenanceConsistent"/>
-    </eAnnotations>
-    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot">
-      <details key="actionIsTest" value="self.action.kind = ActionKind::TEST"/>
-      <details key="statusProvenanceConsistent" value="(self.statusProvenance = Provenance::MISSING) = (self.status = TestStatus::UNKNOWN)"/>
-    </eAnnotations>
-    <eStructuralFeatures xsi:type="ecore:EReference" name="action" lowerBound="1" eType="#//Action"/>
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="origin" lowerBound="1" eType="#//TestOrigin"/>
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="originProvenance" lowerBound="1"
-        eType="#//Provenance">
-      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
-        <details key="documentation" value="INFERRED for every run: the origin comes from the command text and the agent's file creations, not from the log."/>
-      </eAnnotations>
-    </eStructuralFeatures>
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="status" eType="#//TestStatus"/>
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="statusProvenance" lowerBound="1"
-        eType="#//Provenance">
-      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
-        <details key="documentation" value="OBSERVED when the status comes from an exit code or a test summary line; INFERRED when guessed from other output; MISSING when it cannot be determined."/>
-      </eAnnotations>
-    </eStructuralFeatures>
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="passed" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EIntegerObject"/>
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="failed" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EIntegerObject"/>
   </eClassifiers>
 </ecore:EPackage>

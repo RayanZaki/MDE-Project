@@ -52,6 +52,19 @@ class PipelineTest {
 	}
 
 	@Test
+	def void unifiedActionsContainNoBehavioralClassification() {
+		val action = traj(SWE_IGSEQ).step(8)
+		assertNull(action.eClass.getEStructuralFeature("kind"))
+		assertNull(action.eClass.getEStructuralFeature("kindProvenance"))
+		assertNull(traj(SWE_IGSEQ).eClass.getEStructuralFeature("testRuns"))
+		assertEquals("edit", action.str("tool"))
+		assertNotNull(action.str("rawCommand"))
+		assertNotNull(action.obj("source"))
+		val oh = traj(OH_IGSEQ).step(46)
+		assertTrue(oh.list("arguments").exists[str("name") == "path"])
+	}
+
+	@Test
 	def void stepIndexEqualsTheRawIndexInTheFixtures() {
 		for (t : ctx.corpus.list("trajectories"))
 			for (s : t.list("steps"))
@@ -84,21 +97,11 @@ class PipelineTest {
 		assertEquals(15, t.list("steps").size)
 		assertEquals("SYSTEM", t.step(0).enumName("role"))
 		assertEquals("TASK", t.step(1).enumName("role"))
-		val kinds = #[2, 4, 6, 8, 10, 12, 14].map[t.step(it).enumName("kind")]
-		assertEquals(#["RUN", "SEARCH", "READ", "EDIT", "RUN", "RUN", "SUBMIT"], kinds)
-		assertEquals("OBSERVED", t.step(8).enumName("kindProvenance"))
-		assertEquals("INFERRED", t.step(2).enumName("kindProvenance"))
+		assertEquals("igseq", t.step(2).str("tool"))
+		assertEquals("edit", t.step(8).str("tool"))
+		assertTrue(t.step(8).str("rawCommand").startsWith("edit 317:317"))
 	}
 
-	/** Timing scripts print no exit code, no error and no pass/fail wording, so there is no evidence either way. */
-	@Test
-	def void testRunWithoutEvidenceHasUnknownStatus() {
-		val t = traj("c84288c78f")
-		val run = t.list("testRuns").findFirst[obj("action") === t.step(6)]
-		assertEquals("AGENT_SCRIPT", run.enumName("origin"))
-		assertEquals("UNKNOWN", run.enumName("status"))
-		assertEquals("MISSING", run.enumName("statusProvenance"))
-	}
 
 	@Test
 	def void sweIgseqLinksAndTargets() {
@@ -119,11 +122,6 @@ class PipelineTest {
 		val t = traj(SWE_IGSEQ)
 		assertEquals("MISSING", t.step(3).enumName("exitCodeProvenance"))
 		assertNull(t.step(3).get("exitCode"))
-		assertEquals(true, t.step(3).get("isError"))
-		assertEquals("INFERRED", t.step(3).enumName("isErrorProvenance"))
-		assertEquals(false, t.step(11).get("isError"))
-		assertNull(t.step(7).get("isError"))
-		assertEquals("MISSING", t.step(7).enumName("isErrorProvenance"))
 	}
 
 	@Test
@@ -136,15 +134,12 @@ class PipelineTest {
 		assertEquals(1, files.head.integer("linesAdded"))
 		assertEquals(1, files.head.integer("linesRemoved"))
 		val o = t.obj("outcome")
-		assertEquals("SUBMITTED", o.enumName("termination"))
-		assertEquals("INFERRED", o.enumName("terminationProvenance"))
 		assertEquals("submitted", o.str("rawExitStatus"))
 		assertEquals(true, o.get("resolved"))
 		val e = t.obj("evaluation")
 		assertEquals("All tests passed.", e.str("verdict"))
 		assertEquals(13, e.list("results").size)
 		assertEquals(2, e.list("results").filter[enumName("status") == "FAILED"].size)
-		assertTrue(t.list("testRuns").empty)
 	}
 
 	// ---- ShawHahnLab__igseq-57, OpenHands (77 messages, 38 tool calls)
@@ -154,13 +149,6 @@ class PipelineTest {
 		val t = traj(OH_IGSEQ)
 		assertEquals(77, t.list("steps").size)
 		assertEquals(38, t.list("steps").filter[eClass.name == "Action"].size)
-		assertEquals("THINK", t.step(2).enumName("kind"))
-		assertEquals("NAVIGATE", t.step(4).enumName("kind"))
-		assertEquals("OBSERVED", t.step(4).enumName("kindProvenance"))
-		assertEquals("NAVIGATE", t.step(6).enumName("kind"))
-		assertEquals("READ", t.step(8).enumName("kind"))
-		assertEquals("EDIT", t.step(46).enumName("kind"))
-		assertEquals("SUBMIT", t.step(76).enumName("kind"))
 		assertNull(t.step(76).obj("observation"))
 		assertEquals("/workspace/ShawHahnLab__igseq__0.5/igseq/tree.py", t.step(46).str("targetPath"))
 	}
@@ -183,30 +171,12 @@ class PipelineTest {
 		val failing = t.step(17)
 		assertEquals(1, failing.integer("exitCode"))
 		assertEquals("OBSERVED", failing.enumName("exitCodeProvenance"))
-		assertEquals(true, failing.get("isError"))
-		assertEquals("OBSERVED", failing.enumName("isErrorProvenance"))
 		assertEquals("/workspace/ShawHahnLab__igseq__0.5", failing.str("workingDirectory"))
 		val view = t.step(5)
 		assertNull(view.get("exitCode"))
 		assertEquals("MISSING", view.enumName("exitCodeProvenance"))
-		assertEquals(false, view.get("isError"))
-		assertEquals("INFERRED", view.enumName("isErrorProvenance"))
 	}
 
-	@Test
-	def void ohIgseqTestRunsSplitByOrigin() {
-		val t = traj(OH_IGSEQ)
-		val runs = t.list("testRuns")
-		assertEquals(12, runs.size)
-		assertEquals(6, runs.filter[enumName("origin") == "REPO_TEST_SUITE"].size)
-		assertEquals(6, runs.filter[enumName("origin") == "AGENT_SCRIPT"].size)
-		val pytestFails = runs.findFirst[obj("action") === t.step(16)]
-		assertEquals("FAILED", pytestFails.enumName("status"))
-		assertEquals("OBSERVED", pytestFails.enumName("statusProvenance"))
-		assertEquals("INFERRED", pytestFails.enumName("originProvenance"))
-		val pytestPasses = runs.findFirst[obj("action") === t.step(54)]
-		assertEquals("PASSED", pytestPasses.enumName("status"))
-	}
 
 	@Test
 	def void ohIgseqPatchOutcomeAgent() {
@@ -216,7 +186,6 @@ class PipelineTest {
 		assertEquals(#["MODIFIED", "ADDED"], files.map[enumName("changeType")])
 		assertNull(t.obj("evaluation"))
 		val o = t.obj("outcome")
-		assertEquals("SUBMITTED", o.enumName("termination"))
 		assertEquals(true, o.get("resolved"))
 		assertEquals("INFERRED", t.obj("agent").enumName("modelNameProvenance"))
 		assertEquals("OBSERVED", traj(SWE_IGSEQ).obj("agent").enumName("modelNameProvenance"))

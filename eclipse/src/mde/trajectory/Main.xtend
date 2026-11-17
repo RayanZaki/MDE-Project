@@ -1,7 +1,6 @@
 package mde.trajectory
 
 import java.io.File
-import java.util.TreeMap
 import org.eclipse.emf.common.util.URI
 
 import static extension mde.trajectory.Dyn.*
@@ -51,14 +50,11 @@ class Main {
 	static def void report(Context ctx, Iterable<String> problems, File xmi) {
 		for (t : ctx.corpus.list("trajectories")) {
 			val steps = t.list("steps")
-			val kinds = new TreeMap<String, Integer>
-			steps.filter[eClass.name == "Action"].forEach[kinds.merge(enumName("kind"), 1, [a, b|a + b])]
-			val origins = new TreeMap<String, Integer>
-			t.list("testRuns").forEach[origins.merge(enumName("origin"), 1, [a, b|a + b])]
+			val actions = steps.filter[eClass.name == "Action"].size
 			val patch = t.obj("patch")
 			val o = t.obj("outcome")
 			println('''«t.str("runId")»  «t.obj("task").str("instanceId")»  «t.obj("agent").enumName("family")»  steps=«steps.size»''')
-			println('''    actions «kinds»  tests «origins»  patch files=«IF patch === null»0«ELSE»«patch.list("files").size»«ENDIF»  «o.enumName("termination")» resolved=«o.get("resolved")»''')
+			println('''    actions=«actions»  patch files=«IF patch === null»0«ELSE»«patch.list("files").size»«ENDIF»  status=«o.str("rawExitStatus")» resolved=«o.get("resolved")»''')
 		}
 		println('''
 

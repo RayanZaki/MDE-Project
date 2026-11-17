@@ -42,7 +42,7 @@ public final class ViewerExport {
     private static Map<String, Object> action(EObject a) {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("type", "Action");
-        for (String name : new String[]{"index", "kind", "kindProvenance", "tool", "rawCommand", "thought", "targetPath"}) result.put(name, get(a, name));
+        for (String name : new String[]{"index", "tool", "rawCommand", "thought", "targetPath"}) result.put(name, get(a, name));
         result.put("source", source(object(a, "source")));
         List<Map<String, Object>> args = new ArrayList<>();
         for (EObject argument : list(a, "arguments")) {
@@ -55,7 +55,7 @@ public final class ViewerExport {
         EObject observation = object(a, "observation");
         if (observation != null) {
             Map<String, Object> obs = new LinkedHashMap<>();
-            for (String name : new String[]{"index", "content", "exitCode", "exitCodeProvenance", "isError", "isErrorProvenance", "link"}) obs.put(name, get(observation, name));
+            for (String name : new String[]{"index", "content", "exitCode", "exitCodeProvenance", "link"}) obs.put(name, get(observation, name));
             obs.put("source", source(object(observation, "source")));
             result.put("observation", obs);
         }
@@ -73,7 +73,7 @@ public final class ViewerExport {
             result.put("role", get(step, "role"));
             result.put("text", get(step, "text"));
         } else if ("Observation".equals(type)) {
-            for (String name : new String[]{"content", "exitCode", "exitCodeProvenance", "isError", "isErrorProvenance", "link"}) result.put(name, get(step, name));
+            for (String name : new String[]{"content", "exitCode", "exitCodeProvenance", "link"}) result.put(name, get(step, name));
             EObject linkedAction = object(step, "action");
             result.put("actionIndex", linkedAction == null ? null : get(linkedAction, "index"));
         }
