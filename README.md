@@ -63,8 +63,29 @@ The rules it follows are in [docs/transformation-definition.md](docs/transformat
 
 - Run `mde.trajectory.Main` in Eclipse as a Java application (working directory: the `eclipse/` project). It reads
   `trajectory_sampling/data/samples_tiny/`, prints a summary with the warnings, and writes
-  `trajectory_sampling/data/models/corpus.xmi` (ignored by Git), which opens in Eclipse's model editor.
+  `eclipse/output/corpus.xmi` (ignored by Git), which opens in Eclipse's model editor.
 - Tests are in `eclipse/test/mde/trajectory/`; run them as JUnit tests.
+
+## Interactive trajectory viewer
+
+The viewer exports a saved canonical corpus as a self-contained HTML file. Choose a trajectory to show its ordered
+messages, actions, and observations, or select “Actions only” to hide other steps. Select a step to inspect its
+details and source; hover over an action for a reasoning preview. It runs offline and makes no assumptions about
+unrecorded reasoning.
+An action and its linked observation share an action number; their canonical step indices remain distinct. Selecting
+either highlights its visible partner. In actions-only mode, observation nodes are hidden.
+
+First run `mde.trajectory.Main` to create the corpus. Then run `mde.trajectory.ViewerExport` as an Eclipse Java
+application with working directory `eclipse/` and these program arguments:
+
+```text
+output/corpus.xmi output/trajectory-viewer.html
+```
+
+Open the output HTML in a browser and choose a trajectory from the menu. The HTML embeds all corpus trajectory text,
+including commands and observations, so share it only with people who may
+read that trace. Generated files under `eclipse/output/` are ignored by Git. Refresh the Eclipse project if the
+output folder is not immediately visible.
 
 ## Working set of tasks
 

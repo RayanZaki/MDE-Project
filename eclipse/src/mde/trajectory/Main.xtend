@@ -11,7 +11,7 @@ import static extension mde.trajectory.Dyn.*
  *
  *   --fixtures DIR   folder with swe_agent/ and openhands/ JSON files   (default ../trajectory_sampling/data/samples_tiny)
  *   --models DIR     folder with the three .ecore files                 (default model)
- *   --out DIR        where corpus.xmi is written                        (default ../trajectory_sampling/data/models)
+ *   --out DIR        where corpus.xmi is written                        (default output)
  *
  * Defaults assume the working directory is the eclipse/ project folder, which is Eclipse's default for a Java run.
  * Exit code 1 if the canonical model violates a multiplicity or constraint of section 8.
@@ -20,7 +20,7 @@ class Main {
 	def static void main(String[] args) {
 		var fixtures = "../trajectory_sampling/data/samples_tiny"
 		var models = "model"
-		var out = "../trajectory_sampling/data/models"
+		var out = "output"
 		var i = 0
 		while (i + 1 < args.length) {
 			switch args.get(i) {

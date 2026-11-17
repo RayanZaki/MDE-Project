@@ -29,7 +29,8 @@ When starting fresh, read in order:
   - `docs/MDE Project Plan Coding Agent Trajectory DSL.md` — main plan
   - `docs/scope-note.md` — bounded scope, metrics/detectors in scope, non-goals
   - `docs/behavior-model-design.md` — initial behavioral metamodel and model-building DSL semantics
-- `eclipse/` — EMF metamodels and Xtend raw-to-canonical transformation
+- `eclipse/` — EMF metamodels, raw-to-canonical transformation, and offline trajectory viewer (`viewer/`)
+  - `output/` — generated canonical corpus and viewer (ignored by Git)
 - `trajectory_sampling/` — Python sampler and data for the trajectory corpus
   - `sample_trajectories.py` — downloads/parses two Hugging Face datasets: `nebius/SWE-agent-trajectories` (SWE-agent) and `nebius/SWE-rebench-openhands-trajectories` (OpenHands)
   - `requirements.txt` — `huggingface_hub`, `pyarrow`, `pandas`
@@ -50,7 +51,7 @@ python sample_trajectories.py --help
 
 The sampler downloads multi-GB parquet files (~1.1 GB and ~2.1 GB) into `data/cache/`. Do not run it without need; prefer `data/samples_tiny/` for development. Rows are saved exactly as stored (no cleaning or reshaping); selection is deterministic (seed 42).
 
-There is no build/test command for the Eclipse side; EMF/Xtext/Xtend work happens in Eclipse Modeling Tools.
+Run `mde.trajectory.Main`, `mde.trajectory.ViewerExport`, and JUnit tests in Eclipse Modeling Tools; the viewer's program arguments are in `README.md`.
 
 ## Scope guardrails
 

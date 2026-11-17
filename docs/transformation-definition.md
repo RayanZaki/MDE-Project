@@ -389,7 +389,7 @@ Design choices:
   tooling is still the reference implementation of section 8.2.
 
 Running it: in Eclipse, run `mde.trajectory.Main` as a Java application. The defaults assume the working directory is the
-`eclipse/` project folder, and write `trajectory_sampling/data/models/corpus.xmi` (ignored by Git). Open that file in
+`eclipse/` project folder, and write `eclipse/output/corpus.xmi` (ignored by Git). Open that file in
 Eclipse (reflective model editor) to browse the canonical model.
 
 Results:
