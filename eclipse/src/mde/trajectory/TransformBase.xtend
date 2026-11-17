@@ -136,10 +136,10 @@ abstract class TransformBase {
 
 	// ---- derivations on the unified model (stages 5-6)
 
-	protected def void finish(EObject traj, String patchText, String patchField, String rawStatus, boolean resolved,
+	protected def void finish(EObject traj, String patchText, String patchField, String rawStatus, Boolean resolved, String resolvedField,
 		String evalText, String evalField) {
 		derivePatch(traj, patchText, patchField)
-		deriveOutcome(traj, rawStatus, resolved, patchText)
+		deriveOutcome(traj, rawStatus, resolved, resolvedField)
 		deriveEvaluation(traj, evalText, evalField)
 		warnDanglingActions(traj)
 	}
@@ -171,11 +171,14 @@ abstract class TransformBase {
 		traj.set("patch", p)
 	}
 
-	private def void deriveOutcome(EObject traj, String rawStatus, boolean resolved, String patchText) {
+	private def void deriveOutcome(EObject traj, String rawStatus, Boolean resolved, String resolvedField) {
 		val o = c.create("Outcome")
 		if (rawStatus !== null)
 			o.set("rawExitStatus", rawStatus)
-		o.set("resolved", resolved)
+		if (resolved !== null) {
+			o.set("resolved", resolved)
+			o.set("resolvedSource", ref(null, resolvedField, null))
+		}
 		o.set("source", ref(null, "exit_status", null))
 		traj.set("outcome", o)
 	}

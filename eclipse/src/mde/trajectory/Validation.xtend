@@ -44,6 +44,9 @@ class Validation {
 	static def List<String> constraints(EObject traj) {
 		val out = <String>newArrayList
 		val id = traj.str("runId")
+		val outcome = traj.obj("outcome")
+		if (outcome !== null && ((outcome.get("resolved") === null) != (outcome.obj("resolvedSource") === null)))
+			out.add('''resolutionSourceConsistent: «id»''')
 		val steps = traj.list("steps")
 		for (i : 0 ..< steps.size) {
 			val s = steps.get(i)

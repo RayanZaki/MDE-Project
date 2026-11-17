@@ -36,7 +36,7 @@ class OpenHandsTransform extends TransformBase {
 		for (step : steps(traj))
 			if (step.isKind("Observation")) analyse(step)
 		val resolved = run.integer("resolved")
-		finish(traj, run.str("modelPatch"), "model_patch", run.str("exitStatus"), resolved !== null && resolved != 0,
+		finish(traj, run.str("modelPatch"), "model_patch", run.str("exitStatus"), if (resolved === null) null else Boolean.valueOf(resolved != 0), "resolved",
 			null, null)
 		traj
 	}

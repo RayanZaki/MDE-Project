@@ -1,6 +1,10 @@
 package mde.trajectory
 
 import java.io.File
+import java.nio.file.Files
+import com.google.gson.JsonNull
+import com.google.gson.JsonParser
+import org.eclipse.emf.common.util.URI
 import org.eclipse.emf.ecore.EObject
 import org.junit.BeforeClass
 import org.junit.Test
@@ -89,6 +93,73 @@ class PipelineTest {
 		assertEquals(true, traj("chatcmpl-d991c11159f8d04d9d79abac3fe494fc").obj("outcome").get("resolved"))
 	}
 
+	@Test
+	def void resolutionAndSourcesSurviveBothFormatsAndXmiReload() {
+		for (family : #["SWE_AGENT", "OPENHANDS"]) {
+			for (value : #[null, Boolean.FALSE, Boolean.TRUE]) {
+				val local = new Context(new Meta(new File("model")))
+				val loader = new RawLoader(local.meta)
+				val swe = family == "SWE_AGENT"
+				val file = if (swe)
+					new File("../trajectory_sampling/data/samples_tiny/swe_agent/ShawHahnLab__igseq-57__6cdd8d7683.json")
+				else
+					new File("../trajectory_sampling/data/samples_tiny/openhands/ShawHahnLab__igseq-57__chatcmpl-2d65c7d07e958659950019c91ab75278.json")
+				val raw = if (swe) loader.loadSweAgent(file) else loader.loadOpenHands(file)
+				val feature = if (swe) "target" else "resolved"
+				if (value === null)
+					raw.eUnset(raw.eClass.getEStructuralFeature(feature))
+				else if (swe)
+					raw.set(feature, value)
+				else
+					raw.set(feature, if (value.booleanValue) 1 else 0)
+				val trajectory = if (swe) new SweAgentTransform(local).transform(raw, file.name)
+					else new OpenHandsTransform(local).transform(raw, file.name)
+				checkResolution(trajectory, value, feature)
+				val xmi = Main.write(local, Files.createTempDirectory("trajectory-outcome-test").toFile)
+				val reload = new Meta(new File("model"))
+				val corpus = reload.resourceSet.getResource(URI.createFileURI(xmi.absolutePath), true).contents.head
+				checkResolution(corpus.list("trajectories").head, value, feature)
+			}
+		}
+	}
+
+	@Test
+	def void rawLoadersPreserveMissingNullAndFalseResolution() {
+		val loader = new RawLoader(new Meta(new File("model")))
+		for (swe : #[true, false]) {
+			val fixture = if (swe)
+				new File("../trajectory_sampling/data/samples_tiny/swe_agent/ShawHahnLab__igseq-57__6cdd8d7683.json")
+			else
+				new File("../trajectory_sampling/data/samples_tiny/openhands/ShawHahnLab__igseq-57__chatcmpl-2d65c7d07e958659950019c91ab75278.json")
+			val field = if (swe) "target" else "resolved"
+			val raw = JsonParser.parseString(Files.readString(fixture.toPath)).asJsonObject
+			val temp = Files.createTempFile("trajectory-resolution", ".json")
+			raw.remove(field)
+			Files.writeString(temp, raw.toString)
+			assertNull((if (swe) loader.loadSweAgent(temp.toFile) else loader.loadOpenHands(temp.toFile)).get(field))
+			raw.add(field, JsonNull.INSTANCE)
+			Files.writeString(temp, raw.toString)
+			assertNull((if (swe) loader.loadSweAgent(temp.toFile) else loader.loadOpenHands(temp.toFile)).get(field))
+			if (swe) raw.addProperty(field, Boolean.FALSE) else raw.addProperty(field, Integer.valueOf(0))
+			Files.writeString(temp, raw.toString)
+			assertEquals(if (swe) Boolean.FALSE else Integer.valueOf(0),
+				(if (swe) loader.loadSweAgent(temp.toFile) else loader.loadOpenHands(temp.toFile)).get(field))
+			Files.delete(temp)
+		}
+	}
+
+	private def void checkResolution(EObject trajectory, Boolean expected, String field) {
+		val outcome = trajectory.obj("outcome")
+		assertEquals(expected, outcome.get("resolved"))
+		assertEquals("exit_status", outcome.obj("source").str("field"))
+		if (expected === null)
+			assertNull(outcome.obj("resolvedSource"))
+		else {
+			assertEquals(field, outcome.obj("resolvedSource").str("field"))
+			assertEquals(outcome.obj("source").str("file"), outcome.obj("resolvedSource").str("file"))
+		}
+	}
+
 	// ---- ShawHahnLab__igseq-57, SWE-agent (15 items, 7 actions)
 
 	@Test
@@ -110,11 +181,19 @@ class PipelineTest {
 		assertEquals("POSITIONAL", t.step(3).enumName("link"))
 		assertNull(t.step(14).obj("observation"))
 		assertEquals("igseq/tree.py", t.step(6).str("targetPath"))
-		assertEquals("igseq/tree.py", t.step(8).str("targetPath"))
+		assertNull(t.step(8).str("targetPath"))
 		assertEquals(#["range"], t.step(8).list("arguments").map[str("name")])
 		assertEquals("317:317", t.step(8).list("arguments").head.str("value"))
 		assertEquals("/igseq/igseq/tree.py", t.step(7).str("openFile"))
 		assertEquals("/igseq", t.step(7).str("workingDirectory"))
+	}
+
+	@Test
+	def void sweTargetsAreExplicitCommandArguments() {
+		for (t : ctx.corpus.list("trajectories").filter[obj("agent").enumName("family") == "SWE_AGENT"]) {
+			for (a : t.list("steps").filter[eClass.name == "Action" && str("targetPath") !== null])
+				assertTrue(a.str("rawCommand").contains(a.str("targetPath")))
+		}
 	}
 
 	@Test

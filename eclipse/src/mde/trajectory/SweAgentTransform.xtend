@@ -33,7 +33,7 @@ class SweAgentTransform extends TransformBase {
 		}
 		extractArguments(traj)
 		finish(traj, run.str("generatedPatch"), "generated_patch", run.str("exitStatus"),
-			Boolean.TRUE == run.get("target"), run.str("evalLogs"), "eval_logs")
+			run.get("target") as Boolean, "target", run.str("evalLogs"), "eval_logs")
 		traj
 	}
 
@@ -89,44 +89,36 @@ class SweAgentTransform extends TransformBase {
 			val s = list.get(i)
 			if (s.isKind("Action")) {
 				val command = s.str("rawCommand")
-				val prev = if (i > 0) list.get(i - 1) else null
-				arguments(s, command, if (prev !== null && prev.isKind("Observation")) prev else null)
+				arguments(s, command)
 			}
 		}
 	}
 
-	/** Arguments and targetPath of section 3.1. openFile and cwd come from the footer of the preceding observation. */
-	private def void arguments(EObject a, String command, EObject prevObs) {
+	/** Extract only arguments supplied in the command; environment state stays on the observation. */
+	private def void arguments(EObject a, String command) {
 		val t = Classifier.tokens(command.split("\n").get(0))
-		val cwd = prevObs?.str("workingDirectory")
-		val open = Derive.normalizePath(prevObs?.str("openFile"), cwd)
 		val tool = a.str("tool")
 		var String target = null
 		switch tool {
 			case "open": {
 				a.argument("path", at(t, 1))
 				a.argument("line", at(t, 2))
-				target = Derive.normalizePath(at(t, 1), cwd)
+				target = at(t, 1)
 			}
 			case "create": {
 				a.argument("path", at(t, 1))
-				target = Derive.normalizePath(at(t, 1), cwd)
+				target = at(t, 1)
 			}
 			case "goto": {
 				a.argument("line", at(t, 1))
-				target = open
 			}
 			case "edit": {
 				a.argument("range", at(t, 1))
-				target = open
 			}
-			case "scroll_up",
-			case "scroll_down":
-				target = open
 			case "search_file": {
 				a.argument("term", at(t, 1))
 				a.argument("file", at(t, 2))
-				target = if (t.size > 2) Derive.normalizePath(t.get(2), cwd) else open
+				target = at(t, 2)
 			}
 			case "search_dir": {
 				a.argument("term", at(t, 1))
