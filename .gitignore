@@ -11,6 +11,7 @@ __pycache__/
 venv/
 ENV/
 
+raw_trajectories
 # Virtual environments and env files
 .env
 .env.*
