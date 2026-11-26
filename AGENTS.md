@@ -60,6 +60,8 @@ The sampler downloads multi-GB parquet files (~1.1 GB and ~2.1 GB) into `data/ca
 
 Run `mde.trajectory.Main`, `mde.trajectory.ViewerExport`, and JUnit tests in Eclipse Modeling Tools; the viewer's program arguments are in `README.md`.
 
+Standalone agent replays: run `python3 eclipse/viewer/export-agent-replays.py` from the repository root to generate the SWE-agent and OpenHands HTML pages under `eclipse/output/`.
+
 ## Scope guardrails
 
 Do not expand this into a full benchmark suite or a broad generalized framework. The MVP is intentionally bounded:

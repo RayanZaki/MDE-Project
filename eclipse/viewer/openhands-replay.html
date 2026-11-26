@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenHands conversation replay</title>
+<style>
+:root {
+  color-scheme: dark;
+  --background: #181818;
+  --surface: #222222;
+  --bubble: #303030;
+  --line: #393939;
+  --text: #e9e9e9;
+  --muted: #999999;
+  --accent: #d8c28a;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; color: var(--text); background: var(--background); font: 400 14px/24px Inter, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: transparent; border: 0; }
+button:disabled { cursor: default; opacity: .4; }
+button:focus-visible, summary:focus-visible, input:focus-visible, pre:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.app { display: grid; grid-template-columns: clamp(225px, 19vw, 280px) minmax(0, 1fr); height: 100dvh; }
+.sidebar { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); padding: 16px 10px 0; }
+.sidebar-heading { display: flex; align-items: start; justify-content: space-between; }
+.brand { margin: 0 8px 12px; font-size: 17px; font-weight: 550; letter-spacing: -.03em; }
+.search { display: flex; align-items: center; gap: 8px; margin: 0 4px 24px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); }
+.search input { width: 100%; min-width: 0; padding: 3px 0; border: 0; background: transparent; }
+.search input::placeholder { color: var(--muted); }
+.search kbd { font: 11px/1.4 ui-monospace, monospace; border: 1px solid var(--line); border-radius: 5px; padding: 3px 4px; }
+.sidebar h2 { margin: 0 8px 8px; font-size: 13px; color: var(--muted); font-weight: 500; }
+.runs { display: grid; align-content: start; gap: 3px; overflow: auto; }
+.run { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; padding: 7px 9px; border-radius: 7px; color: var(--muted); }
+.run:hover, .run[aria-current="true"] { background: var(--surface); color: var(--text); }
+.run[aria-current="true"] { font-weight: 600; }
+.sidebar footer { margin-top: auto; padding: 13px 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+main { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; min-height: 0; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; padding: 12px 24px; }
+.top h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 500; margin: 0; }
+.top-actions { display: flex; align-items: center; gap: 7px; }
+.control { padding: 4px 10px; border: 1px solid var(--line); border-radius: 7px; white-space: nowrap; font-size: 13px; }
+.control:hover:not(:disabled) { background: var(--bubble); }
+#sidebar-toggle, #sidebar-close { display: none; }
+.chat-scroll { overflow: auto; overscroll-behavior: contain; }
+.chat, .dock { width: min(100% - 56px, 736px); margin-inline: auto; }
+.chat { padding: 22px 0 36px; }
+.event { margin: 0 0 12px; }
+.event.user { width: fit-content; max-width: 90%; margin: 12px 0 24px auto; padding: 12px 16px; background: var(--bubble); border-radius: 14px; }
+.user .message pre { background: var(--surface); padding: 10px 12px; border-radius: 6px; margin: 8px 0; }
+.user .message ul { padding-left: 1.5em; margin: 6px 0; }
+.user .message .prompt-tag { color: var(--muted); font: 12px/1.5 ui-monospace, monospace; }
+.event.assistant { margin-bottom: 8px; }
+.event.system { margin: 0 0 8px; }
+.event.tool { margin-left: 16px; }
+.message, pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.message { font: inherit; }
+pre { font: 12px/1.6 ui-monospace, Menlo, Consolas, monospace; }
+summary { cursor: pointer; color: var(--muted); width: fit-content; }
+summary:hover { color: var(--text); }
+details { font-size: inherit; }
+details pre { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: 8px 0; max-height: 52vh; overflow: auto; }
+.dock { padding: 9px 0 16px; }
+.run-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 8px 4px 0; font-size: 12px; color: var(--muted); }
+#outcome { color: #a7c6a1; }
+#outcome[data-failed="true"] { color: #e3aa9d; }
+dialog { width: min(780px, calc(100% - 28px)); max-height: 82dvh; margin: auto; padding: 16px; border: 1px solid var(--line); border-radius: 12px; color: var(--text); background: var(--surface); }
+dialog::backdrop { background: #0009; }
+.dialog-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dialog-top h2 { margin: 0; font-size: 16px; }
+#detail-source { margin: 8px 0; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+#detail-content { max-height: 60dvh; overflow: auto; padding: 10px; background: var(--background); border-radius: 6px; }
+@media (max-width: 670px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { display: none; }
+  .app[data-sidebar="open"] .sidebar { display: flex; position: absolute; inset: 0 auto 0 0; z-index: 2; width: min(255px, 75vw); background: var(--background); }
+  .top { padding-inline: 10px; }
+  #sidebar-toggle, #sidebar-close { display: inline-flex; }
+  .chat, .dock { width: calc(100% - 24px); }
+}
+.activity { margin: 16px 0 24px; }
+.activity > summary { margin-bottom: 7px; font: inherit; list-style: none; }
+.activity > summary::after { content: "▸"; margin-left: 8px; font-size: 10px; }
+.activity[open] > summary::after { content: "▾"; }
+.activity-body { border: 1px solid #303030; border-radius: 9px; overflow: hidden; }
+.activity-body > details { padding: 7px 12px; }
+.activity-body > details + details { border-top: 1px solid #303030; }
+.activity-body summary { list-style: none; width: 100%; }
+.activity-body summary::after { content: "  ▸"; font-size: 10px; }
+.activity-body details[open] > summary::after { content: "  ▾"; }
+.message h3, .message strong { font-weight: 550; }
+.message h3 { font-size: 1em; margin: .8em 0 .3em; }
+.message p { margin: .4em 0; }
+.message code, .file-path { font: 12px/1.6 ui-monospace, Menlo, Consolas, monospace; color: #d8d8d8; }
+.message code { background: var(--surface); border-radius: 4px; padding: 1px 4px; }
+.event.system { font-size: 12px; }
+.tool-content { margin: 6px 0 2px 4px; padding-left: 12px; border-left: 1px solid var(--line); }
+.tool-content:has(> .thought-text) { border: 0; padding-left: 18px; }
+.thought-text { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; color: var(--text); }
+.file-path { display: inline-block; max-width: 100%; overflow-wrap: anywhere; border-radius: 4px; padding: 1px 7px; background: #343434; }
+.tool-content .tool-output, .tool-content .shell-command { border: 0; background: var(--surface); margin: 6px 0 0; padding: 8px 10px; }
+</style>
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar" aria-label="Conversations">
+    <div class="sidebar-heading">
+      <p class="brand">OpenHands</p>
+      <button class="control" id="sidebar-close" type="button" aria-label="Close conversations">×</button>
+    </div>
+    <label class="search">
+      <span aria-hidden="true">⌕</span>
+      <input id="search" type="search" placeholder="Find a run" aria-label="Search conversations">
+      <kbd aria-hidden="true">⌘K</kbd>
+    </label>
+    <h2>Conversations</h2>
+    <div class="runs" id="runs"></div>
+    <p id="no-matches" hidden>No matching conversations.</p>
+    <footer>Local trajectory fixtures</footer>
+  </aside>
+  <main>
+    <header class="top">
+      <button class="control" id="sidebar-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Toggle conversations">☰</button>
+      <h1 id="task"></h1>
+      <div class="top-actions">
+        <button class="control" type="button" data-detail="patch">Changes</button>
+        <button class="control" type="button" data-detail="raw">Source JSON</button>
+      </div>
+    </header>
+    <div class="chat-scroll" id="chat-scroll">
+      <section class="chat" id="chat" aria-label="Recorded conversation"></section>
+    </div>
+    <div class="dock">
+      <div class="run-meta"><span id="outcome"></span><span id="model"></span></div>
+    </div>
+  </main>
+</div>
+<dialog id="detail" aria-labelledby="detail-title">
+  <div class="dialog-top">
+    <h2 id="detail-title"></h2>
+    <form method="dialog"><button class="control">Close</button></form>
+  </div>
+  <p id="detail-source"></p>
+  <pre id="detail-content" tabindex="0"></pre>
+</dialog>
+<script>
+"use strict";
+const fixtures = /*__FIXTURES__*/;
+const runs = fixtures.map(file => ({...file, row: JSON.parse(file.raw)}));
+const $ = id => document.getElementById(id);
+
+let activeRun = 0;
+
+function node(tag, text, className) {
+  const element = document.createElement(tag);
+  if (text != null) element.textContent = text;
+  if (className) element.className = className;
+  return element;
+}
+
+function disclosure(label, ...blocks) {
+  const item = node("details");
+  item.append(node("summary", label), ...blocks);
+  return item;
+}
+
+function recorded(value) {
+  return node("pre", value ?? "Nothing recorded.");
+}
+
+function issueText(content) {
+  return content?.match(/<issue_description>\s*([\s\S]*?)\s*<\/issue_description>/i)?.[1] ?? content ?? "";
+}
+
+function message(text, isPrompt = false) {
+  const box = node("div", null, "message");
+  let code = null;
+  let list = null;
+  for (const line of text.split(/\r?\n/)) {
+    if (line.startsWith("```")) {
+      list = null;
+      if (code) code = null;
+      else { code = node("pre"); box.append(code); }
+      continue;
+    }
+    if (code) { code.append(line + "\n"); continue; }
+    const bullet = isPrompt && line.match(/^\s*[-*+]\s+(.+)/);
+    if (!bullet) list = null;
+    if (!line.trim()) continue;
+    const heading = /^#{1,6}\s+/.test(line) || (isPrompt && /^Phase \d+\./.test(line));
+    const part = node(bullet ? "li" : heading ? "h3" : "p");
+    if (isPrompt && /^<\/?(uploaded_files|issue_description)>$/.test(line.trim())) part.className = "prompt-tag";
+    const content = bullet ? bullet[1] : line.replace(/^#{1,6}\s+/, "");
+    for (const chunk of content.split(/(\*\*[^*]+\*\*|`[^`]+`)/g)) {
+      if (chunk.startsWith("**") && chunk.endsWith("**")) part.append(node("strong", chunk.slice(2,-2)));
+      else if (chunk.startsWith("`") && chunk.endsWith("`")) part.append(node("code", chunk.slice(1,-1)));
+      else part.append(chunk);
+    }
+    if (bullet && !list) { list = node("ul"); box.append(list); }
+    (list ?? box).append(part);
+  }
+  return box;
+}
+
+function toolRow(name, args, raw) {
+  const verbs = {view: "View", create: "Create", str_replace: "Edit", insert: "Insert into", undo_edit: "Undo edit to"};
+  let title = name;
+  const content = node("div", null, "tool-content");
+  if (name === "think" && typeof args.thought === "string") {
+    title = "Thinking";
+    content.append(node("div", args.thought, "thought-text"));
+  } else if (name === "str_replace_editor" && args.path) {
+    title = (verbs[args.command] ?? args.command ?? "Open") + " " + args.path.split("/").pop();
+    const path = node("code", args.path, "file-path");
+    path.title = args.path;
+    content.append(path);
+    for (const key of ["view_range", "old_str", "new_str", "file_text"]) {
+      if (args[key] != null) content.append(disclosure(key.replaceAll("_", " "), recorded(args[key])));
+    }
+  } else if (name === "execute_bash" && typeof args.command === "string") {
+    title = args.command.split("\n")[0].slice(0, 95) || "Run command";
+    content.append(node("pre", args.command, "shell-command"));
+  } else if (name === "task_tracker") {
+    title = "Tasks";
+    content.append(recorded(args.task_list ? JSON.stringify(args.task_list, null, 2) : args.command));
+  } else if (name === "finish") {
+    title = "Finished";
+    content.append(node("div", args.message, "thought-text"));
+  } else {
+    content.append(recorded(raw));
+  }
+  return disclosure(title, content);
+}
+
+function transcript(records) {
+  const chat = document.createDocumentFragment();
+  let group, body, total = 0;
+  const calls = new Map();
+  for (const [index, item] of records.entries()) {
+    if (item.role === "tool" && calls.has(item.tool_call_id)) {
+      const {detail, name} = calls.get(item.tool_call_id);
+      if (name !== "think" || item.content !== "Your thought has been logged.") {
+        detail.lastElementChild.append(node("pre", item.content ?? "Nothing recorded.", "tool-output"));
+      }
+      continue;
+    }
+    if (item.content || item.role !== "assistant") {
+      group = null;
+      const event = node("article", null, "event " + item.role);
+      if (item.role === "user") {
+        event.setAttribute("aria-label", "User prompt");
+        event.append(message(item.content ?? "", true));
+      } else if (item.role === "assistant") event.append(message(item.content));
+      else event.append(disclosure(item.role === "system" ? "System instructions" : "Tool result", recorded(item.content)));
+      chat.append(event);
+    }
+    for (const call of item.tool_calls ?? []) {
+      if (!group) {
+        body = node("div", null, "activity-body");
+        group = disclosure("", body);
+        group.className = "activity";
+        group.open = true;
+        chat.append(group);
+        total = 0;
+      }
+      total++;
+      group.firstChild.textContent = total === 1 ? "Used a tool" : `Used tools ${total} times`;
+      const {name, arguments: raw} = call.function;
+      let args = {};
+      try { args = JSON.parse(raw) ?? {}; } catch {}
+      const detail = toolRow(name, args, raw);
+      detail.title = `Record ${index + 1}`;
+      body.append(detail);
+      calls.set(call.id, {detail, name});
+      if (name === "finish" && args.message) chat.append(message(args.message));
+    }
+  }
+  return chat;
+}
+
+function setSidebar(open) {
+  $("app").dataset.sidebar = open ? "open" : "closed";
+  $("sidebar-toggle").setAttribute("aria-expanded", String(open));
+}
+
+function renderRun(index) {
+  activeRun = index;
+  const {row, model} = runs[index];
+  const prompt = row.trajectory.find(item => item.role === "user")?.content;
+  const task = issueText(prompt).split(/\r?\n/).find(line => line.trim()) || row.instance_id;
+  $("task").textContent = task;
+  $("task").title = row.instance_id;
+  $("model").textContent = model ?? "";
+  $("outcome").textContent = row.resolved == null ? "Outcome unknown" : row.resolved ? "Resolved" : "Unresolved";
+  $("outcome").dataset.failed = String(row.resolved === 0 || row.resolved === false);
+  for (const [position, button] of [...$("runs").children].entries()) {
+    button.setAttribute("aria-current", String(position === index));
+  }
+  $("chat").replaceChildren(transcript(row.trajectory));
+  $("chat-scroll").scrollTop = 0;
+  setSidebar(false);
+}
+
+for (const [index, {row}] of runs.entries()) {
+  const button = node("button", issueText(row.trajectory.find(item => item.role === "user")?.content).split(/\r?\n/)[0] || row.instance_id, "run");
+  button.type = "button";
+  button.title = row.instance_id;
+  button.addEventListener("click", () => renderRun(index));
+  $("runs").append(button);
+}
+
+$("search").addEventListener("input", event => {
+  const query = event.target.value.trim().toLowerCase();
+  for (const button of $("runs").children) button.hidden = !(button.textContent + " " + button.title).toLowerCase().includes(query);
+  $("no-matches").hidden = Boolean($("runs").querySelector("button:not([hidden])"));
+});
+document.addEventListener("keydown", event => {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k" && !$("detail").open) {
+    event.preventDefault();
+    setSidebar(true);
+    $("search").focus();
+  }
+});
+$("sidebar-toggle").addEventListener("click", () => {
+  setSidebar(true);
+  $("search").focus();
+});
+$("sidebar-close").addEventListener("click", () => {
+  setSidebar(false);
+  $("sidebar-toggle").focus();
+});
+for (const button of document.querySelectorAll("[data-detail]")) {
+  button.addEventListener("click", () => {
+    const {row, name, raw} = runs[activeRun];
+    const showRaw = button.dataset.detail === "raw";
+    $("detail-title").textContent = showRaw ? "Source JSON" : "Recorded changes";
+    $("detail-source").textContent = name;
+    $("detail-content").textContent = showRaw ? raw : row.model_patch ?? "No patch recorded.";
+    $("detail").showModal();
+    $("detail-content").scrollTop = 0;
+  });
+}
+renderRun(0);
+</script>
+</html>

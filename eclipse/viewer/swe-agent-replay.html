@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SWE-agent trajectory inspector</title>
+<style>
+:root { color-scheme: dark; --bg: #10151c; --bar: #1a2330; --line: #334253; --ink: #e0e7ef; --muted: #a5b4c4; --accent: #77d8eb; --green: #a5da8b; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100dvh; color: var(--ink); background: var(--bg); font: 14px/1.55 ui-monospace, Menlo, Consolas, monospace; }
+.shell { width: min(1080px, calc(100% - 40px)); margin: 34px auto; border: 1px solid var(--line); }
+header, footer, .toolbar { background: var(--bar); padding: 12px 18px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
+header { border-bottom: 1px solid var(--line); }
+h1, h2 { margin: 0; font-size: 1em; }
+h1, h2, .role { color: var(--accent); }
+header span, footer span, #source { color: var(--muted); overflow-wrap: anywhere; }
+header span { margin-left: auto; }
+.toolbar { border-bottom: 1px solid var(--line); }
+label { color: var(--muted); }
+button, select { font: inherit; color: inherit; border: 1px solid var(--line); background: var(--bg); padding: 5px 9px; border-radius: 3px; }
+button, select { cursor: pointer; }
+button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+select { max-width: 100%; }
+main { min-height: 54vh; }
+.run { padding: 14px 18px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 6px 20px; }
+#outcome { color: var(--green); }
+#outcome[data-failed="true"] { color: #ffb19c; }
+.record { padding: 18px; }
+pre { margin: 10px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+#content { min-height: 44vh; max-height: 62vh; overflow: auto; scrollbar-color: var(--line) var(--bg); }
+footer { border-top: 1px solid var(--line); }
+kbd { color: var(--accent); font: inherit; }
+@media (max-width: 600px) { .shell { width: 100%; margin: 0; border-inline: 0; } header span { margin-left: 0; } }
+</style>
+<div class="shell">
+  <header><h1>SWE-agent trajectory inspector</h1><span>Recorded run</span></header>
+  <div class="toolbar">
+    <label for="run">Trajectory</label><select id="run"></select>
+    <button id="prev" type="button">‹ Previous</button>
+    <button id="next" type="button">Next ›</button>
+  </div>
+  <div class="run"><span id="model"></span><span id="outcome"></span><span id="source"></span></div>
+  <div class="toolbar" role="group" aria-label="Inspector view">
+    <button type="button" data-view="record">Trajectory</button>
+    <button type="button" data-view="patch">Patch</button>
+    <button type="button" data-view="logs">Evaluation log</button>
+    <button type="button" data-view="raw">Source JSON</button>
+  </div>
+  <main class="record">
+    <h2 id="heading" aria-live="polite"></h2>
+    <pre id="content" tabindex="0" aria-labelledby="heading"></pre>
+  </main>
+  <footer><span><kbd>h</kbd> / <kbd>l</kbd> Record</span><span><kbd>H</kbd> / <kbd>L</kbd> Trajectory</span><span><kbd>v</kbd> Record JSON</span><span><kbd>o</kbd> Evaluation log</span></footer>
+</div>
+<script>
+"use strict";
+const fixtures = /*__FIXTURES__*/;
+const runs = fixtures.map(file => ({...file, row: JSON.parse(file.raw)}));
+const $ = id => document.getElementById(id);
+const runPicker = $("run");
+let recordIndex = 0;
+let view = "record";
+let recordJson = false;
+
+for (const [index, {row}] of runs.entries()) {
+  runPicker.add(new Option(row.instance_id, index));
+}
+
+function render() {
+  const {row, name, raw, logs} = runs[Number(runPicker.value)];
+  const item = row.trajectory[recordIndex];
+  $("model").textContent = row.model_name;
+  $("outcome").textContent = [row.target == null ? "Outcome unknown" : row.target ? "Resolved" : "Unresolved", row.exit_status].filter(Boolean).join(" · ");
+  $("outcome").dataset.failed = String(row.target === false);
+  $("source").textContent = name;
+  $("prev").disabled = recordIndex === 0;
+  $("next").disabled = recordIndex >= row.trajectory.length - 1;
+  for (const button of document.querySelectorAll("[data-view]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.view === view));
+  }
+  const panels = {
+    record: item
+      ? [`Record ${recordIndex + 1}/${row.trajectory.length} · ${item.role}`, recordJson ? JSON.stringify(item, null, 2) : item.text ?? item.system_prompt]
+      : ["Trajectory", "No records in this trajectory."],
+    patch: ["Generated patch", row.generated_patch],
+    logs: ["Evaluation log", row.eval_logs ?? logs],
+    raw: ["Source JSON", raw],
+  };
+  const [title, content] = panels[view];
+  $("heading").textContent = title;
+  $("content").textContent = content || "Nothing recorded.";
+  $("content").scrollTop = 0;
+}
+
+function moveRecord(delta) {
+  const {trajectory} = runs[Number(runPicker.value)].row;
+  recordIndex = Math.max(0, Math.min(trajectory.length - 1, recordIndex + delta));
+  view = "record";
+  render();
+}
+
+function changeRun() {
+  recordIndex = 0;
+  view = "record";
+  render();
+}
+
+runPicker.addEventListener("change", changeRun);
+$("prev").addEventListener("click", () => moveRecord(-1));
+$("next").addEventListener("click", () => moveRecord(1));
+for (const button of document.querySelectorAll("[data-view]")) {
+  button.addEventListener("click", () => {
+    view = button.dataset.view;
+    render();
+  });
+}
+document.addEventListener("keydown", event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.target === runPicker) return;
+  if (event.key === "h" || event.key === "l") {
+    moveRecord(event.key === "h" ? -1 : 1);
+  } else if (event.key === "H" || event.key === "L") {
+    const next = runPicker.selectedIndex + (event.key === "H" ? -1 : 1);
+    if (next >= 0 && next < runs.length) {
+      runPicker.selectedIndex = next;
+      changeRun();
+    }
+  } else if (event.key === "v") {
+    recordJson = !recordJson;
+    view = "record";
+    render();
+  } else if (event.key === "o") {
+    view = "logs";
+    render();
+  }
+});
+render();
+</script>
+</html>

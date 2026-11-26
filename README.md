@@ -98,6 +98,18 @@ including commands and observations, so share it only with people who may
 read that trace. Generated files under `eclipse/output/` are ignored by Git. Refresh the Eclipse project if the
 output folder is not immediately visible.
 
+## Standalone agent replays
+
+Run `python3 eclipse/viewer/export-agent-replays.py` from the repository root. Open
+`eclipse/output/swe-agent-replay.html` for the terminal-style inspector or
+`eclipse/output/openhands-replay.html` for the conversation replay.
+Both pages are self-contained and work offline. They read the original fixture JSON without a
+unified XMI export. Use `--fixtures` to point at another directory containing the same two raw formats.
+
+The SWE-agent replay pages through source records and includes the patch, evaluation log, and source
+JSON. The OpenHands replay opens each completed conversation in full. Expand a tool call or result to inspect it in the conversation. Changes and Source
+JSON expose the recorded patch and original fixture. These are read-only replays of the published traces.
+
 ## RQ1 Xtext prototype
 
 The example [`examples/paper-rq1.rq1`](eclipse/examples/paper-rq1.rq1) selects a task and metrics from
