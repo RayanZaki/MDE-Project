@@ -30,6 +30,8 @@ When starting fresh, read in order:
   - `docs/scope-note.md` — bounded scope, metrics/detectors in scope, non-goals
   - `docs/behavior-model-design.md` — initial behavioral metamodel and model-building DSL semantics
 - `eclipse/` — EMF metamodels, raw-to-unified transformation, and offline trajectory viewer (`viewer/`)
+  - `mde.trajectory.rq1/` — Xtext RQ1 prototype; `examples/paper-rq1.rq1` is its example specification
+  - `model/rq1-result.ecore` — evidence-linked RQ1 result metamodel
   - `output/` — generated unified corpus and viewer (ignored by Git)
 - `trajectory_sampling/` — Python sampler and data for the trajectory corpus
   - `sample_trajectories.py` — downloads/parses two Hugging Face datasets: `nebius/SWE-agent-trajectories` (SWE-agent) and `nebius/SWE-rebench-openhands-trajectories` (OpenHands)
@@ -38,6 +40,11 @@ When starting fresh, read in order:
 - `archive/` — older exploratory notes
 
 ## Commands
+
+RQ1 prototype: generate `eclipse/mde.trajectory.rq1/src/mde/trajectory/rq1/GenerateRq1.mwe2`
+as an MWE2 workflow in Eclipse; run `mde.trajectory.rq1.Rq1Runner` with the working directory
+`eclipse/` and arguments `examples/paper-rq1.rq1 output/corpus.xmi output/rq1.xmi output/rq1.md`.
+Generate `output/corpus.xmi` with `mde.trajectory.Main` first. Run `Rq1RunnerTest` as JUnit.
 
 Sampler (Python 3.10+, run from `trajectory_sampling/`):
 
@@ -105,7 +112,8 @@ normalized termination categories are no longer produced. Behavioral rule design
 existing behavioral design and transformation definition include historical material that must be
 revised before implementing a DSL.
 
-The unified metamodel and raw-to-unified transformations are implemented. A draft behavioral metamodel and model-building rule design exist; both DSLs and their evaluators remain to be implemented.
+The unified metamodel and raw-to-unified transformations are implemented. A narrow RQ1 Xtext analysis
+prototype exists; the general behavioral model-building and comparison DSLs remain to be implemented.
 
 ## Maintaining this file
 

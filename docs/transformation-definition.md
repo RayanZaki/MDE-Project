@@ -1,7 +1,16 @@
-# Raw-to-canonical transformation: definition (Phase 2)
+# Raw-to-unified transformation: definition (Phase 2)
 
-This note defines the transformation (T2M) from each raw-trace model to the canonical model in
-`eclipse/model/trajectory.ecore`. It contains the pipeline, the mapping table from raw tool calls to canonical steps,
+> Historical specification: this document describes the earlier classification-based transformation.
+> On the structural-model branch, `ActionKind`, derived `TestRun`s, inferred error flags and normalized
+> termination categories have been removed. The descriptions and counts for those elements below do not
+> describe the current pipeline; a revised transformation definition is still needed.
+> In particular, SWE-agent `targetPath` is now extracted only from explicit paths in supported commands.
+> The reported `openFile` and `workingDirectory` remain on the observation; they are not copied to actions.
+> `Outcome.resolved` now preserves missing as unknown. Its `resolvedSource` points to `target` for
+> SWE-agent or `resolved` for OpenHands; `Outcome.source` identifies the separate exit-status field.
+
+This note defines the transformation (T2M) from each raw-trace model to the unified model in
+`eclipse/model/trajectory.ecore`. It contains the pipeline, the mapping table from raw tool calls to unified steps,
 and the derivation rules for observations, test runs, patches and outcomes. The rules were chosen from counts over the
 120 local sample rows (60 per agent), quoted where they decided something.
 
@@ -11,7 +20,7 @@ the two is wrong.
 
 ## 1. Principles
 
-1. **Index order is canonical.** `Step.index` is the position in the canonical step list, and every step keeps its raw
+1. **Index order is unified.** `Step.index` is the position in the unified step list, and every step keeps its raw
    index in `SourceRef.itemIndex`. In all current data the two are equal, because each raw item becomes exactly one
    step. A raw item that yields several steps (an OpenHands message with several tool calls) gets consecutive step
    indices and the same `itemIndex`, so `Step.index` stays strictly increasing. No steps are reordered, merged or
@@ -39,13 +48,13 @@ Each format has its own front end (stages 1–3) and shares the rest.
 | 6. Derive | `TestRun`, `Patch`/`FileChange`, `Outcome`, `Evaluation` (sections 6–7) | shared | shared |
 | 7. Check | invariants and warnings (section 8) | shared | shared |
 
-Stages 4–7 work on the canonical model only. Stages 1–3 are the only code that touches raw structures.
+Stages 4–7 work on the unified model only. Stages 1–3 are the only code that touches raw structures.
 
 ## 3. Building steps
 
 ### 3.1 SWE-agent
 
-| raw item | canonical |
+| raw item | unified |
 |---|---|
 | `SystemItem` (index 0) | `Message(role=SYSTEM, text=systemPrompt)` |
 | `UserItem` at index 1 | `Message(role=TASK, text)` |
@@ -73,7 +82,7 @@ Stages 4–7 work on the canonical model only. Stages 1–3 are the only code th
 
 ### 3.2 OpenHands
 
-| raw message | canonical |
+| raw message | unified |
 |---|---|
 | `system` (index 0) | `Message(role=SYSTEM)` |
 | `user` at index 1 | `Message(role=TASK)` |
@@ -167,7 +176,7 @@ Why an agent-created script is a `TEST`: the validation-ratio metric needs to co
 in both agents the checking is mostly done by running its own script. Counting only real test runners would leave
 about 58% of verification invisible (598 of the 1,039 runs that are test runners or the agent's own scripts). The cost is that the same kind also covers
 **reproduction before the fix**. The DSL separates these by position (a `TEST` before the first `EDIT` is
-reproduction; a `TEST` after is validation), so the canonical model does not need two kinds.
+reproduction; a `TEST` after is validation), so the unified model does not need two kinds.
 
 Every shell classification is `INFERRED`. A rule that cannot say is better than a wrong `OBSERVED`.
 
@@ -333,11 +342,11 @@ EMF does not enforce lower bounds or OCL when an object is built, so nothing is 
 | `TestRun` | `statusProvenanceConsistent` | `status` is `UNKNOWN` exactly when its provenance is `MISSING` |
 
 The constraints use the Pivot OCL delegate. They are validated in Eclipse (Ecore Tools / the OCL console). They have not
-been run yet, because there is no canonical model instance to run them on until the transformation exists.
+been run yet, because there is no unified model instance to run them on until the transformation exists.
 
 ### 8.3 Transformation tests (cannot be in the metamodel)
 
-These compare the canonical model with the raw one, which no single metamodel can see:
+These compare the unified model with the raw one, which no single metamodel can see:
 
 1. `Step.index` equals `SourceRef.itemIndex` for every step whose raw item produced a single step (all of the fixtures).
 2. The number of steps equals the number of raw items, plus one per extra tool call in an OpenHands message with several calls.
@@ -370,7 +379,7 @@ Code is in `eclipse/src/mde/trajectory/` (Xtend); tests are in `eclipse/test/mde
 | `Pipeline` | loads every fixture of both agents and runs the two transformations on a shared `Context` |
 | `RawLoader` | stage 1: JSON → raw model |
 | `SweAgentTransform`, `OpenHandsTransform` | stages 2–5 for each format |
-| `TransformBase` | building canonical elements, and the derivations of stage 6 (`TestRun`, `Patch`, `Outcome`, `Evaluation`) |
+| `TransformBase` | building unified elements, and the derivations of stage 6 (`TestRun`, `Patch`, `Outcome`, `Evaluation`) |
 | `Classifier` | section 4, as pure functions on strings |
 | `Derive` | the parsing and mapping rules of sections 3, 5 and 6, as pure functions |
 | `Validation` | section 8 |
@@ -383,14 +392,14 @@ Design choices:
   touch `Dyn` and the call sites.
 - **`Classifier` and `Derive` do not touch EMF.** Every rule of sections 4–6 is a function from strings to values, so it is
   unit-tested without building a model.
-- **Canonical text is XML-safe.** XML 1.0 cannot carry control characters, and terminal output contains ANSI escapes
-  (0x1b). In canonical text they appear as `\uXXXX`; the raw model and the source files keep the original.
+- **Unified text is XML-safe.** XML 1.0 cannot carry control characters, and terminal output contains ANSI escapes
+  (0x1b). In unified text they appear as `\uXXXX`; the raw model and the source files keep the original.
 - **The OCL constraints are mirrored in `Validation`** under the same names, so a headless run can check them. Eclipse's OCL
   tooling is still the reference implementation of section 8.2.
 
 Running it: in Eclipse, run `mde.trajectory.Main` as a Java application. The defaults assume the working directory is the
 `eclipse/` project folder, and write `eclipse/output/corpus.xmi` (ignored by Git). Open that file in
-Eclipse (reflective model editor) to browse the canonical model.
+Eclipse (reflective model editor) to browse the unified model.
 
 Results:
 

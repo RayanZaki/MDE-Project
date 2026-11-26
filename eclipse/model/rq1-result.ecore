@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" name="rq1result" nsURI="http://mde-project/rq1/result/1.0" nsPrefix="rq1result">
+  <eClassifiers xsi:type="ecore:EClass" name="AnalysisResult">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="analysisName" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="specificationUri" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="trajectories" upperBound="-1" containment="true" eType="#//TrajectoryResult"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="TrajectoryResult">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="trajectory" lowerBound="1" eType="ecore:EClass trajectory.ecore#//Trajectory"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="metrics" upperBound="-1" containment="true" eType="#//MetricResult"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="MetricResult">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="metric" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="status" lowerBound="1" eType="#//Availability"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="value" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="note" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="evidence" upperBound="-1" eType="ecore:EClass trajectory.ecore#//Step"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="sources" upperBound="-1" eType="ecore:EClass trajectory.ecore#//SourceRef"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EEnum" name="Availability">
+    <eLiterals name="AVAILABLE"/>
+    <eLiterals name="UNAVAILABLE" value="1"/>
+  </eClassifiers>
+</ecore:EPackage>

@@ -1,0 +1,35 @@
+grammar mde.trajectory.rq1.Rq1 with org.eclipse.xtext.common.Terminals
+
+generate rq1 "http://mde-project/rq1/spec/1.0"
+
+Analysis:
+    'analysis' name=ID '{'
+        'task' '=' task=STRING ';'
+        metrics+=Metric+
+    '}';
+
+Metric:
+    'metric' name=ID '=' expression=Expression ';';
+
+Expression:
+    Count | Repetitions | Resolution;
+
+Count:
+    'count' '(' elements=ElementKind ('[' filter=Condition ']')? ')';
+
+Repetitions:
+    'count' '(' 'repetitions' '(' elements=ElementKind ','
+    '[' fields+=Field (',' fields+=Field)* ']' ')' ')';
+
+Condition:
+    field=Field '==' value=STRING;
+
+Resolution:
+    {Resolution} 'outcome' '.' 'resolved';
+
+enum ElementKind:
+    ACTIONS='actions' | OBSERVATIONS='observations';
+
+enum Field:
+    TOOL='tool' | RAW_COMMAND='rawCommand' | TARGET_PATH='targetPath' |
+    CONTENT='content' | WORKING_DIRECTORY='workingDirectory' | OPEN_FILE='openFile';

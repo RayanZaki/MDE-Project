@@ -98,6 +98,44 @@ including commands and observations, so share it only with people who may
 read that trace. Generated files under `eclipse/output/` are ignored by Git. Refresh the Eclipse project if the
 output folder is not immediately visible.
 
+## RQ1 Xtext prototype
+
+The example [`examples/paper-rq1.rq1`](eclipse/examples/paper-rq1.rq1) selects a task and metrics from
+Bouzenia and Pradel's [trajectory-level RQ1](https://arxiv.org/html/2506.18824#S2.SS3). The grammar is
+[`Rq1.xtext`](eclipse/mde.trajectory.rq1/src/mde/trajectory/rq1/Rq1.xtext). The evaluator parses the
+specification with Xtext and creates an instance of [`rq1-result.ecore`](eclipse/model/rq1-result.ecore)
+plus a Markdown comparison. Result objects reference the source trajectory, supporting action steps or
+the resolution source; keep the unified XMI alongside the result so those cross-resource links resolve.
+
+To run in Eclipse Modeling Tools:
+
+1. Import `eclipse/` and `eclipse/mde.trajectory.rq1/` as existing projects. Xtext, Xtend and MWE2 are required.
+2. In the RQ1 project, run `src/mde/trajectory/rq1/GenerateRq1.mwe2` as an MWE2 workflow. It generates
+   the parser and language infrastructure under `src-gen/` (ignored by Git). Xtext's ANTLR generator
+   must be installed or available for the workflow to run.
+3. In the main project, run `mde.trajectory.Main` with working directory `eclipse/` to produce
+   `output/corpus.xmi`.
+4. In the RQ1 project, run `mde.trajectory.rq1.Rq1Runner` as a Java application, with working directory
+   `eclipse/` and program arguments:
+
+   ```text
+   examples/paper-rq1.rq1 output/corpus.xmi output/rq1.xmi output/rq1.md
+   ```
+
+5. Run `mde.trajectory.rq1.Rq1RunnerTest` as a JUnit test to check parsing, transformation and XMI evidence.
+
+The grammar lets users name metrics, count actions or observations, filter by a literal field value,
+count repetitions by selected fields, and read the recorded resolution. Repetition counts adjacent pairs
+of the selected element type, skipping intervening other step types; pairs with any missing comparison
+field never match. Its evidence contains the distinct steps supporting the counted pairs. For example,
+`count(repetitions(actions, [tool, rawCommand]))` compares both fields. See
+[`repetitions.rq1`](eclipse/examples/repetitions.rq1).
+
+An action count is a **proxy**, not the paper's number of thought–action–result iterations: one model
+response may have multiple tool calls, and some actions lack a recorded result. The unified model has no
+token-usage fields, so token metrics cannot yet be specified or estimated. This small example analyzes
+one task rather than reproducing the paper's distributional study.
+
 ## Working set of tasks
 
 The project is intentionally scoped to a solo MVP:

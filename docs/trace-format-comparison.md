@@ -131,7 +131,7 @@ row
 
 | what | where |
 |---|---|
-| patch | `model_patch` (unified diff). It includes `igseq/tree.py` **and a new `issue.md`**, so the canonical patch must keep a per-file list and not assume a single file. |
+| patch | `model_patch` (unified diff). It includes `igseq/tree.py` **and a new `issue.md`**, so the unified patch must keep a per-file list and not assume a single file. |
 | in-run test output | `tool` messages answering `execute_bash` calls that run `pytest` or ad-hoc scripts (`reproduce_issue.py`, `comprehensive_test.py`, `final_verification.py`). |
 | harness test output | **None.** There is no eval log. `gen_tests_correct` / `pred_passes_gen_tests` are nullable doubles (null here) and only give a summary. |
 | final status | `exit_status` (`submit`, or e.g. `RuntimeError: Agent reached maximum iteration…`) plus `resolved` (0/1 int). The `finish` call's `message` argument holds the agent's own summary. |
@@ -140,9 +140,9 @@ row
 
 ## Differences that matter for modeling
 
-| concern | SWE-agent | OpenHands | consequence for the canonical model |
+| concern | SWE-agent | OpenHands | consequence for the unified model |
 |---|---|---|---|
-| unit of record | flat text turns | chat messages with nested tool calls | canonical `Action` + `Observation` steps, built by parsing (SWE) or by unnesting (OH) |
+| unit of record | flat text turns | chat messages with nested tool calls | unified `Action` + `Observation` steps, built by parsing (SWE) or by unnesting (OH) |
 | action encoding | fenced command in free text | structured `function.name` + JSON `arguments` | normalize to `tool` + `rawCommand` + key/value `arguments` + an `ActionKind` classification |
 | call → result link | position (`i → i+1`) | ID (`tool_call_id`) | explicit `Action.observation` reference; how it was resolved is recorded in provenance |
 | message IDs | none | tool-call IDs only | provenance = (source file, item index, optional raw ID) |
@@ -154,18 +154,18 @@ row
 | patch | `generated_patch` | `model_patch` (may contain extra files) | `Patch` with per-file `FileChange` |
 | evaluation | `eval_logs` with per-test results | none (only summary doubles) | `Evaluation` is optional (0..1) |
 | status vocab | `submitted…`, `exit_context`, `early_exit`; `target` bool | `submit`, `RuntimeError…`; `resolved` int | keep raw string + normalized `Termination` enum + `resolved` boolean |
-| run identity | none (instance_id + model) | `trajectory_id` | canonical `runId` = `trajectory_id`, or the fixture hash for SWE-agent |
+| run identity | none (instance_id + model) | `trajectory_id` | unified `runId` = `trajectory_id`, or the fixture hash for SWE-agent |
 | model | `model_name` column | not in row (dataset card) | `Agent.modelName` set by the transformation, with `modelNameProvenance` OBSERVED (SWE-agent) or INFERRED (OpenHands) |
 
 Design decisions taken for the first metamodels:
 
 1. **Two raw metamodels that mirror the JSON** (`swe_agent_raw.ecore`, `openhands_raw.ecore`). They do no
    interpretation: SWE-agent commands stay in `text`, and OpenHands `arguments` stays a raw string. All parsing
-   happens in the raw → canonical transformation, so it can be tested.
-2. **One canonical metamodel** (`trajectory.ecore`). A `Trajectory` is an ordered list of `Step`s (`Message`,
+   happens in the raw → unified transformation, so it can be tested.
+2. **One unified metamodel** (`trajectory.ecore`). A `Trajectory` is an ordered list of `Step`s (`Message`,
    `Action`, `Observation`) linked to a shared `Task`. Every step and every derived artifact (`Patch`,
    `Evaluation`, `Outcome`) carries a `SourceRef` back to the raw item (file + index + optional raw ID).
-3. **Timestamps are optional in the canonical model** (`Step.timestamp`, `Trajectory.startedAt/endedAt`, all 0..1).
+3. **Timestamps are optional in the unified model** (`Step.timestamp`, `Trajectory.startedAt/endedAt`, all 0..1).
    Neither current source has them, but other formats may. Ordering always uses `Step.index`; time-based metrics use
    timestamps when present and fall back to step counts otherwise.
 4. The **behavioral model** (phases) is out of scope here and will be layered on top of `Step` in Phase 3.

@@ -1,0 +1,6 @@
+analysis RepetitionExample {
+  task = "ShawHahnLab__igseq-57";
+  metric repeatedActions = count(repetitions(actions, [tool, rawCommand]));
+  metric repeatedObservations = count(repetitions(observations, [content]));
+  metric bashCalls = count(actions[tool == "execute_bash"]);
+}
