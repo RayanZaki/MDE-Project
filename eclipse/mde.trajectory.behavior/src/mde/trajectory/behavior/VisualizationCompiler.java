@@ -36,7 +36,8 @@ public final class VisualizationCompiler {
     public record Chart(String schemaVersion, String chartType, String title, String scope, String unit,
             String aggregation, String xLabel, String yLabel, List<Group> groups, List<Row> rows) {}
 
-    private record Run(EObject trajectory, EObject unified, String id, String task, String group) {}
+    record Run(EObject trajectory, EObject unified, String id, String task, String group) {}
+    record Selection(Map<String, List<Run>> groups, Map<Run, List<EObject>> matches) {}
     private record Sample(double value, List<Evidence> evidence) {}
 
     private VisualizationCompiler() {}
@@ -53,18 +54,11 @@ public final class VisualizationCompiler {
         }
         boolean histogram = spec.getChart() == ChartKind.HISTOGRAM;
         boolean stacked = spec.getChart() == ChartKind.STACKED;
-        Map<String, ChartBinding> bindings = new LinkedHashMap<>();
-        for (ChartBinding binding : spec.getAxes()) {
-            String channel = binding.getChannel();
-            if (!Set.of("x", "y", "series").contains(channel) || bindings.putIfAbsent(channel, binding) != null) {
-                throw new IllegalArgumentException("Unknown or duplicate chart channel: " + channel);
-            }
+        Map<String, ChartBinding> bindings = bindings(spec);
+        if (bindings.values().stream().anyMatch(binding -> binding.getArgument() != null)) {
+            throw new IllegalArgumentException("Bar and histogram aggregates take no argument.");
         }
         ChartBinding x = bindings.get("x"), y = bindings.get("y"), series = bindings.get("series");
-        if (x == null) throw new IllegalArgumentException("Add an x binding to the chart.");
-        if (series != null && (series.isAggregate() || !series.getPath().getParts().get(0).equals("trajectory"))) {
-            throw new IllegalArgumentException("Series must use a trajectory field such as trajectory.agent.family.");
-        }
         String unit = spec.getUnit() == null ? "trajectory" : spec.getUnit();
         String xName = pathName(x.getPath());
         boolean count = x.isAggregate() && xName.equals("count");
@@ -88,10 +82,7 @@ public final class VisualizationCompiler {
         if (!(histogram ? Set.of("count", "frequency") : Set.of("count", "mean", "median", "share")).contains(aggregation)) {
             throw new IllegalArgumentException("Unsupported aggregation for this chart: " + aggregation);
         }
-        String scope = options.scope() != null ? options.scope() : series == null ? "all" : "shared";
-        if (!Set.of("all", "shared", "trajectory").contains(scope)) {
-            throw new IllegalArgumentException("Unknown chart scope: " + scope);
-        }
+        String scope = scope(options, series);
         if (options.bins() != null && (options.bins() < 1 || options.bins() > 40)) {
             throw new IllegalArgumentException("Choose between 1 and 40 bins.");
         }
@@ -105,6 +96,42 @@ public final class VisualizationCompiler {
             throw new IllegalArgumentException("Bin settings only apply to a histogram.");
         }
 
+        Selection selection = select(spec, corpus, declaredKinds, series, scope, options.trajectory());
+        Map<String, List<Run>> groups = selection.groups();
+        Map<Run, List<EObject>> matches = selection.matches();
+        Chart chart = histogram ? histogram(spec.getName(), x, count, unit, aggregation, scope,
+                options.bins(), options.width(), groups, matches)
+                : bars(spec.getChart().getLiteral(), spec.getName(), x, aggregation, scope, groups, matches);
+        requireUniqueIds(chart);
+        return chart;
+    }
+
+    static Map<String, ChartBinding> bindings(Visualization spec) {
+        Map<String, ChartBinding> bindings = new LinkedHashMap<>();
+        for (ChartBinding binding : spec.getAxes()) {
+            String channel = binding.getChannel();
+            if (!Set.of("x", "y", "series").contains(channel) || bindings.putIfAbsent(channel, binding) != null) {
+                throw new IllegalArgumentException("Unknown or duplicate chart channel: " + channel);
+            }
+        }
+        ChartBinding x = bindings.get("x"), series = bindings.get("series");
+        if (x == null) throw new IllegalArgumentException("Add an x binding to the chart.");
+        if (series != null && (series.isAggregate() || !series.getPath().getParts().get(0).equals("trajectory"))) {
+            throw new IllegalArgumentException("Series must use a trajectory field such as trajectory.agent.family.");
+        }
+        return bindings;
+    }
+
+    static String scope(Options options, ChartBinding series) {
+        String scope = options.scope() != null ? options.scope() : series == null ? "all" : "shared";
+        if (!Set.of("all", "shared", "trajectory").contains(scope)) {
+            throw new IllegalArgumentException("Unknown chart scope: " + scope);
+        }
+        return scope;
+    }
+
+    static Selection select(Visualization spec, EObject corpus, Set<String> declaredKinds, ChartBinding series,
+            String scope, String trajectoryId) {
         List<Run> runs = new ArrayList<>();
         for (EObject trajectory : elements(corpus, "trajectories")) {
             EObject unified = unified(trajectory);
@@ -112,10 +139,10 @@ public final class VisualizationCompiler {
             String name = series == null ? "All trajectories" : text(field(unified, null, series.getPath()));
             if (name == null) throw new IllegalArgumentException("A trajectory has no value for " + pathName(series.getPath()));
             runs.add(new Run(trajectory, unified, text(get(unified, "runId")),
-                    text(get(task, "instanceId")), name));
+                    task == null ? null : text(get(task, "instanceId")), name));
         }
         validateSelector(spec.isAll(), spec.getSelector(), corpus, declaredKinds);
-        List<Run> eligible = cohort(runs, scope, options.trajectory());
+        List<Run> eligible = cohort(runs, scope, trajectoryId);
         Map<String, List<Run>> groups = new LinkedHashMap<>();
         Map<Run, List<EObject>> matches = new LinkedHashMap<>();
         var filter = spec.getFilter();
@@ -132,11 +159,7 @@ public final class VisualizationCompiler {
                     }).toList();
             matches.put(run, steps);
         }
-        Chart chart = histogram ? histogram(spec.getName(), x, count, unit, aggregation, scope,
-                options.bins(), options.width(), groups, matches)
-                : bars(spec.getChart().getLiteral(), spec.getName(), x, aggregation, scope, groups, matches);
-        requireUniqueIds(chart);
-        return chart;
+        return new Selection(groups, matches);
     }
 
     private static void requireUniqueIds(Chart chart) {
@@ -290,8 +313,8 @@ public final class VisualizationCompiler {
                 summary, rows);
     }
 
-    private static Group group(String name, List<Run> cohort, int missing) {
-        return new Group(name, cohort.size(), (int) cohort.stream().map(Run::task).distinct().count(), missing);
+    static Group group(String name, List<Run> cohort, int missing) {
+        return new Group(name, cohort.size(), (int) cohort.stream().map(Run::task).filter(java.util.Objects::nonNull).distinct().count(), missing);
     }
 
     private static double median(List<Integer> values) {
@@ -308,8 +331,10 @@ public final class VisualizationCompiler {
         if (scope.equals("all")) return runs;
         long series = runs.stream().map(Run::group).distinct().count();
         Map<String, Set<String>> byTask = new LinkedHashMap<>();
-        for (Run run : runs) byTask.computeIfAbsent(run.task(), key -> new LinkedHashSet<>()).add(run.group());
-        return runs.stream().filter(run -> byTask.get(run.task()).size() == series).toList();
+        for (Run run : runs) {
+            if (run.task() != null) byTask.computeIfAbsent(run.task(), key -> new LinkedHashSet<>()).add(run.group());
+        }
+        return runs.stream().filter(run -> run.task() != null && byTask.get(run.task()).size() == series).toList();
     }
 
     static void validateSelector(boolean all, String selector, EObject corpus, Set<String> declaredKinds) {
@@ -347,7 +372,7 @@ public final class VisualizationCompiler {
         return value;
     }
 
-    private static String pathName(ChartPath path) {
+    static String pathName(ChartPath path) {
         return String.join(".", path.getParts());
     }
 
@@ -365,7 +390,7 @@ public final class VisualizationCompiler {
         return id.toString();
     }
 
-    private static Evidence evidence(Run run, EObject element) {
+    static Evidence evidence(Run run, EObject element) {
         return new Evidence(run.id(), element.eResource().getURIFragment(element));
     }
 

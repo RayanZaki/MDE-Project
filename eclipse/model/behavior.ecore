@@ -3,7 +3,6 @@
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore"
     name="behaviorSequence" nsURI="http://mde-project/behavior/sequence/1.0" nsPrefix="behaviorSequence">
   <eClassifiers xsi:type="ecore:EClass" name="BehaviorCorpus">
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="transformation" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
     <eStructuralFeatures xsi:type="ecore:EReference" name="trajectories" upperBound="-1" eType="#//BehaviorTrajectory" containment="true"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="BehaviorTrajectory">

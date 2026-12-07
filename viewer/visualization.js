@@ -7,6 +7,15 @@ function visualizationSvg(tag, attributes, text) {
   return item;
 }
 
+function seriesName(group) {
+  return {SWE_AGENT: "SWE-agent", OPENHANDS: "OpenHands"}[group] ?? group;
+}
+
+function seriesColor(group, index) {
+  const palette = ["#6798e2", "#68a66d", "#be87d2", "#d9a36d", "#53b3b3"];
+  return {SWE_AGENT: "#316cc0", OPENHANDS: "#478b4a"}[group] ?? palette[index % palette.length];
+}
+
 // Render resolved VIR. The editor owns source navigation.
 function renderVisualization(container, artifact, inspect) {
   const view = artifact.views[0];
@@ -18,6 +27,10 @@ function renderVisualization(container, artifact, inspect) {
     renderTransitionGraph(container, view, inspect);
     return;
   }
+  if (view.type === "points") {
+    renderPointChart(container, view, inspect);
+    return;
+  }
   const node = (tag, text, className) => {
     const item = document.createElement(tag);
     if (text != null) item.textContent = text;
@@ -25,9 +38,6 @@ function renderVisualization(container, artifact, inspect) {
     return item;
   };
   const svg = visualizationSvg;
-  const names = {SWE_AGENT: "SWE-agent", OPENHANDS: "OpenHands"};
-  const palette = ["#6798e2", "#68a66d", "#be87d2", "#d9a36d", "#53b3b3"];
-  const color = (group, index) => ({SWE_AGENT: "#316cc0", OPENHANDS: "#478b4a"})[group] ?? palette[index % palette.length];
   const number = new Intl.NumberFormat(undefined, {maximumFractionDigits: 2});
   const stacked = view.chart === "stacked";
   const percentage = view.aggregation === "share" || view.aggregation === "frequency";
@@ -36,10 +46,9 @@ function renderVisualization(container, artifact, inspect) {
     + (row.end === maxEnd ? "]" : ")");
   const maxEnd = Math.max(...view.rows.map(row => row.end ?? -Infinity));
   const key = row => row.category ?? JSON.stringify([row.start, row.end]);
-  const groupName = group => names[group] ?? group;
   const summary = node("p", null, "chart-summary");
   const quantity = (count, singular, plural = singular + "s") => count + " " + (count === 1 ? singular : plural);
-  summary.textContent = view.groups.map(group => groupName(group.name) + " · "
+  summary.textContent = view.groups.map(group => seriesName(group.name) + " · "
     + quantity(group.trajectories, "trajectory", "trajectories") + " · " + quantity(group.tasks, "task")
     + (group.missing ? " · " + group.missing + " missing" : "")).join(" / ");
   const plot = node("div", null, "chart-plot");
@@ -64,7 +73,7 @@ function renderVisualization(container, artifact, inspect) {
   function describe(row) {
     const denominator = view.chart === "histogram" ? "valid " + (view.unit === "step" ? "steps" : "trajectories")
       : ["count", "share"].includes(view.aggregation) ? "selected steps" : "eligible trajectories";
-    return [category(row) + " · " + groupName(row.group), view.axes.y.label + " " + valueLabel(row.value),
+    return [category(row) + " · " + seriesName(row.group), view.axes.y.label + " " + valueLabel(row.value),
       row.count + " matches · " + row.denominator + " " + denominator];
   }
 
@@ -102,7 +111,7 @@ function renderVisualization(container, artifact, inspect) {
     valuesBody.replaceChildren();
     for (const row of view.rows.filter(row => enabled.has(row.group))) {
       const cells = valuesBody.insertRow();
-      for (const value of [category(row), groupName(row.group), valueLabel(row.value), row.count, row.denominator]) {
+      for (const value of [category(row), seriesName(row.group), valueLabel(row.value), row.count, row.denominator]) {
         cells.insertCell().textContent = value;
       }
     }
@@ -155,7 +164,7 @@ function renderVisualization(container, artifact, inspect) {
         if (stacked) cumulative += row.value;
         const y = stacked ? scale(cumulative) : Math.min(bottom - 2, scale(row.value));
         const mark = svg("rect", {x, y, width: Math.max(1, barWidth - 2), height: base - y,
-          rx: stacked ? 0 : 5, fill: color(group.name, view.groups.indexOf(group)), tabindex: "0", role: "button",
+          rx: stacked ? 0 : 5, fill: seriesColor(group.name, view.groups.indexOf(group)), tabindex: "0", role: "button",
           "aria-pressed": "false", "aria-label": describe(row).join(". "), class: "chart-mark"});
         const hint = () => {
           tooltip.replaceChildren(...describe(row).map(line => node("span", line)));
@@ -188,9 +197,9 @@ function renderVisualization(container, artifact, inspect) {
   }
 
   for (const [index, group] of view.groups.entries()) {
-    const button = node("button", groupName(group.name), "chart-series");
+    const button = node("button", seriesName(group.name), "chart-series");
     button.type = "button";
-    button.style.setProperty("--series", color(group.name, index));
+    button.style.setProperty("--series", seriesColor(group.name, index));
     button.setAttribute("aria-pressed", "true");
     button.addEventListener("click", () => {
       if (enabled.has(group.name)) enabled.delete(group.name);
@@ -504,4 +513,171 @@ function transitionRoute(from, to, reciprocal) {
   return {path: `M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`,
     x: (x1 + 2 * cx + x2) / 4 - dy / length * 9,
     y: (y1 + 2 * cy + y2) / 4 + dx / length * 9 + 4};
+}
+
+function renderPointChart(container, view, inspect) {
+  const svg = visualizationSvg;
+  const number = new Intl.NumberFormat(undefined, {maximumSignificantDigits: 6});
+  const format = value => value !== 0 && (Math.abs(value) >= 1e6 || Math.abs(value) < 1e-3)
+    ? value.toExponential(3) : number.format(value);
+  const summary = element("p", view.groups.map(group => {
+    const runs = group.trajectories + (group.trajectories === 1 ? " trajectory" : " trajectories");
+    const missing = group.missing ? " · " + group.missing + " steps missing axis values" : "";
+    return seriesName(group.name) + " · " + runs + missing;
+  }).join(" / "), "chart-summary");
+  const plot = element("div", null, "chart-plot");
+  const legend = element("div", null, "chart-legend");
+  const evidence = element("section", null, "chart-evidence");
+  evidence.setAttribute("aria-label", "Point evidence");
+  evidence.setAttribute("aria-live", "polite");
+  const values = element("details", null, "chart-values");
+  const table = element("table");
+  const headings = table.createTHead().insertRow();
+  for (const label of ["Trajectory", view.axes.x.label, view.axes.y.label, "Evidence"]) {
+    const header = element("th", label);
+    header.scope = "col";
+    headings.append(header);
+  }
+  const body = table.createTBody();
+  values.append(element("summary", "Chart values"), table);
+  container.replaceChildren(summary, plot, legend, evidence, values);
+
+  const tooltip = element("output", null, "chart-tooltip");
+  const enabled = new Set(view.groups.map(group => group.name));
+  const colors = new Map(view.groups.map((group, index) => [group.name, seriesColor(group.name, index)]));
+  const width = 640, height = 360, left = 92, right = 615, top = 22, bottom = 295;
+  const horizontal = pointAxis(view.points, "x", left, right);
+  const vertical = pointAxis(view.points, "y", bottom, top);
+  const line = view.chart === "line";
+  let selected;
+
+  function describe(point) {
+    return [seriesName(point.group) + " · " + point.evidence.trajectory,
+      view.axes.x.label + " " + format(point.x), view.axes.y.label + " " + format(point.y)];
+  }
+
+  function select(point, mark) {
+    selected?.setAttribute("aria-pressed", "false");
+    selected = mark;
+    selected?.setAttribute("aria-pressed", "true");
+    const button = element("button", "Open model evidence", "chart-link");
+    button.type = "button";
+    button.addEventListener("click", () => inspect(point.evidence));
+    const [name, x, y] = describe(point);
+    evidence.replaceChildren(element("strong", name), element("p", x + " · " + y), button);
+    evidence.scrollIntoView({block: "nearest"});
+  }
+
+  function draw() {
+    plot.replaceChildren();
+    body.replaceChildren();
+    evidence.replaceChildren();
+    tooltip.hidden = true;
+    selected = undefined;
+    const points = view.points.filter(point => enabled.has(point.group));
+    if (!points.length) {
+      plot.append(element("p", view.points.length ? "No observations for the visible series."
+        : "No steps have both numeric axis values in this scope.", "chart-empty"));
+      return;
+    }
+    const graphic = svg("svg", {viewBox: `0 0 ${width} ${height}`, role: "group",
+      "aria-label": view.title + " " + view.chart});
+    graphic.style.minWidth = "500px";
+    for (const tick of vertical.ticks) {
+      graphic.append(svg("line", {x1: left, x2: right, y1: tick.at, y2: tick.at, class: "chart-grid"}),
+        svg("text", {x: left - 10, y: tick.at + 4, "text-anchor": "end", class: "chart-tick"}, format(tick.value)));
+    }
+    for (const tick of horizontal.ticks) {
+      graphic.append(svg("line", {x1: tick.at, x2: tick.at, y1: top, y2: bottom, class: "chart-grid"}),
+        svg("text", {x: tick.at, y: bottom + 22, "text-anchor": "middle", class: "chart-tick"}, format(tick.value)));
+    }
+    const middle = (top + bottom) / 2;
+    graphic.append(svg("text", {x: 18, y: middle, transform: `rotate(-90 18 ${middle})`,
+      "text-anchor": "middle", class: "chart-axis"}, view.axes.y.label),
+    svg("text", {x: (left + right) / 2, y: height - 13, "text-anchor": "middle", class: "chart-axis"}, view.axes.x.label));
+
+    if (line) {
+      const byTrajectory = new Map();
+      for (const point of points) {
+        const run = point.evidence.trajectory;
+        const path = byTrajectory.get(run) ?? {group: point.group, last: -2, commands: []};
+        const command = path.last + 1 === point.order ? "L" : "M";
+        path.commands.push(command + horizontal.place(point.x) + " " + vertical.place(point.y));
+        path.last = point.order;
+        byTrajectory.set(run, path);
+      }
+      for (const path of byTrajectory.values()) {
+        graphic.append(svg("path", {d: path.commands.join(" "), stroke: colors.get(path.group),
+          "stroke-width": 2, "stroke-opacity": 0.78, fill: "none", class: "point-line", "aria-hidden": "true"}));
+      }
+    }
+
+    for (const point of points) {
+      const mark = svg("circle", {cx: horizontal.place(point.x), cy: vertical.place(point.y), r: line ? 3 : 5,
+        fill: colors.get(point.group), tabindex: "0", role: "button", "aria-pressed": "false",
+        "aria-label": describe(point).join(". "), class: "chart-mark point-mark"});
+      const showHint = () => {
+        tooltip.replaceChildren(...describe(point).map(text => element("span", text)));
+        tooltip.hidden = false;
+        const bounds = mark.getBoundingClientRect(), parent = plot.getBoundingClientRect();
+        tooltip.style.left = Math.max(4, Math.min(plot.clientWidth - tooltip.offsetWidth - 4,
+          bounds.left - parent.left + bounds.width)) + plot.scrollLeft + "px";
+        tooltip.style.top = Math.max(4, bounds.top - parent.top - tooltip.offsetHeight - 7) + "px";
+      };
+      mark.addEventListener("pointerenter", showHint);
+      mark.addEventListener("focus", showHint);
+      mark.addEventListener("pointerleave", () => { if (document.activeElement !== mark) tooltip.hidden = true; });
+      mark.addEventListener("blur", () => { tooltip.hidden = true; });
+      mark.addEventListener("click", () => select(point, mark));
+      mark.addEventListener("keydown", event => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        select(point, mark);
+      });
+      graphic.append(mark);
+      const row = body.insertRow();
+      for (const value of [point.evidence.trajectory, format(point.x), format(point.y)]) row.insertCell().textContent = value;
+      const button = element("button", "Open step", "chart-link");
+      button.type = "button";
+      button.addEventListener("click", () => inspect(point.evidence));
+      row.insertCell().append(button);
+    }
+    plot.append(graphic, tooltip);
+  }
+
+  for (const group of view.groups) {
+    const button = element("button", seriesName(group.name), "chart-series");
+    button.type = "button";
+    button.style.setProperty("--series", colors.get(group.name));
+    button.setAttribute("aria-pressed", "true");
+    button.addEventListener("click", () => {
+      if (enabled.has(group.name)) enabled.delete(group.name);
+      else enabled.add(group.name);
+      button.setAttribute("aria-pressed", String(enabled.has(group.name)));
+      draw();
+    });
+    legend.append(button);
+  }
+  draw();
+}
+
+function pointAxis(points, key, start, end) {
+  if (!points.length) return {ticks: [], place: () => (start + end) / 2};
+  let min = points[0][key], max = min;
+  for (const point of points) {
+    min = Math.min(min, point[key]);
+    max = Math.max(max, point[key]);
+  }
+  if (min === max) {
+    const center = (start + end) / 2;
+    return {ticks: [{at: center, value: min}], place: () => center};
+  }
+  const absolute = Math.max(Math.abs(min), Math.abs(max));
+  const span = max / absolute - min / absolute;
+  const place = value => start + (end - start) * ((value / absolute - min / absolute) / span);
+  const ticks = Array.from({length: 5}, (_, i) => ({
+    at: start + (end - start) * i / 4,
+    value: min * (1 - i / 4) + max * (i / 4)
+  }));
+  return {ticks, place};
 }

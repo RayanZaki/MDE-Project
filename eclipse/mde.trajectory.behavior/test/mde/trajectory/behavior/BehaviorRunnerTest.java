@@ -1,6 +1,7 @@
 package mde.trajectory.behavior;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertThrows;
 
@@ -47,11 +48,31 @@ public class BehaviorRunnerTest {
     }
 
     @Test
+    public void readsLegacyXmiAndWritesModelsWithoutAProducerName() throws Exception {
+        Path input = fixture("edit,test=1");
+        Path actions = output("classify.xmi");
+        Path repair = output("repair.xmi");
+        BehaviorRunner.run(EXAMPLES.resolve("classify.behavior"), input, actions);
+        String content = Files.readString(actions);
+        assertFalse(content.contains(" transformation="));
+        Files.writeString(actions, content.replace("xmlns:behaviorSequence=",
+                "transformation=\"OldProducer\" xmlns:behaviorSequence="));
+
+        BehaviorRunner.run(EXAMPLES.resolve("repair.behavior"), actions, repair);
+        assertFalse(Files.readString(repair).contains(" transformation="));
+        EObject result = BehaviorRunner.loadBehavioral(repair);
+        List<EObject> steps = list(list(result, "trajectories").get(0), "steps");
+        assertEquals(List.of("RepairAttempt"), kinds(steps));
+        assertEquals(2, list(steps.get(0), "matched").size());
+        assertEquals("EDIT", get(list(steps.get(0), "matched").get(0), "kind"));
+    }
+
+    @Test
     public void replacesOutputAndPreservesItWhenAnInputWouldBeOverwritten() throws Exception {
         Path input = fixture("test=1");
         Path rule = output("tag.behavior");
         Path tagged = output("tag.xmi");
-        String text = "transform Tag from unified { rule tag { match Action as step; emit \"%s\"; } }";
+        String text = "transform from unified { rule tag { match Action as step; emit \"%s\"; } }";
         Files.writeString(rule, text.formatted("First"));
         BehaviorRunner.run(rule, input, tagged);
         assertEquals(List.of("First", "Observation"), kinds(steps(models(), tagged)));
@@ -85,12 +106,12 @@ public class BehaviorRunnerTest {
         Path rule = output("overlap.behavior");
         String pattern = "rule loop { match EDIT as a -> TEST as b -> EDIT as c;";
         String tail = " where b.outcome == \"failed\"; emit \"Loop\"; } }";
-        Files.writeString(rule, "transform Loops from behavioral { " + pattern + tail);
+        Files.writeString(rule, "transform from behavioral { " + pattern + tail);
         Path strict = output("strict.xmi");
         BehaviorRunner.run(rule, actions, strict);
         assertEquals(List.of("Loop", "Message", "TEST", "EDIT"), kinds(steps(models(), strict)));
 
-        Files.writeString(rule, "transform Loops from behavioral { " + pattern + " ignore Message;" + tail);
+        Files.writeString(rule, "transform from behavioral { " + pattern + " ignore Message;" + tail);
         Path ignored = output("ignored.xmi");
         BehaviorRunner.run(rule, actions, ignored);
         List<EObject> result = steps(models(), ignored);
@@ -104,7 +125,7 @@ public class BehaviorRunnerTest {
         Path spec = output("tuple.behavior");
         Files.writeString(output("labels.json"),
                 "{\"entries\":[{\"key\":[\"pytest\",1],\"value\":\"FailedCheck\"}]}");
-        Files.writeString(spec, "transform Checks from unified { import labels from \"labels.json\";"
+        Files.writeString(spec, "transform from unified { import labels from \"labels.json\";"
                 + " rule testResult { match Action as a -> Observation as o;"
                 + " emit lookup labels[a.tool, o.exitCode]; } }");
         Path derived = output("checks.xmi");

@@ -47,7 +47,7 @@ Exact implementation paths are proposed. Reuse existing runner and viewer code w
 
 ### M4 · Extend and deliver
 
-- Stacked bars are implemented. Add the line/scatter encodings specified in the brief as supported numeric fields become available. Document availability limits for token and duration examples.
+- Stacked bars, line plots, and scatter plots are implemented. The examples use recorded step indices and exit codes. Token and elapsed-time plots need additional numeric source data.
 - If M0 confirms the combined example, support a mixed document with an explicit way to execute its transformation and preview each named visualization. Require visualization inputs to resolve to existing artifacts before preview.
 - Finalize JSON Schema and exports, syntax and semantics examples, keyboard checks, fixture verification, and limitations. Keep the results compact enough for the current solo implementation scope.
 

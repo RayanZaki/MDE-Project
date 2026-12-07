@@ -1,5 +1,4 @@
-transform ClassifiedActions from unified {
-    select Action;
+transform from unified {
     import tools from "action-labels.json";
     import exits from "test-outcomes.json";
 

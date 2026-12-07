@@ -1,0 +1,6 @@
+visualize ExitCodesByStep from unified {
+    scatter Observation;
+    x := index;
+    y := exitCode;
+    series := trajectory.agent.family;
+}

@@ -1,0 +1,7 @@
+visualize FileActionsOverSteps from unified {
+    line Action;
+    x := index;
+    y := count();
+    series := trajectory.agent.family;
+    where targetPath matches ".+";
+}

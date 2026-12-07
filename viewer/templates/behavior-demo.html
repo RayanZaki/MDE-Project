@@ -57,6 +57,12 @@ h1 { font-size: 15px; font-weight: 650; }
 .explorer-entry[draggable="true"] { cursor: grab; }
 .explorer-entry:hover { background: #303e56; }
 .explorer-entry[aria-current="true"] { background: #334665; box-shadow: inset 2px 0 #91b3ff; }
+.explorer-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.explorer-row .explorer-entry { min-width: 0; }
+.explorer-delete { margin-right: 5px; padding: 2px 6px; border: 0; border-radius: 4px; color: #b4c1d6; background: transparent; font-size: 17px; line-height: 1; }
+.explorer-delete:hover, .explorer-delete:focus-visible { color: #ffd1ce; background: #54353d; }
+.explorer-export { cursor: default; }
+.explorer-export:hover { background: transparent; }
 .explorer-empty { color: var(--code-muted); font-size: 12px; padding: 3px 10px 3px 27px; }
 .panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--surface); }
 .editor-panel { border-right: 1px solid var(--code-line); background: var(--code); }
@@ -80,6 +86,10 @@ dialog form, dialog label { display: grid; gap: 8px; }
 dialog form { gap: 14px; }
 dialog input { font: inherit; padding: 6px 9px; border: 1px solid var(--line); border-radius: 4px; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+dialog .danger { background: #a12d34; }
+dialog .danger:hover { background: #842329; }
+#delete-file-heading { overflow-wrap: anywhere; }
+#delete-file-error { color: #a12d34; font-size: 13px; }
 .primary { border: 0; border-radius: 4px; background: var(--accent); color: #fff; padding: 5px 10px; font-weight: 650; }
 .editor-wrap { position: relative; display: flex; flex: 1; min-height: 0; background: var(--code); }
 .editor-wrap[data-drop-target] { box-shadow: inset 0 0 0 2px #96e2d1; }
@@ -288,6 +298,17 @@ dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
     </div>
   </form>
 </dialog>
+<dialog id="delete-file-dialog" aria-labelledby="delete-file-heading" aria-describedby="delete-file-details">
+  <form id="delete-file-form">
+    <h2 id="delete-file-heading">Delete file?</h2>
+    <p id="delete-file-details"></p>
+    <p id="delete-file-error" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button id="cancel-delete" class="quiet" type="button" autofocus>Cancel</button>
+      <button id="confirm-delete" class="primary danger" type="submit">Delete</button>
+    </div>
+  </form>
+</dialog>
 <script src="/visualization.js"></script>
 <script>
 "use strict";
@@ -297,6 +318,10 @@ const drafts = Object.create(null);
 const baselines = Object.create(null);
 const editorPositions = Object.create(null);
 const savedModels = new Set();
+const deletableModels = new Set();
+const savedSources = new Set();
+const savedExports = new Set();
+const bundledSources = new Set();
 const editorWrap = editor.closest(".editor-wrap");
 let trajectories = [];
 let unifiedFields = {};
@@ -313,6 +338,8 @@ let outputModel;
 let inputError;
 let modelLoad = 0;
 let initialized = false;
+let pendingWrites = 0;
+let deletion;
 let data;
 let modelView = "output";
 let selected;
@@ -333,11 +360,12 @@ const keywords = {
   matches: "compare against a regular expression", emit: "create an output step",
   lookup: "read a value from a mapping", visualize: "define a visualization",
   bar: "group values by category", stacked: "stack counts by series", histogram: "bin numeric values", unit: "choose the sample unit",
+  line: "connect numeric points within each trajectory", scatter: "plot pairs of numeric step values",
   sequence: "display one ordered trajectory", overlay: "show exact matched steps from a saved model",
   transitions: "count directed transitions", by: "choose a field for grouping, labels or colors"
 };
 const tokenPattern = /\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)|"(?:\\[\s\S]|[^"\\\n])*"?|'(?:\\[\s\S]|[^'\\\n])*'?|\b[A-Za-z_][A-Za-z_0-9]*\b|:=|==|->/g;
-const sourceDeclaration = /\b(?:transform|visualize)\s+\^?[A-Za-z_]\w*\s+from\s+(unified|behavioral)\b/;
+const sourceDeclaration = /\b(?:transform|visualize\s+\^?[A-Za-z_]\w*)\s+from\s+(unified|behavioral)\b/;
 const unifiedKinds = ["Action", "Message", "Observation"];
 let behavioralFields = new Map();
 let suggestions = [];
@@ -636,7 +664,7 @@ function insertRuleSnippet(variant) {
   const at = before.trimEnd().length;
   const rule = lines.map(line => "    " + line).join("\n");
   const text = source.trim() ? "\n\n" + rule + "\n"
-    : "transform NewTransformation from " + model + " {\n" + rule + "\n}\n";
+    : "transform from " + model + " {\n" + rule + "\n}\n";
   editor.setRangeText(text, at, boundary, "end");
   editor.dispatchEvent(new Event("input"));
   editor.focus();
@@ -690,28 +718,121 @@ function explorerEntry(kind, name, open) {
   return button;
 }
 
+function withDelete(entry, kind, name, saved) {
+  const row = element("div", null, "explorer-row");
+  const action = element("button", "×", "explorer-delete");
+  action.type = "button";
+  action.title = (saved ? "Delete " : "Discard ") + name;
+  action.setAttribute("aria-label", action.title);
+  action.addEventListener("click", () => {
+    if (editor.readOnly || pendingWrites) {
+      feedback("Wait for the current save or transformation to finish.", true);
+      return;
+    }
+    deletion = {kind, name, saved};
+    $("delete-file-heading").textContent = (saved ? "Delete " : "Discard ") + name + "?";
+    $("confirm-delete").textContent = saved ? "Delete" : "Discard";
+    $("delete-file-error").hidden = true;
+    let message = saved ? "Remove this file from the workbench." : "Discard this unsaved file.";
+    if (kind === "model") message = "Views and rules that reference this model will need it recreated or replaced.";
+    else if (saved && bundledSources.has(name)) message = "The bundled example will reappear after you delete the saved copy.";
+    if (saved && drafts[name] !== undefined && drafts[name] !== baselines[name]) {
+      message += " Unsaved edits to this file will be discarded.";
+    }
+    $("delete-file-details").textContent = message;
+    $("delete-file-dialog").showModal();
+  });
+  row.append(entry, action);
+  return row;
+}
+
 function renderExplorer() {
   const files = Object.keys(drafts).sort();
   for (const [container, visualization] of [["explorer-files", false], ["explorer-visualizations", true]]) {
-    $(container).replaceChildren(...files.filter(name => isVisualization(name) === visualization).map(name =>
-      explorerEntry("rule", name, () => setFile(name))));
+    $(container).replaceChildren(...files.filter(name => isVisualization(name) === visualization).map(name => {
+      const entry = explorerEntry("rule", name, () => setFile(name));
+      const saved = savedSources.has(name);
+      return saved || !bundledSources.has(name)
+        ? withDelete(entry, visualization ? "visualization" : "rule", name, saved) : entry;
+    }));
   }
   $("explorer-corpus").replaceChildren(explorerEntry("corpus", corpusName, () => {
     viewCorpus = true;
     void loadModels("input");
   }));
-  $("explorer-models").replaceChildren(...([...savedModels].sort().map(name =>
-    explorerEntry("model", name, () => {
+  const models = [...savedModels].sort().map(name => {
+    const entry = explorerEntry("model", name, () => {
       viewedOutput = name;
       viewCorpus = false;
       void loadModels("output");
-    }))));
-  if (!savedModels.size) $("explorer-models").append(element("p", "No saved outputs", "explorer-empty"));
+    });
+    return deletableModels.has(name) ? withDelete(entry, "model", name, true) : entry;
+  });
+  const exports = [...savedExports].sort().map(name => {
+    const entry = element("div", null, "explorer-entry explorer-export");
+    entry.title = name;
+    entry.append(element("span", name));
+    return withDelete(entry, "export", name, true);
+  });
+  $("explorer-models").replaceChildren(...models, ...exports);
+  if (!models.length && !exports.length) $("explorer-models").append(element("p", "No saved outputs", "explorer-empty"));
   updateExplorerSelection();
 }
 
+async function deleteExplorerFile(event) {
+  event.preventDefault();
+  const confirm = $("confirm-delete");
+  if (confirm.disabled || !deletion) return;
+  const {kind, name, saved} = deletion;
+  const dialog = $("delete-file-dialog");
+  confirm.disabled = true;
+  $("cancel-delete").disabled = true;
+  $("delete-file-error").hidden = true;
+  try {
+    const result = saved ? await request("/api/delete", {
+      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({kind, name})
+    }) : {};
+    if (kind === "model") {
+      savedModels.delete(name);
+      deletableModels.delete(name);
+      if (viewedOutput === name) viewedOutput = undefined;
+      visualizationRequest++;
+      $("chart-content").replaceChildren();
+      $("chart-export").disabled = true;
+      await loadModels();
+    } else if (kind === "export") {
+      savedExports.delete(name);
+    } else {
+      savedSources.delete(name);
+      if (result.example !== undefined) {
+        bundledSources.add(name);
+        drafts[name] = result.example;
+        baselines[name] = result.example;
+      } else {
+        delete drafts[name];
+        delete baselines[name];
+      }
+      delete editorPositions[name];
+      if (name === currentFile) {
+        setFile(result.example === undefined ? "classify.behavior" : name);
+        delete editorPositions[name];
+      }
+    }
+    dialog.close();
+    renderExplorer();
+    $("explorer").querySelector('.explorer-entry[aria-current="true"]')?.focus();
+    feedback(saved ? "Deleted " + result.path + "." : "Discarded " + name + ".");
+  } catch (error) {
+    $("delete-file-error").textContent = error.message;
+    $("delete-file-error").hidden = false;
+  } finally {
+    confirm.disabled = false;
+    $("cancel-delete").disabled = false;
+  }
+}
+
 function updateExplorerSelection() {
-  for (const entry of document.querySelectorAll(".explorer-entry")) {
+  for (const entry of document.querySelectorAll(".explorer-entry[data-kind]")) {
     const {kind, name} = entry.dataset;
     const current = kind === "corpus" ? viewCorpus && modelView === "input"
       : kind === "model" ? modelView === "output" && viewedOutput === name
@@ -926,7 +1047,9 @@ async function run() {
       method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({name, text})
     });
     baselines[name] = text;
+    savedSources.add(name);
     savedModels.add(result.filename);
+    deletableModels.add(result.filename);
     viewedOutput = undefined;
     viewCorpus = false;
     renderExplorer();
@@ -935,7 +1058,11 @@ async function run() {
     if (first) first.click();
     feedback("Saved " + result.path + " (" + result.trajectoryCount + " trajectories).");
   } catch (error) {
-    if (error.sourceSaved) baselines[name] = text;
+    if (error.sourceSaved) {
+      baselines[name] = text;
+      savedSources.add(name);
+      renderExplorer();
+    }
     feedback(error.message, true);
   } finally {
     editor.readOnly = false;
@@ -959,10 +1086,15 @@ async function previewVisualization(save = false) {
   }
   if ($("trajectory").value) options.trajectory = $("trajectory").value;
   feedback("Compiling visualization…");
+  if (save) pendingWrites++;
   try {
     const result = await request("/api/visualize", {
       method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(options)
     });
+    if (save) {
+      savedExports.add(result.filename);
+      renderExplorer();
+    }
     if (requestId !== visualizationRequest) return;
     const view = result.document.views[0];
     const sequence = view.type === "sequence";
@@ -985,6 +1117,8 @@ async function previewVisualization(save = false) {
     if (requestId !== visualizationRequest) return;
     $("chart-content").replaceChildren(element("p", error.message, "chart-empty"));
     feedback(error.message, true);
+  } finally {
+    if (save) pendingWrites--;
   }
 }
 
@@ -1124,7 +1258,8 @@ editor.addEventListener("keydown", event => {
 for (const tab of document.querySelectorAll("[data-model]")) {
   tab.addEventListener("click", () => {
     if (tab.dataset.model === "input") viewCorpus = false;
-    if (tab.dataset.model === "visualization" && $("chart-scope").value === "trajectory") {
+    if (tab.dataset.model === "visualization" &&
+        ($("chart-scope").value === "trajectory" || !$("chart-content").hasChildNodes())) {
       void previewVisualization();
     } else showModel(tab.dataset.model);
   });
@@ -1165,6 +1300,11 @@ function openNewFile(visualization) {
 $("new-file").addEventListener("click", () => openNewFile(false));
 $("new-visualization").addEventListener("click", () => openNewFile(true));
 $("cancel-file").addEventListener("click", () => $("new-file-dialog").close());
+$("cancel-delete").addEventListener("click", () => $("delete-file-dialog").close());
+$("delete-file-dialog").addEventListener("cancel", event => {
+  if ($("confirm-delete").disabled) event.preventDefault();
+});
+$("delete-file-form").addEventListener("submit", deleteExplorerFile);
 $("file-name").addEventListener("input", event => event.currentTarget.setCustomValidity(""));
 $("new-file-form").addEventListener("submit", event => {
   event.preventDefault();
@@ -1179,7 +1319,7 @@ $("new-file-form").addEventListener("submit", event => {
   const text = isVisualization(name)
     ? 'visualize ActionHistogram from unified {\n    histogram Action;\n    x := count();\n'
       + '    unit trajectory;\n    series := trajectory.agent.family;\n}\n'
-    : 'transform NewTransformation from unified {\n    rule example {\n'
+    : 'transform from unified {\n    rule example {\n'
     + '        match Action as step;\n        emit "NewStep";\n    }\n}\n';
   addFile(name, text);
   $("new-file-dialog").close();
@@ -1198,15 +1338,19 @@ $("save-file").addEventListener("click", async () => {
   const text = drafts[name];
   const button = $("save-file");
   button.disabled = true;
+  pendingWrites++;
   try {
     const saved = await request("/api/files", {
       method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({name, text})
     });
     baselines[name] = text;
+    savedSources.add(name);
+    renderExplorer();
     feedback("Saved " + saved.path + ".");
   } catch (error) {
     feedback(error.message, true);
   } finally {
+    pendingWrites--;
     if (!editor.readOnly) button.disabled = false;
   }
 });
@@ -1220,9 +1364,13 @@ Promise.all([request("/api/examples"), request("/api/trajectories"), request("/a
     picker.add(new Option(trajectory.task + " · " + trajectory.agent + " · " + trajectory.runId, trajectory.runId));
   }
   const files = {"classify.behavior": examples.classify, "repair.behavior": examples.repair, ...savedFiles};
+  for (const name of ["classify.behavior", "repair.behavior", ...artifacts.exampleVisualizations]) bundledSources.add(name);
+  for (const name of [...artifacts.savedRules, ...artifacts.savedVisualizations]) savedSources.add(name);
   for (const [name, text] of Object.entries(files)) addFile(name, text);
   corpusName = artifacts.corpus;
   for (const name of artifacts.models) savedModels.add(name);
+  for (const name of artifacts.deletableModels) deletableModels.add(name);
+  for (const name of artifacts.exports) savedExports.add(name);
   renderExplorer();
   initialized = true;
   setFile("classify.behavior");

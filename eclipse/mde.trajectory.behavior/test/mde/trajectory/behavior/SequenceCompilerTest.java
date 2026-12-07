@@ -52,7 +52,7 @@ public class SequenceCompilerTest {
         Path base = classify("SEARCH", "EDIT", "READ", "FAIL", "EDIT", "PASS", "SUBMIT");
         Path repair = repair(base);
         transform("nested", repair, """
-                transform Nested from behavioral "repair" {
+                transform from behavioral "repair" {
                     rule label {
                         match RepairAttempt as first -> RepairAttempt as second;
                         ignore READ;
@@ -119,7 +119,7 @@ public class SequenceCompilerTest {
                 .append(tool).append("\"/>\n");
         Path input = write("corpus.xmi", corpus.append("</trajectories></trajectory:Corpus>").toString());
         return transform("base", input, """
-                transform Classify from unified {
+                transform from unified {
                     rule failed {
                         match Action as action;
                         where action.tool == "FAIL";
@@ -141,7 +141,7 @@ public class SequenceCompilerTest {
 
     private Path repair(Path input) throws Exception {
         return transform("repair", input, """
-                transform Repairs from behavioral "base" {
+                transform from behavioral "base" {
                     rule sequence {
                         match EDIT as label -> TEST as test;
                         ignore READ;

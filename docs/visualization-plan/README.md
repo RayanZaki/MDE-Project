@@ -1,8 +1,8 @@
 # Declarative visualization extension
 
-**Status** · M1 through M3 and M4's stacked bars are implemented. The workbench previews
-grouped and stacked bars, histograms, ordered timelines with repair overlays, and directed
-transition graphs. Each can be saved as evidence-linked VIR JSON.
+**Status** · M1 through M3 and M4's stacked bars, line charts, and scatter plots are implemented.
+The workbench exports evidence-linked VIR JSON for each view. Release verification and the
+decision on mixed documents remain.
 
 ## Goal
 

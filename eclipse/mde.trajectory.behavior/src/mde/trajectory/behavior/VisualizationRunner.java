@@ -15,6 +15,7 @@ import java.util.Set;
 import java.util.function.Function;
 import mde.trajectory.behavior.SequenceCompiler.OverlayInput;
 import mde.trajectory.behavior.SequenceCompiler.Sequence;
+import mde.trajectory.behavior.PointChartCompiler.PointChart;
 import mde.trajectory.behavior.TransitionCompiler.Graph;
 import mde.trajectory.behavior.VisualizationCompiler.Chart;
 import mde.trajectory.behavior.VisualizationCompiler.Options;
@@ -28,7 +29,7 @@ import org.eclipse.emf.ecore.EObject;
 public final class VisualizationRunner {
     public record ModelSource(Path path, String role, String root, String fingerprint) {}
     public record Compiled(Path specification, Path input, Visualization declaration, Chart chart,
-            Sequence sequence, Graph graph, List<ModelSource> sources) {}
+            PointChart pointChart, Sequence sequence, Graph graph, List<ModelSource> sources) {}
 
     private VisualizationRunner() {}
 
@@ -44,6 +45,7 @@ public final class VisualizationRunner {
         String result = switch (compiled.declaration().getChart()) {
             case TRANSITIONS -> compiled.graph().edges().size() + " transitions";
             case SEQUENCE -> compiled.sequence().nodes().size() + " steps";
+            case LINE, SCATTER -> compiled.pointChart().points().size() + " points";
             default -> compiled.chart().rows().size() + " rows";
         };
         System.out.println("Wrote " + args[2] + " (" + result + ")");
@@ -61,35 +63,33 @@ public final class VisualizationRunner {
         EObject corpus = declaration.getSource() == Source.UNIFIED
                 ? BehaviorRunner.loadUnified(input)
                 : BehaviorRunner.loadBehavioral(input);
-        Set<String> declared = declaration.getSource() == Source.BEHAVIORAL
-                ? producerKinds(inputFile, text(BehaviorRunner.get(corpus, "transformation")),
-                        specFile.toAbsolutePath().normalize().getParent())
-                : Set.of();
         Path specDirectory = specFile.toAbsolutePath().normalize().getParent();
+        Set<String> declared = declaration.getSource() == Source.BEHAVIORAL
+                ? producerKinds(input, specDirectory) : Set.of();
         return compileLoaded(declaration, specFile, input, corpus, options, declared,
                 name -> cliOverlay(input, name),
-                (path, model) -> producerKinds(path, text(BehaviorRunner.get(model, "transformation")), specDirectory));
-    }
-
-    @FunctionalInterface
-    interface ProducerKinds {
-        Set<String> find(Path path, EObject corpus);
+                path -> producerKinds(path, specDirectory));
     }
 
     static Compiled compileLoaded(Visualization declaration, Path specFile, Path inputFile, EObject corpus,
             Options options, Set<String> declared, Function<String, Path> resolveOverlay,
-            ProducerKinds producer) throws IOException {
+            Function<Path, Set<String>> producerKinds) throws IOException {
         Path input = inputFile.toRealPath();
         Map<Path, ModelSource> sources = new LinkedHashMap<>();
         sources.put(input, source(input, "input", corpus.eClass().getName()));
         if (declaration.getChart() == ChartKind.TRANSITIONS) {
             Graph graph = TransitionCompiler.compile(declaration, corpus, options, declared);
             addDependencies(sources, corpus, graph.dependencies());
-            return new Compiled(specFile, input, declaration, null, null, graph, List.copyOf(sources.values()));
+            return new Compiled(specFile, input, declaration, null, null, null, graph, List.copyOf(sources.values()));
+        }
+        if (declaration.getChart() == ChartKind.LINE || declaration.getChart() == ChartKind.SCATTER) {
+            PointChart chart = PointChartCompiler.compile(declaration, corpus, options, declared);
+            addDependencies(sources, corpus, chart.dependencies());
+            return new Compiled(specFile, input, declaration, null, chart, null, null, List.copyOf(sources.values()));
         }
         if (declaration.getChart() != ChartKind.SEQUENCE) {
             Chart chart = VisualizationCompiler.compile(declaration, corpus, options, declared);
-            return new Compiled(specFile, input, declaration, chart, null, null, List.copyOf(sources.values()));
+            return new Compiled(specFile, input, declaration, chart, null, null, null, List.copyOf(sources.values()));
         }
         List<OverlayInput> overlays = new ArrayList<>();
         for (var spec : declaration.getOverlays()) {
@@ -97,11 +97,11 @@ public final class VisualizationRunner {
             if (path.equals(input)) throw new IllegalArgumentException("An overlay must use a derived model.");
             EObject model = BehaviorRunner.loadBehavioral(path, corpus.eResource().getResourceSet());
             if (!sources.containsKey(path)) sources.put(path, source(path, "overlay", "BehaviorCorpus"));
-            overlays.add(new OverlayInput(spec, path, model, producer.find(path, model)));
+            overlays.add(new OverlayInput(spec, path, model, producerKinds.apply(path)));
         }
         Sequence sequence = SequenceCompiler.compile(declaration, corpus, options, declared, overlays);
         addDependencies(sources, corpus, sequence.dependencies());
-        return new Compiled(specFile, input, declaration, null, sequence, null, List.copyOf(sources.values()));
+        return new Compiled(specFile, input, declaration, null, null, sequence, null, List.copyOf(sources.values()));
     }
 
     private static void addDependencies(Map<Path, ModelSource> sources, EObject corpus, Set<Path> dependencies)
@@ -144,17 +144,24 @@ public final class VisualizationRunner {
     }
 
     /**
-     * Finds the kinds declared by the transformation that produced a behavioral model. A declared
+     * Finds the kinds in the rule file with the saved model's stem. A declared
      * kind with no instances remains a valid, empty selection. Best effort: an unreadable producer
      * simply leaves the observed kinds as the only valid selectors.
      */
-    private static Set<String> producerKinds(Path model, String transformation, Path specificationDirectory) {
-        if (transformation == null || transformation.isBlank()) return Set.of();
+    private static Set<String> producerKinds(Path model, Path specificationDirectory) {
         String filename = model.getFileName().toString();
         int dot = filename.lastIndexOf('.');
         String stem = dot < 0 ? filename : filename.substring(0, dot);
         String unnumbered = stem.replaceFirst("-[0-9]+$", "");
-        for (Path directory : directories(specificationDirectory)) {
+        for (String candidate : new LinkedHashSet<>(List.of(stem, unnumbered))) {
+            Set<String> kinds = producerKinds(candidate, directories(specificationDirectory));
+            if (kinds != null) return kinds;
+        }
+        return Set.of();
+    }
+
+    private static Set<String> producerKinds(String stem, List<Path> directories) {
+        for (Path directory : directories) {
             if (!Files.isDirectory(directory)) continue;
             List<Path> candidates;
             try (var files = Files.list(directory)) {
@@ -163,13 +170,11 @@ public final class VisualizationRunner {
                 continue;
             }
             for (Path file : candidates) {
-                String name = file.getFileName().toString();
+                String name = file.getFileName().toString().toLowerCase(java.util.Locale.ROOT);
                 if (!(name.endsWith(".behavior") || name.endsWith(".behaviour"))) continue;
-                String candidate = name.substring(0, name.lastIndexOf('.'));
-                if (!candidate.equalsIgnoreCase(stem) && !candidate.equalsIgnoreCase(unnumbered)) continue;
+                if (!name.substring(0, name.lastIndexOf('.')).equalsIgnoreCase(stem)) continue;
                 try {
                     Transformation rules = BehaviorRunner.readSpecification(file);
-                    if (!transformation.equals(rules.getName())) continue;
                     for (Path mappingDirectory : directories(directory)) {
                         try {
                             return new LinkedHashSet<>(
@@ -183,22 +188,18 @@ public final class VisualizationRunner {
                 }
             }
         }
-        return Set.of();
+        return null;
     }
 
     private static List<Path> directories(Path preferred) {
         List<Path> directories = new ArrayList<>();
         if (preferred != null) directories.add(preferred);
-        for (String name : List.of("../examples/behavior", "examples/behavior",
-                "../workbench/files", "workbench/files")) {
+        for (String name : List.of("../workbench/files", "workbench/files",
+                "../examples/behavior", "examples/behavior")) {
             Path directory = Path.of(name).toAbsolutePath().normalize();
             if (!directories.contains(directory)) directories.add(directory);
         }
         return directories;
-    }
-
-    private static String text(Object value) {
-        return value == null ? null : value.toString();
     }
 
     private static Options options(String[] args) {

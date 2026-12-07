@@ -1,6 +1,0 @@
-transform NewTransformation from unified {
-    rule example {
-        match Action as step;
-        emit "NewStep";
-    }
-}

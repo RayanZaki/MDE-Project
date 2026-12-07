@@ -64,7 +64,8 @@
       "oneOf": [
         { "$ref": "#/$defs/chartView" },
         { "$ref": "#/$defs/sequenceView" },
-        { "$ref": "#/$defs/graphView" }
+        { "$ref": "#/$defs/graphView" },
+        { "$ref": "#/$defs/pointView" }
       ]
     },
     "sequenceView": {
@@ -212,15 +213,7 @@
         "scope": { "enum": ["all", "shared", "trajectory"] },
         "unit": { "enum": ["step", "trajectory"] },
         "aggregation": { "enum": ["count", "frequency", "mean", "median", "share"] },
-        "axes": {
-          "type": "object",
-          "required": ["x", "y"],
-          "properties": {
-            "x": { "$ref": "#/$defs/axis" },
-            "y": { "$ref": "#/$defs/axis" }
-          },
-          "additionalProperties": false
-        },
+        "axes": { "$ref": "#/$defs/axes" },
         "groups": {
           "type": "array",
           "items": { "$ref": "#/$defs/group" }
@@ -229,6 +222,44 @@
           "type": "array",
           "items": { "$ref": "#/$defs/row" }
         }
+      },
+      "additionalProperties": false
+    },
+    "pointView": {
+      "type": "object",
+      "required": ["id", "type", "chart", "scope", "unit", "axes", "groups", "points"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": { "const": "points" },
+        "chart": { "enum": ["line", "scatter"] },
+        "title": { "type": "string" },
+        "scope": { "enum": ["all", "shared", "trajectory"] },
+        "unit": { "const": "step" },
+        "axes": { "$ref": "#/$defs/axes" },
+        "groups": { "type": "array", "items": { "$ref": "#/$defs/group" } },
+        "points": { "type": "array", "items": { "$ref": "#/$defs/point" } }
+      },
+      "additionalProperties": false
+    },
+    "point": {
+      "type": "object",
+      "required": ["id", "group", "order", "x", "y", "evidence"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "group": { "type": "string" },
+        "order": { "type": "integer", "minimum": 0 },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "evidence": { "$ref": "#/$defs/evidence" }
+      },
+      "additionalProperties": false
+    },
+    "axes": {
+      "type": "object",
+      "required": ["x", "y"],
+      "properties": {
+        "x": { "$ref": "#/$defs/axis" },
+        "y": { "$ref": "#/$defs/axis" }
       },
       "additionalProperties": false
     },
@@ -250,7 +281,7 @@
         "missing": {
           "type": "integer",
           "minimum": 0,
-          "description": "Values excluded from the chart. Steps for a categorical axis or per-step histogram; trajectories for a per-trajectory numeric histogram."
+          "description": "Values excluded from the chart. Steps for categorical and numeric step charts; trajectories for a per-trajectory numeric histogram."
         }
       },
       "additionalProperties": false

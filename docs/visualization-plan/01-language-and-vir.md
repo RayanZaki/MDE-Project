@@ -86,6 +86,13 @@ the pooled values.
 counts, with `count()` as the default y binding when omitted. The renderer adds the visible
 counts within each category and keeps the axis scale stable when a series is hidden.
 
+`line` and `scatter` use numeric x and y values for each selected step. Both accept the
+optional `unit step;` and use the same trajectory series and scope rules as the other charts.
+Lines follow recorded order within each trajectory. A line's y binding also accepts `count()`
+and `cumulative(field)`, both reset per trajectory. A missing axis value omits that point
+from the running total and breaks a line at that position. The point VIR stores the two
+coordinates, the selected step's order, and its evidence reference.
+
 `SequenceCompiler` uses the chosen trajectory's model order. Node positions retain their
 original indices, and edges connect successive visible nodes. Labels default to the step kind,
 and colors use the step's `outcome` field when available. `label by` and `color by` override

@@ -17,6 +17,7 @@ import mde.trajectory.behavior.VisualizationCompiler.Chart;
 import mde.trajectory.behavior.VisualizationCompiler.Group;
 import mde.trajectory.behavior.VisualizationCompiler.Options;
 import mde.trajectory.behavior.VisualizationCompiler.Row;
+import mde.trajectory.behavior.PointChartCompiler.Point;
 import mde.trajectory.behavior.VisualizationRunner.Compiled;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EEnum;
@@ -53,6 +54,49 @@ public class VisualizationCompilerTest {
         assertEquals(6, row(chart, "SWE_AGENT", "Action").denominator());
         assertEquals(7, row(chart, "SWE_AGENT", "Action").evidence().size());
         assertTrue(row(chart, "SWE_AGENT", "Action").id().startsWith("bar:SWE_AGENT:"));
+    }
+
+    @Test
+    public void lineCountsAndSumsResetPerTrajectory() throws Exception {
+        Fixture fixture = fixture();
+        Path line = spec("line.viz", "visualize Counts from unified {"
+                + " line Observation; x := index; y := count(); series := trajectory.agent.family; }");
+        var count = VisualizationRunner.compile(line, fixture.unified(), null).pointChart();
+        assertEquals(12, count.points().size());
+        assertEquals(List.of(1.0, 2.0, 3.0, 4.0, 5.0), count.points().stream()
+                .filter(point -> point.evidence().trajectory().equals("swe-t2")).map(Point::y).toList());
+        assertEquals(1.0, count.points().stream()
+                .filter(point -> point.evidence().trajectory().equals("oh-t2")).findFirst().orElseThrow().y(), 0.0);
+
+        Path sum = spec("sum.viz", "visualize Sums from unified {"
+                + " line Observation; x := index; y := cumulative(exitCode); }");
+        var totals = VisualizationRunner.compile(sum, fixture.unified(),
+                new Options("trajectory", "swe-t2", null, null)).pointChart();
+        assertEquals("Cumulative exitCode", totals.yLabel());
+        assertEquals(List.of(0.0, 1.0, 3.0, 3.0, 4.0), totals.points().stream().map(Point::y).toList());
+    }
+
+    @Test
+    public void scatterKeepsNumericPairsAndReportsMissingValues() throws Exception {
+        Fixture fixture = fixture();
+        Path scatter = spec("scatter.viz", "visualize ExitByStep from unified {"
+                + " scatter Observation; unit step; x := index; y := exitCode; }");
+        var compiled = VisualizationRunner.compile(scatter, fixture.unified(),
+                new Options("trajectory", "oh-t2", null, null));
+        var chart = compiled.pointChart();
+        assertEquals(1, chart.groups().get(0).missing());
+        assertEquals(List.of(1, 2), chart.points().stream().map(Point::order).toList());
+        assertEquals(List.of(3.0, 5.0), chart.points().stream().map(Point::x).toList());
+        assertEquals(List.of(1.0, 2.0), chart.points().stream().map(Point::y).toList());
+        Path output = tmp.getRoot().toPath().resolve("exports/scatter.vir.json");
+        JsonObject view = VisualizationSerializer.document(compiled, output).getAsJsonArray("views").get(0).getAsJsonObject();
+        assertEquals("points", view.get("type").getAsString());
+        assertEquals("../corpus.xmi", view.getAsJsonArray("points").get(0).getAsJsonObject()
+                .getAsJsonObject("evidence").get("uri").getAsString());
+        Path invalid = spec("invalid-scatter.viz", "visualize Bad from unified { scatter Action; x := kind; y := index; }");
+        assertThrows(IllegalArgumentException.class, () -> VisualizationRunner.compile(invalid, fixture.unified(), null));
+        assertThrows(IllegalArgumentException.class, () -> VisualizationRunner.compile(scatter, fixture.unified(),
+                new Options("all", null, "count", null)));
     }
 
     @Test
@@ -219,7 +263,7 @@ public class VisualizationCompilerTest {
     public void keepsADeclaredKindWithZeroInstancesAsAnEmptySelection() throws Exception {
         Fixture fixture = fixture();
         Files.writeString(tmp.getRoot().toPath().resolve("repairs.behavior"),
-                "transform Repair from behavioral \"classify\" {"
+                "transform from behavioral \"classify\" {"
                         + " rule ghost { match RepairAttempt as step; emit \"Ghost\"; } }");
         Path spec = spec("ghosts.viz", "visualize Ghosts from behavioral \"repairs\" {"
                 + " bar Ghost; x := kind; }");
@@ -318,7 +362,6 @@ public class VisualizationCompilerTest {
 
         Resource repairsResource = resources.createResource(file(root.resolve("repairs.xmi")));
         EObject behaviorCorpus = create(behavior, "BehaviorCorpus");
-        set(behaviorCorpus, "transformation", "Repair");
         repairsResource.getContents().add(behaviorCorpus);
         for (int i = 0; i < trajectories.size(); i++) {
             EObject source = trajectories.get(i);

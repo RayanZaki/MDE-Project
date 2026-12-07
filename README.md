@@ -125,8 +125,10 @@ Open [the local workbench](http://127.0.0.1:8765/) while the application is runn
 Use **Explorer** to toggle the sidebar. Click a rule to replace the file shown in the editor,
 or click an XMI model to open it in the model viewer. Drag the corpus or a saved model into the
 editor to set the rule's input.
-Write `from unified` to read the unified corpus.
-Write `from behavioral "classify"` to read the saved model `classify.xmi`. The `.xmi` suffix is optional.
+Start a rule file with `transform from unified {` or `transform from behavioral "classify" {`.
+The behavioral source reads `classify.xmi`. The `.xmi` suffix is optional. The workbench uses
+the rule filename for its output and looks up declared step kinds and fields by the saved model's
+filename stem.
 **Run transformation** saves the current rule and applies it to every trajectory in the declared input.
 Use **View trajectory**, **View input**, and **View output** to inspect the selected trajectory without
 rerunning the transformation. Click a step and follow **Source steps** to the original evidence.
@@ -136,11 +138,17 @@ For command-line transformations, the input XMI comes from the program argument.
 **Save file** writes the current source to `workbench/files/`. Saved files appear in the Explorer
 when you reopen the workbench.
 
+Use the **×** beside a file in the Explorer and confirm to delete it. You can delete saved
+rules, visualizations, behavioral XMI, and VIR JSON exports, or discard an unsaved file.
+Deleting a saved copy of a bundled example reveals the original example. Each action affects
+only the selected file. Recreate or replace a deleted model before running rules that use it.
+
 Successful transformations write individual XMI files under `workbench/models/` and show
 the saved path. For example, run `classify.behavior` to create `classify.xmi`, then run
-`repair.behavior` with `from behavioral "classify"`. Running a rule again replaces its named
-output after the transformation succeeds. If you replace an input model, rerun the transformations
-that depend on it so their evidence links match the new input.
+`repair.behavior` with `from behavioral "classify"`. Rerunning a rule replaces its output after
+the transformation succeeds. Existing XMI with a legacy transformation name still loads in the
+workbench and CLI. If you replace an input model, rerun the transformations that depend on it
+so their evidence links match the new input.
 
 Press **Shift+Tab** on a blank line for rule snippets, or where a rule expects a value for field
 paths such as `action.observation.exitCode`. The editor also suggests step types in `select`,
@@ -153,9 +161,10 @@ example JSON mappings.
 
 ## Visualization compiler
 
-The visualization compiler handles `bar`, `stacked`, `histogram`, `sequence`, and `transitions` declarations and emits the
-versioned visualization intermediate representation (VIR). The same Xtext project registers
-`.behavior` and `.viz` files. Run `GenerateBehavior.mwe2` after changing the grammar.
+The visualization compiler emits the versioned visualization intermediate representation (VIR)
+for `bar`, `stacked`, `histogram`, `line`, `scatter`, `sequence`, and `transitions`.
+The same Xtext project registers `.behavior` and `.viz` files. Run `GenerateBehavior.mwe2`
+after changing the grammar.
 
 In the workbench, open a `.viz` example under **Visualizations** or pick **New visualization**.
 **Preview visualization** runs the compiler. Use **Scope** to compare agents on shared tasks,
@@ -168,6 +177,15 @@ compiled view there with evidence references.
 Open `agent-actions-stacked.viz` to see one bar per action kind. Each bar adds the counts from
 the agent series, with the total above it. Toggle agents in the legend or select a segment
 to inspect its contributing evidence. Stacked bars use counts so the segments add to a total.
+
+Open `file-actions-line.viz` to see cumulative actions with a recorded target path by step index.
+Open `exit-codes-scatter.viz` to inspect recorded exit codes by step index. All recorded exit
+codes in the bundled corpus come from OpenHands. Both plots support the scope picker, agent
+legend, and step evidence. A line can bind a numeric y field
+directly, count selected steps with `count()`, or add values with `cumulative(field)`. Running
+totals reset at each trajectory. A scatter point requires both numeric axis values.
+The bundled models expose step indices and exit codes. Token counts and elapsed-time series
+require source data with numeric fields for those measurements.
 
 Open `action-timeline.viz` for a single trajectory's ordered steps. Open `repair-timeline.viz` and
 choose the OpenHands trajectory for `cherrypy__cherrypy-1578` to see passed and failed repair
@@ -192,6 +210,8 @@ From `eclipse/`, compile an example against the unified corpus or a saved behavi
 ../examples/visualization/action-kinds.viz ../workbench/corpus.xmi ../output/action-kinds.vir.json
 ../examples/visualization/agent-actions.viz ../workbench/models/classify.xmi ../output/agent-actions.vir.json
 ../examples/visualization/agent-actions-stacked.viz ../workbench/models/classify.xmi ../output/agent-actions-stacked.vir.json
+../examples/visualization/file-actions-line.viz ../workbench/corpus.xmi ../output/file-actions-line.vir.json
+../examples/visualization/exit-codes-scatter.viz ../workbench/corpus.xmi ../output/exit-codes-scatter.vir.json
 ../examples/visualization/repairs-per-trajectory.viz ../workbench/models/repair.xmi ../output/repairs.vir.json width=0.5
 ../examples/visualization/repair-timeline.viz ../workbench/models/classify.xmi ../output/repair-timeline.vir.json trajectory=chatcmpl-b508c26f5f8b0c340801d6a17d938e39
 ../examples/visualization/action-flow.viz ../workbench/models/classify.xmi ../output/action-flow.vir.json scope=shared

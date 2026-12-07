@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="ASCII"?>
-<behaviorSequence:BehaviorCorpus xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:behaviorSequence="http://mde-project/behavior/sequence/1.0" transformation="RepairAttempts">
+<behaviorSequence:BehaviorCorpus xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:behaviorSequence="http://mde-project/behavior/sequence/1.0">
   <trajectories>
     <origin href="classify.xmi#//@trajectories.0"/>
     <steps kind="Action">

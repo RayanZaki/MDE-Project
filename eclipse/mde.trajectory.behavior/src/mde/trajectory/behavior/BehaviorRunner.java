@@ -26,8 +26,12 @@ import org.eclipse.emf.ecore.*;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.ecore.resource.impl.ResourceSetImpl;
+import org.eclipse.emf.ecore.xmi.XMLLoad;
 import org.eclipse.emf.ecore.xmi.impl.EcoreResourceFactoryImpl;
-import org.eclipse.emf.ecore.xmi.impl.XMIResourceFactoryImpl;
+import org.eclipse.emf.ecore.xmi.impl.SAXXMIHandler;
+import org.eclipse.emf.ecore.xmi.impl.XMILoadImpl;
+import org.eclipse.emf.ecore.xmi.impl.XMIResourceImpl;
+import org.xml.sax.helpers.DefaultHandler;
 
 public final class BehaviorRunner {
     private BehaviorRunner() {}
@@ -72,7 +76,28 @@ public final class BehaviorRunner {
     private static ResourceSet modelResources() {
         ResourceSet resources = new ResourceSetImpl();
         resources.getResourceFactoryRegistry().getExtensionToFactoryMap().put("ecore", new EcoreResourceFactoryImpl());
-        resources.getResourceFactoryRegistry().getExtensionToFactoryMap().put("xmi", new XMIResourceFactoryImpl());
+        Resource.Factory factory = uri -> new XMIResourceImpl(uri) {
+            @Override
+            protected XMLLoad createXMLLoad() {
+                return new XMILoadImpl(createXMLHelper()) {
+                    @Override
+                    protected DefaultHandler makeDefaultHandler() {
+                        return new SAXXMIHandler(resource, helper, options) {
+                            @Override
+                            protected void handleUnknownFeature(String prefix, String name, boolean element,
+                                    EObject owner, String value) {
+                                // The legacy producer name is obsolete. Keep other unknown features strict.
+                                if (!element && (prefix == null || prefix.isEmpty())
+                                        && "transformation".equals(name) && owner != null
+                                        && "BehaviorCorpus".equals(owner.eClass().getName())) return;
+                                super.handleUnknownFeature(prefix, name, element, owner, value);
+                            }
+                        };
+                    }
+                };
+            }
+        };
+        resources.getResourceFactoryRegistry().getExtensionToFactoryMap().put("xmi", factory);
         register(resources, "model/trajectory.ecore");
         return resources;
     }
@@ -124,7 +149,6 @@ public final class BehaviorRunner {
         }
 
         EObject result = create(behavior, "BehaviorCorpus");
-        set(result, "transformation", transform.getName());
         Set<URI> checkedSources = new HashSet<>();
         for (EObject trajectory : elements(input, "trajectories")) {
             for (EObject source = trajectory; source != null; source = (EObject) get(source, "origin")) {

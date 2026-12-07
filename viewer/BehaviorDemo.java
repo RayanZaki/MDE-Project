@@ -16,6 +16,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -46,6 +47,8 @@ public final class BehaviorDemo {
     private static final Pattern CHART_NAME = Pattern.compile("[a-z0-9_-][a-z0-9_.-]{0,79}\\.viz",
             Pattern.CASE_INSENSITIVE);
     private static final Pattern MODEL_NAME = Pattern.compile("[a-z0-9_-][a-z0-9_.-]{0,99}\\.xmi",
+            Pattern.CASE_INSENSITIVE);
+    private static final Pattern EXPORT_NAME = Pattern.compile("[a-z0-9_-][a-z0-9_.-]{0,79}\\.vir\\.json",
             Pattern.CASE_INSENSITIVE);
     private static final int MAX_REQUEST_BYTES = 128 * 1024;
 
@@ -94,7 +97,15 @@ public final class BehaviorDemo {
                 addFiles(files, VISUALIZATIONS, CHART_NAME);
                 respond(exchange, 200, files);
             } else if ("/api/models".equals(path) && "GET".equals(method)) {
-                respond(exchange, 200, Map.of("corpus", corpus.getFileName().toString(), "models", savedModels()));
+                List<String> models = savedNames(MODELS, MODEL_NAME);
+                List<String> deletableModels = new ArrayList<>();
+                for (String name : models) {
+                    if (!Files.isSameFile(corpus, MODELS.resolve(name))) deletableModels.add(name);
+                }
+                respond(exchange, 200, Map.of("corpus", corpus.getFileName().toString(), "models", models,
+                        "deletableModels", deletableModels, "exports", savedNames(VISUALIZATIONS, EXPORT_NAME),
+                        "savedRules", savedNames(FILES, FILE_NAME), "savedVisualizations", savedNames(VISUALIZATIONS, CHART_NAME),
+                        "exampleVisualizations", savedNames(CHART_EXAMPLES, CHART_NAME)));
             } else if ("/api/model".equals(path) && "GET".equals(method)) {
                 try {
                     String name = queryParameter(exchange, "name");
@@ -104,13 +115,14 @@ public final class BehaviorDemo {
                             present(input, queryParameter(exchange, "trajectory")));
                     if (name != null) {
                         response.put("filename", model.getFileName().toString());
-                        response.put("declaredFields", declaredFields(model, display(property(input, "transformation"))));
+                        response.put("declaredFields", declaredFields(model));
                     }
                     respond(exchange, 200, response);
                 } catch (Exception failure) {
                     respond(exchange, 400, Map.of("error", errorMessage(failure)));
                 }
-            } else if (Set.of("/api/transform", "/api/files", "/api/visualize").contains(path) && "POST".equals(method)) {
+            } else if (Set.of("/api/transform", "/api/files", "/api/visualize", "/api/delete").contains(path)
+                    && "POST".equals(method)) {
                 String origin = exchange.getRequestHeaders().getFirst("Origin");
                 String contentType = exchange.getRequestHeaders().getFirst("Content-Type");
                 if ((origin != null && !origin.equals("http://" + address)) || !"application/json".equals(contentType)) {
@@ -125,6 +137,10 @@ public final class BehaviorDemo {
                 boolean sourceSaved = false;
                 try {
                     JsonObject request = JsonParser.parseString(new String(body, StandardCharsets.UTF_8)).getAsJsonObject();
+                    if ("/api/delete".equals(path)) {
+                        respond(exchange, 200, deleteFile(corpus, defaults, request));
+                        return;
+                    }
                     SourceFile source = readSource(request);
                     if ("/api/visualize".equals(path)) {
                         respond(exchange, 200, visualize(corpus, source, request));
@@ -187,14 +203,51 @@ public final class BehaviorDemo {
         }
     }
 
-    private static List<String> savedModels() throws IOException {
-        if (!Files.isDirectory(MODELS)) return List.of();
-        try (var files = Files.list(MODELS)) {
+    private static List<String> savedNames(Path directory, Pattern pattern) throws IOException {
+        if (!Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) return List.of();
+        try (var files = Files.list(directory)) {
             return files.filter(file -> Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS))
                     .map(file -> file.getFileName().toString())
-                    .filter(name -> MODEL_NAME.matcher(name).matches())
+                    .filter(name -> pattern.matcher(name).matches())
                     .sorted().toList();
         }
+    }
+
+    private static Map<String, Object> deleteFile(Path corpus, Map<String, String> defaults, JsonObject request)
+            throws IOException {
+        String name = option(request, "name");
+        String kind = option(request, "kind");
+        if (name == null || kind == null) throw new IllegalArgumentException("Choose a workbench file to delete.");
+        Path directory;
+        Pattern pattern;
+        switch (kind) {
+            case "rule" -> { directory = FILES; pattern = FILE_NAME; }
+            case "visualization" -> { directory = VISUALIZATIONS; pattern = CHART_NAME; }
+            case "model" -> { directory = MODELS; pattern = MODEL_NAME; }
+            case "export" -> { directory = VISUALIZATIONS; pattern = EXPORT_NAME; }
+            default -> throw new IllegalArgumentException("Choose a rule, visualization, or saved output.");
+        }
+        if (!pattern.matcher(name).matches()) throw new IllegalArgumentException("Invalid workbench filename.");
+        Path file = directory.resolve(name);
+        if (!Files.isDirectory(directory.getParent(), LinkOption.NOFOLLOW_LINKS)
+                || !Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)
+                || !Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IllegalArgumentException("This file is no longer saved in the workbench.");
+        }
+        if (Files.isSameFile(corpus, file)) throw new IllegalArgumentException("The active corpus is in use.");
+
+        String example = null;
+        if (kind.equals("rule") && (name.equals("classify.behavior") || name.equals("repair.behavior"))) {
+            example = defaults.get(name.substring(0, name.lastIndexOf('.')));
+        } else if (kind.equals("visualization")) {
+            Path bundled = CHART_EXAMPLES.resolve(name);
+            if (Files.isRegularFile(bundled, LinkOption.NOFOLLOW_LINKS)) example = Files.readString(bundled);
+        }
+        Files.delete(file);
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("path", WORKBENCH.resolve(directory.getFileName()).resolve(name).toString());
+        if (example != null) result.put("example", example);
+        return result;
     }
 
     private static String saveFile(SourceFile source) throws IOException {
@@ -224,27 +277,25 @@ public final class BehaviorDemo {
         return model;
     }
 
-    private static Map<String, Set<String>> declaredFields(Path model, String transformation) {
+    private static Map<String, Set<String>> declaredFields(Path model) {
         String filename = model.getFileName().toString();
         String stem = filename.substring(0, filename.lastIndexOf('.'));
         String unnumbered = stem.replaceFirst("-[0-9]+$", "");
-        for (Path directory : List.of(FILES, EXAMPLES)) {
-            if (!Files.isDirectory(directory)) continue;
-            try (var files = Files.list(directory)) {
-                var candidates = files.filter(file -> FILE_NAME.matcher(file.getFileName().toString()).matches()
-                        && Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)).sorted().toList();
-                for (String candidate : List.of(stem, unnumbered)) {
+        for (String candidate : new LinkedHashSet<>(List.of(stem, unnumbered))) {
+            for (Path directory : List.of(FILES, EXAMPLES)) {
+                if (!Files.isDirectory(directory)) continue;
+                try (var files = Files.list(directory)) {
+                    var candidates = files.filter(file -> FILE_NAME.matcher(file.getFileName().toString()).matches()
+                            && Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)).sorted().toList();
                     for (Path file : candidates) {
                         String name = file.getFileName().toString();
                         if (!name.substring(0, name.lastIndexOf('.')).equalsIgnoreCase(candidate)) continue;
                         Transformation rules = BehaviorRunner.readSpecification(file);
-                        if (transformation.equals(rules.getName())) {
-                            return BehaviorRunner.declaredFields(rules, EXAMPLES, MAPPINGS);
-                        }
+                        return BehaviorRunner.declaredFields(rules, EXAMPLES, MAPPINGS);
                     }
+                } catch (Exception ignored) {
+                    // Observed XMI fields still work if the corresponding rule file is unavailable.
                 }
-            } catch (Exception ignored) {
-                // The observed XMI fields are still available when the producer cannot be read.
             }
         }
         return Map.of();
@@ -273,22 +324,20 @@ public final class BehaviorDemo {
         }
         Path input = (isUnified ? corpus : savedModel(declaration.getInputFile())).toRealPath();
         EObject model = isUnified ? BehaviorRunner.loadUnified(input) : BehaviorRunner.loadBehavioral(input);
-        Set<String> kinds = isUnified ? Set.of()
-                : declaredFields(input, display(property(model, "transformation"))).keySet();
+        Set<String> kinds = isUnified ? Set.of() : declaredFields(input).keySet();
         String bins = option(request, "bins");
         String width = option(request, "width");
         Options options = new Options(option(request, "scope"), option(request, "trajectory"),
                 option(request, "aggregation"), bins == null ? null : Integer.valueOf(bins),
                 width == null ? null : Double.valueOf(width));
         var compiled = VisualizationRunner.compileLoaded(declaration, specification, input, model, options, kinds,
-                BehaviorDemo::savedModel, (path, overlay) ->
-                    declaredFields(path, display(property(overlay, "transformation"))).keySet());
+                BehaviorDemo::savedModel, path -> declaredFields(path).keySet());
         String filename = source.name().substring(0, source.name().length() - 4) + ".vir.json";
         Path artifact = VISUALIZATIONS.resolve(filename);
         if (request.has("export") && request.get("export").getAsBoolean()) {
             VisualizationSerializer.write(compiled, artifact);
         }
-        return Map.of("document", VisualizationSerializer.document(compiled, artifact),
+        return Map.of("document", VisualizationSerializer.document(compiled, artifact), "filename", filename,
                 "path", WORKBENCH.resolve("visualizations").resolve(filename).toString());
     }
 

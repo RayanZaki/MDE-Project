@@ -57,6 +57,9 @@ same evidence as the plot. Dense graphs can have overlapping arrows and labels.
 Stacked bars show a count for each series within one bar per category. The label above each stack
 shows the visible total. Each segment opens its own evidence.
 
-## Planned reference views
+## Line and scatter plots
 
-- **Further charts.** Line and scatter plots require supported numeric fields. Noncanonical numeric fields such as tokens or elapsed time require explicit input data. Keep cumulative values ordered and reset them by trajectory. Validate units and missing values before enabling numeric encodings.
+Lines connect points within one trajectory and break where an axis value is missing.
+Scatter plots draw points independently. Use the scope picker and legend to isolate trajectories
+or compare agents. The table exposes individual evidence links when points overlap.
+Token and elapsed-time plots require explicit numeric data from the input.

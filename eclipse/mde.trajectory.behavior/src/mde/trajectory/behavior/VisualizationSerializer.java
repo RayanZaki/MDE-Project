@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import mde.trajectory.behavior.SequenceCompiler.Sequence;
+import mde.trajectory.behavior.PointChartCompiler.PointChart;
 import mde.trajectory.behavior.TransitionCompiler.Graph;
 import mde.trajectory.behavior.VisualizationCompiler.Chart;
 import mde.trajectory.behavior.VisualizationCompiler.Evidence;
@@ -58,6 +59,7 @@ public final class VisualizationSerializer {
         views.add(switch (compiled.declaration().getChart()) {
             case TRANSITIONS -> graph(compiled.graph(), uri);
             case SEQUENCE -> sequence(compiled.sequence(), uri, output);
+            case LINE, SCATTER -> pointView(compiled.pointChart(), uri);
             default -> view(compiled.chart(), uri);
         });
         document.add("views", views);
@@ -170,6 +172,37 @@ public final class VisualizationSerializer {
         row.addProperty("label", label);
         row.addProperty("outcome", outcome);
         return row;
+    }
+
+    private static JsonObject pointView(PointChart chart, String uri) {
+        JsonObject view = new JsonObject();
+        view.addProperty("id", chart.title());
+        view.addProperty("title", chart.title());
+        view.addProperty("type", "points");
+        view.addProperty("chart", chart.chart());
+        view.addProperty("scope", chart.scope());
+        view.addProperty("unit", "step");
+        JsonObject axes = new JsonObject();
+        axes.add("x", label(chart.xLabel()));
+        axes.add("y", label(chart.yLabel()));
+        view.add("axes", axes);
+        JsonArray groups = new JsonArray();
+        for (Group series : chart.groups()) groups.add(group(series));
+        view.add("groups", groups);
+
+        JsonArray points = new JsonArray();
+        for (var point : chart.points()) {
+            JsonObject row = new JsonObject();
+            row.addProperty("id", point.id());
+            row.addProperty("group", point.group());
+            row.addProperty("order", point.order());
+            row.addProperty("x", point.x());
+            row.addProperty("y", point.y());
+            row.add("evidence", evidence(point.evidence(), uri));
+            points.add(row);
+        }
+        view.add("points", points);
+        return view;
     }
 
     private static JsonObject graph(Graph graph, String uri) {
