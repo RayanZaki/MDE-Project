@@ -271,7 +271,7 @@ public final class BehaviorDemo {
         if (isUnified && declaration.getInputFile() != null) {
             throw new IllegalArgumentException("A unified source does not take a model name.");
         }
-        Path input = isUnified ? corpus : savedModel(declaration.getInputFile());
+        Path input = (isUnified ? corpus : savedModel(declaration.getInputFile())).toRealPath();
         EObject model = isUnified ? BehaviorRunner.loadUnified(input) : BehaviorRunner.loadBehavioral(input);
         Set<String> kinds = isUnified ? Set.of()
                 : declaredFields(input, display(property(model, "transformation"))).keySet();
@@ -280,7 +280,9 @@ public final class BehaviorDemo {
         Options options = new Options(option(request, "scope"), option(request, "trajectory"),
                 option(request, "aggregation"), bins == null ? null : Integer.valueOf(bins),
                 width == null ? null : Double.valueOf(width));
-        var compiled = VisualizationRunner.compileLoaded(declaration, specification, input, model, options, kinds);
+        var compiled = VisualizationRunner.compileLoaded(declaration, specification, input, model, options, kinds,
+                BehaviorDemo::savedModel, (path, overlay) ->
+                    declaredFields(path, display(property(overlay, "transformation"))).keySet());
         String filename = source.name().substring(0, source.name().length() - 4) + ".vir.json";
         Path artifact = VISUALIZATIONS.resolve(filename);
         if (request.has("export") && request.get("export").getAsBoolean()) {

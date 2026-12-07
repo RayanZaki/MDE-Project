@@ -1,46 +1,55 @@
 grammar mde.trajectory.behavior.Behavior with org.eclipse.xtext.common.Terminals
 
+import "http://www.eclipse.org/emf/2002/Ecore" as ecore
+
 generate behavior "http://mde-project/behavior/spec/1.0"
 
 Declaration:
     Transformation | Visualization;
 
 Transformation:
-    'transform' name=ID 'from' source=Source (inputFile=STRING)? '{'
-        ('select' selected+=ID (',' selected+=ID)* ';')?
+    'transform' name=Name 'from' source=Source (inputFile=STRING)? '{'
+        ('select' selected+=Name (',' selected+=Name)* ';')?
         mappings+=Mapping*
         rules+=Rule+
     '}';
 
 enum Source: UNIFIED='unified' | BEHAVIORAL='behavioral';
 
-Mapping: 'import' name=ID 'from' file=STRING ';';
+Mapping: 'import' name=Name 'from' file=STRING ';';
 
 Rule:
-    'rule' name=ID '{'
+    'rule' name=Name '{'
         'match' pattern+=Binding ('->' pattern+=Binding)* ';'
-        ('ignore' ignored+=ID (',' ignored+=ID)* ';')?
+        ('ignore' ignored+=Name (',' ignored+=Name)* ';')?
         ('where' conditions+=Condition ('and' conditions+=Condition)* ';')?
         'emit' kind=Value ('{' (fields+=Assignment ';')+ '}' | ';')
     '}';
 
-Binding: kind=ID 'as' alias=ID;
+Binding: kind=Name 'as' alias=Name;
 Condition: left=FieldPath operator=Operator right=Value;
 enum Operator: EQUAL='==' | MATCHES='matches';
-Assignment: name=ID ':=' value=Value;
+Assignment: name=Name ':=' value=Value;
 Value: Literal | FieldPath | Lookup;
 Literal: value=STRING;
-FieldPath: alias=ID ('.' fields+=ID)+;
-Lookup: 'lookup' mapping=ID '[' keys+=FieldPath (',' keys+=FieldPath)* ']';
+FieldPath: alias=Name ('.' fields+=Name)+;
+Lookup: 'lookup' mapping=Name '[' keys+=FieldPath (',' keys+=FieldPath)* ']';
 
 Visualization:
-    'visualize' name=ID 'from' source=Source (inputFile=STRING)? '{'
-        chart=ChartKind (all?='*' | selector=ID) ';'
-        (axes+=ChartBinding | 'unit' unit=ID ';' | 'where' filter=ChartFilter ';')*
+    'visualize' name=Name 'from' source=Source (inputFile=STRING)? '{'
+        chart=ChartKind (all?='*' | selector=Name) ';'
+        (axes+=ChartBinding | 'unit' unit=Name ';' | 'where' filter=ChartFilter ';'
+        | 'label' 'by' label=ChartPath ';' | 'color' 'by' color=ChartPath ';' | overlays+=Overlay)*
     '}';
 
-enum ChartKind: BAR='bar' | HISTOGRAM='histogram';
+enum ChartKind: BAR='bar' | HISTOGRAM='histogram' | SEQUENCE='sequence';
 
-ChartBinding: channel=ID ':=' path=ChartPath (aggregate?='(' ')')? ';';
+Overlay: 'overlay' selector=Name 'from' 'behavioral' inputFile=STRING '{'
+    ('label' 'by' label=ChartPath ';')? ('color' 'by' color=ChartPath ';')?
+'}';
+
+ChartBinding: channel=Name ':=' path=ChartPath (aggregate?='(' ')')? ';';
 ChartFilter: path=ChartPath operator=Operator value=STRING;
-ChartPath: parts+=ID ('.' parts+=ID)*;
+ChartPath: parts+=Name ('.' parts+=Name)*;
+
+Name returns ecore::EString: ID | 'sequence' | 'overlay' | 'label' | 'color' | 'by';

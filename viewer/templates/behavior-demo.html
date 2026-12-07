@@ -155,6 +155,26 @@ dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .chart-values { padding: 9px 13px; overflow: auto; border-top: 1px solid #424249; font-size: 12px; }
 .chart-values table { margin-top: 6px; border-collapse: collapse; }
 .chart-values th, .chart-values td { padding: 4px 8px; border-bottom: 1px solid #424249; text-align: left; white-space: nowrap; }
+.timeline-viewport { max-width: 100%; overflow-x: auto; }
+.timeline-layout { display: grid; width: max-content; padding: 8px 14px 14px; row-gap: 5px; }
+.timeline-group, .timeline-node { --tone: #a9b9cf; position: relative; color: #f2f2f5; font: inherit; }
+.timeline-layout [data-tone=passed] { --tone: #70cb8e; }
+.timeline-layout [data-tone=failed] { --tone: #f48d86; }
+.timeline-layout [data-tone=edit] { --tone: #7cacfa; }
+.timeline-group { z-index: 1; margin: 0 4px; padding: 0; border: 1px dashed var(--tone); border-radius: 6px; background: transparent; text-align: left; }
+.timeline-group-label { position: sticky; left: 5px; display: block; width: fit-content; max-width: 100%; padding: 3px 7px; font-size: 12px; color: var(--tone); overflow-wrap: anywhere; }
+.timeline-members { display: grid; gap: 2px; margin: 0 2px 2px; }
+.timeline-members span { border-radius: 2px; min-height: 4px; background: var(--tone); }
+.timeline-group[aria-pressed=true] { border-style: solid; background: #34343b; }
+.timeline-rail { align-self: center; margin: 0 62px; height: 2px; background: #73839a; }
+.timeline-node { display: grid; place-items: center; height: 126px; padding: 0; border: 0; background: transparent; }
+.timeline-node-label { position: absolute; inset: auto 3px calc(50% + 17px); font-size: 12px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.timeline-node[data-side=bottom] .timeline-node-label { inset: calc(50% + 17px) 3px auto; }
+.timeline-node-label small { display: block; color: var(--tone); font-size: 11px; }
+.timeline-dot { width: 14px; height: 14px; border: 2px solid var(--tone); background: var(--tone); border-radius: 50%; }
+.timeline-member-selected .timeline-dot, .timeline-node[aria-pressed=true] .timeline-dot { box-shadow: 0 0 0 3px #191919, 0 0 0 5px #f2f2f5; }
+.timeline-node:hover .timeline-node-label { text-decoration: underline; }
+.timeline-layout button:focus-visible { outline: 2px solid #f2f2f5; outline-offset: 1px; }
 [hidden] { display: none !important; }
 @media (max-width: 720px) {
   body { height: auto; }
@@ -229,11 +249,11 @@ dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
     </div>
     <section id="chart-panel" class="chart-panel" aria-label="Visualization" hidden>
       <div class="chart-controls">
-        <label>Scope <select id="chart-scope">
+        <label id="chart-scope-control">Scope <select id="chart-scope">
           <option value="">Declaration default</option><option value="shared">Shared tasks</option>
           <option value="all">All trajectories</option><option value="trajectory">Selected trajectory</option>
         </select></label>
-        <label>Aggregation <select id="chart-aggregation"><option value="">Declaration default</option></select></label>
+        <label id="chart-aggregation-control">Aggregation <select id="chart-aggregation"><option value="">Declaration default</option></select></label>
         <label id="bin-count" hidden>Bins <input id="chart-bins" type="number" min="1" max="40" placeholder="Auto"></label>
         <label id="bin-width" hidden>Bin width <input id="chart-width" type="number" min="0" step="any" placeholder="Auto"></label>
         <button id="chart-export" type="button" disabled>Save VIR JSON</button>
@@ -296,7 +316,8 @@ const keywords = {
   ignore: "skip step kinds during matching", where: "set a condition", and: "add a condition",
   matches: "compare against a regular expression", emit: "create an output step",
   lookup: "read a value from a mapping", visualize: "define a visualization",
-  bar: "group values by category", histogram: "bin numeric values", unit: "choose the sample unit"
+  bar: "group values by category", histogram: "bin numeric values", unit: "choose the sample unit",
+  sequence: "display one ordered trajectory", overlay: "show exact matched steps from a saved model"
 };
 const tokenPattern = /\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)|"(?:\\[\s\S]|[^"\\\n])*"?|'(?:\\[\s\S]|[^'\\\n])*'?|\b[A-Za-z_][A-Za-z_0-9]*\b|:=|==|->/g;
 const sourceDeclaration = /\b(?:transform|visualize)\s+\^?[A-Za-z_]\w*\s+from\s+(unified|behavioral)\b/;
@@ -716,6 +737,8 @@ function setFile(file) {
   $("chart-content").replaceChildren();
   $("chart-export").disabled = true;
   for (const id of ["chart-scope", "chart-aggregation", "chart-bins", "chart-width"]) $(id).value = "";
+  $("chart-scope-control").hidden = false;
+  $("chart-aggregation-control").hidden = false;
   $("bin-count").hidden = true;
   $("bin-width").hidden = true;
   const chart = isVisualization(file);
@@ -729,7 +752,7 @@ function updateInputControls() {
   $("run").textContent = chart ? "Preview visualization" : "Run transformation";
   document.querySelector('[data-model="visualization"]').hidden = !chart;
   $("trajectory").disabled = !initialized || editor.readOnly || !trajectories.length;
-  $("run").disabled = !initialized || editor.readOnly || !source.model;
+  $("run").disabled = !initialized || editor.readOnly || (!chart && !source.model);
 }
 
 async function loadModels(view = modelView) {
@@ -917,7 +940,7 @@ async function previewVisualization(save = false) {
     const input = $("chart-" + key);
     if (input.value && !input.closest("[hidden]")) options[key] = input.value;
   }
-  if (options.scope === "trajectory") options.trajectory = $("trajectory").value;
+  if ($("trajectory").value) options.trajectory = $("trajectory").value;
   feedback("Compiling visualization…");
   try {
     const result = await request("/api/visualize", {
@@ -925,16 +948,20 @@ async function previewVisualization(save = false) {
     });
     if (requestId !== visualizationRequest) return;
     const view = result.document.views[0];
+    const sequence = view.type === "sequence";
     const histogram = view.chart === "histogram";
     const aggregations = histogram ? [["count", "Count"], ["frequency", "Relative frequency"]]
       : [["count", "Total count"], ["mean", "Mean per trajectory"], ["median", "Median per trajectory"], ["share", "Share"]];
     $("chart-aggregation").replaceChildren(new Option("Declaration default", ""),
       ...aggregations.map(([value, label]) => new Option(label, value)));
     $("chart-scope").value = view.scope;
-    $("chart-aggregation").value = view.aggregation;
+    $("chart-aggregation").value = view.aggregation ?? "";
+    $("chart-scope-control").hidden = sequence;
+    $("chart-aggregation-control").hidden = sequence;
     $("bin-count").hidden = !histogram;
     $("bin-width").hidden = !histogram;
-    renderVisualization($("chart-content"), result.document, inspectChartReference);
+    renderVisualization($("chart-content"), result.document,
+      reference => inspectVisualizationReference(reference, result.document));
     $("chart-export").disabled = false;
     feedback(save ? "Saved " + result.path + "." : "Showing " + view.title + ".");
   } catch (error) {
@@ -944,15 +971,17 @@ async function previewVisualization(save = false) {
   }
 }
 
-async function inspectChartReference(reference, declaration) {
+async function inspectVisualizationReference(reference, artifact) {
   const picker = $("trajectory");
   if (![...picker.options].some(option => option.value === reference.trajectory)) {
     feedback("This reference uses a trajectory outside the current workbench corpus.", true);
     return;
   }
   picker.value = reference.trajectory;
-  viewCorpus = declaration.source === "unified";
-  viewedOutput = viewCorpus ? undefined : declaration.input;
+  const model = artifact.sources.find(source => source.uri === reference.uri);
+  if (!model) return;
+  viewCorpus = model.role === "input" && artifact.declaration.source === "unified";
+  viewedOutput = viewCorpus ? undefined : model.uri.split("/").at(-1);
   await loadModels(viewCorpus ? "input" : "output");
   const ids = data?.models.at(-1) ?? [];
   const id = ids.find(step => data.steps[step].fragment === reference.fragment);
@@ -1003,8 +1032,8 @@ editor.addEventListener("input", event => {
     visualizationRequest++;
     $("chart-export").disabled = true;
     $("chart-content").replaceChildren();
-    $("chart-aggregation").value = "";
-    feedback("Declaration changed. Preview to refresh the chart.");
+    for (const id of ["chart-scope", "chart-aggregation", "chart-bins", "chart-width"]) $(id).value = "";
+    feedback("Declaration changed. Preview to refresh the visualization.");
   } else feedback("Rules changed. Run to refresh the output.");
 });
 editor.addEventListener("scroll", () => {
@@ -1078,7 +1107,9 @@ editor.addEventListener("keydown", event => {
 for (const tab of document.querySelectorAll("[data-model]")) {
   tab.addEventListener("click", () => {
     if (tab.dataset.model === "input") viewCorpus = false;
-    showModel(tab.dataset.model);
+    if (tab.dataset.model === "visualization" && $("chart-scope").value === "trajectory") {
+      void previewVisualization();
+    } else showModel(tab.dataset.model);
   });
 }
 $("toggle-explorer").addEventListener("click", event => {

@@ -40,9 +40,12 @@ Keep the current workbench chrome. Use a charcoal plotting surface (`#191919`), 
 - **Inspect.** Hover or keyboard focus shows details. Clicking or pressing Enter selects a bin or bar and lists its supporting trajectories and matching steps. Keep zero-count eligibility traceable to trajectory references. Selecting a trajectory in that list can open its existing model view. Provide an accessible data table with the same values and aggregation details.
 - **Recompute.** Scope, aggregation and bin settings trigger a compiler request. Formatting, hover and legend toggles stay local. Ignore stale responses when controls change quickly. Kit-level interactions such as linked brushing across many plots and semantic zoom can follow the initial release.
 
-## Remaining reference views
+## Timeline and overlay views
 
 - **Timeline.** Use a horizontal rail and distinct markers, with alternating labels and test outcomes attached to their nodes. Display chronological order as recorded sequence position. Keep the rail scrollable inside the viewer and expose all offscreen steps through keyboard navigation.
 - **Repair overlays.** Draw lightly tinted rounded bounds behind the exact members, with a repair label and an explicit outcome. For gaps use distinct member emphasis so context within a span stays readable. Stack overlapping groups in separate lanes and show nested membership through indentation or lanes. A group selects its tagged members and opens its evidence.
+
+## Planned reference views
+
 - **Transition graph.** Use colored nodes and directed, labeled edges. Scale node size by observed frequency and edge thickness by count, with bounded visible ranges. Distinguish reciprocal edges and render self-loops. The default counts adjacency within each trajectory’s selected sequence before the `where` predicate is applied. Removing a node by predicate does not bridge its neighbors. Aggregate edges across trajectories only after building edges inside each trajectory. An outgoing probability divides an observed edge count by the sum of outgoing counts for that source node. The graph describes observed transitions in the chosen cohort.
 - **Further charts.** Plan stacked bars, line charts and scatter plots after the core views. Noncanonical numeric fields such as tokens or elapsed time require explicit input data. Keep cumulative values ordered and reset them by trajectory. Validate units and missing values before enabling numeric encodings.

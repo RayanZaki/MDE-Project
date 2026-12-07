@@ -34,13 +34,13 @@ When starting fresh, read in order:
 - `eclipse/` — EMF metamodels and raw-to-unified transformation
   - `mde.trajectory.behavior/` — Xtext behavioral DSL, visualization compiler, runners, and tests
   - `model/behavior.ecore` — behavioral sequence metamodel
-  - `model/visualization.schema.json` — versioned JSON contract for compiled charts
+  - `model/visualization.schema.json` — versioned JSON contract for compiled views
 - `examples/behavior/` — runnable transformations and their JSON mappings
-- `examples/visualization/` — small `.viz` declarations for the chart compiler
+- `examples/visualization/` — small `.viz` declarations for charts and timelines
 - `viewer/` — workbench server, launchers, and generated offline HTML exports (exports are ignored by Git)
   - `viewer/templates/` — HTML sources for the workbench, trajectory viewer, and replays
 - `output/` — generated corpora and models (ignored by Git)
-- `workbench/` — the default unified `corpus.xmi`, saved rules in `files/`, behavioral XMI in `models/`, and saved charts in `visualizations/`
+- `workbench/` — the default unified `corpus.xmi`, saved rules in `files/`, behavioral XMI in `models/`, and saved visualization files in `visualizations/`
 - `trajectory_sampling/` — Python sampler and data for the trajectory corpus
   - `sample_trajectories.py` — downloads/parses two Hugging Face datasets: `nebius/SWE-agent-trajectories` (SWE-agent) and `nebius/SWE-rebench-openhands-trajectories` (OpenHands)
   - `requirements.txt` — `huggingface_hub`, `pyarrow`, `pandas`
@@ -123,13 +123,11 @@ Typical workflow:
 
 ## Current status
 
-The structural unified model records actions and observations. On `vis_dsl`, the first Xtext
-behavioral transformation slice supports JSON lookups, overlapping sequence replacements, and
-XMI provenance through chained transformations. The visualization compiler now parses `.viz`
-files, validates and compiles `bar` and `histogram` declarations against unified or behavioral
-models, and serializes evidence-linked VIR JSON with source fingerprints. The workbench previews
-interactive bars and histograms. The earlier behavioral design is historical. Ordered sequences,
-repair overlays, transition graphs, and corpus comparison for the saved research questions are pending.
+The structural unified model records actions and observations. Behavioral transformations support
+JSON lookups, overlapping sequence replacements, ordered match membership, and XMI provenance.
+The workbench previews interactive bars, histograms, and ordered timelines with repair overlays.
+It exports evidence-linked VIR JSON with source fingerprints. Directed transition graphs and
+corpus comparison for the saved research questions are pending.
 
 ## Maintaining this file
 

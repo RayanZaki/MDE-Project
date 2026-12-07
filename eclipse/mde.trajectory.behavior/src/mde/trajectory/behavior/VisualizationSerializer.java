@@ -12,12 +12,13 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import mde.trajectory.behavior.SequenceCompiler.Sequence;
 import mde.trajectory.behavior.VisualizationCompiler.Chart;
 import mde.trajectory.behavior.VisualizationCompiler.Evidence;
 import mde.trajectory.behavior.VisualizationCompiler.Group;
 import mde.trajectory.behavior.VisualizationCompiler.Row;
 
-/** Serializes a compiled chart as the versioned visualization intermediate representation. */
+/** Serializes a compiled view as the versioned visualization intermediate representation. */
 public final class VisualizationSerializer {
     public static final String SCHEMA_VERSION = "1.0";
     public static final String SCHEMA = "https://mde-project/visualization/1.0/visualization.schema.json";
@@ -42,16 +43,18 @@ public final class VisualizationSerializer {
         document.addProperty("title", compiled.declaration().getName());
 
         JsonArray sources = new JsonArray();
-        JsonObject source = new JsonObject();
-        source.addProperty("role", "input");
-        source.addProperty("uri", uri);
-        source.addProperty("root", compiled.root());
-        source.addProperty("fingerprint", compiled.fingerprint());
-        sources.add(source);
+        for (var model : compiled.sources()) {
+            JsonObject source = new JsonObject();
+            source.addProperty("role", model.role());
+            source.addProperty("uri", relative(model.path(), output));
+            source.addProperty("root", model.root());
+            source.addProperty("fingerprint", model.fingerprint());
+            sources.add(source);
+        }
         document.add("sources", sources);
 
         JsonArray views = new JsonArray();
-        views.add(view(compiled.chart(), uri));
+        views.add(compiled.sequence() == null ? view(compiled.chart(), uri) : sequence(compiled.sequence(), uri, output));
         document.add("views", views);
         return document;
     }
@@ -123,6 +126,47 @@ public final class VisualizationSerializer {
         return view;
     }
 
+    private static JsonObject sequence(Sequence sequence, String uri, Path output) {
+        JsonObject view = new JsonObject();
+        view.addProperty("id", sequence.title());
+        view.addProperty("title", sequence.title());
+        view.addProperty("type", "sequence");
+        view.addProperty("scope", "trajectory");
+        view.addProperty("trajectory", sequence.trajectory());
+        JsonObject layout = new JsonObject();
+        layout.addProperty("direction", "horizontal");
+        view.add("layout", layout);
+
+        JsonArray nodes = new JsonArray();
+        for (var node : sequence.nodes()) {
+            JsonObject row = item(node.id(), node.kind(), node.label(), node.outcome());
+            row.addProperty("position", node.position());
+            row.add("evidence", evidence(node.evidence(), uri));
+            nodes.add(row);
+        }
+        view.add("nodes", nodes);
+        view.add("edges", JSON.toJsonTree(sequence.edges()));
+        JsonArray groups = new JsonArray();
+        for (var group : sequence.groups()) {
+            JsonObject row = item(group.id(), group.kind(), group.label(), group.outcome());
+            row.add("members", JSON.toJsonTree(group.members()));
+            row.add("children", JSON.toJsonTree(group.children()));
+            row.add("evidence", evidence(group.evidence(), relative(group.model(), output)));
+            groups.add(row);
+        }
+        view.add("groups", groups);
+        return view;
+    }
+
+    private static JsonObject item(String id, String kind, String label, String outcome) {
+        JsonObject row = new JsonObject();
+        row.addProperty("id", id);
+        row.addProperty("kind", kind);
+        row.addProperty("label", label);
+        row.addProperty("outcome", outcome);
+        return row;
+    }
+
     private static JsonObject group(Group group) {
         JsonObject object = new JsonObject();
         object.addProperty("name", group.name());
@@ -172,6 +216,11 @@ public final class VisualizationSerializer {
         Path base = output.getParent();
         if (base == null) return target.toUri().toString();
         try {
+            Path existing = base;
+            while (!Files.exists(existing)) existing = existing.getParent();
+            Path realBase = existing.toRealPath().resolve(existing.relativize(base));
+            return realBase.relativize(target).toString().replace('\\', '/');
+        } catch (IOException unavailable) {
             return base.relativize(target).toString().replace('\\', '/');
         } catch (IllegalArgumentException differentRoots) {
             return target.toUri().toString();

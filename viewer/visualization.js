@@ -1,8 +1,12 @@
 "use strict";
 
-// Charts draw the compiler's resolved VIR values. The editor owns source navigation.
+// Render resolved VIR. The editor owns source navigation.
 function renderVisualization(container, artifact, inspect) {
   const view = artifact.views[0];
+  if (view.type === "sequence") {
+    renderTimeline(container, view, inspect);
+    return;
+  }
   const node = (tag, text, className) => {
     const item = document.createElement(tag);
     if (text != null) item.textContent = text;
@@ -179,4 +183,128 @@ function renderVisualization(container, artifact, inspect) {
     legend.append(button);
   }
   draw();
+}
+
+function renderTimeline(container, view, inspect) {
+  container.replaceChildren();
+  if (!view.nodes.length) {
+    container.append(element("p", "No steps matched in this trajectory.", "chart-empty"));
+    return;
+  }
+  const viewport = element("div", null, "timeline-viewport");
+  const layout = element("div", null, "timeline-layout");
+  layout.style.gridTemplateColumns = "repeat(" + view.nodes.length + ", 124px)";
+  viewport.append(layout);
+  const details = element("section", null, "chart-evidence");
+  details.setAttribute("aria-label", "Timeline evidence");
+  details.setAttribute("aria-live", "polite");
+  const positions = new Map(view.nodes.map((node, index) => [node.id, index]));
+  const bounds = view.groups.map(group => ({
+    group, start: positions.get(group.members[0]), end: positions.get(group.members.at(-1))
+  }));
+  const parents = new Map();
+  for (const group of view.groups) {
+    for (const child of group.children) {
+      const list = parents.get(child) ?? [];
+      list.push(group.id);
+      parents.set(child, list);
+    }
+  }
+  const depths = new Map();
+  function depth(id) {
+    if (!depths.has(id)) {
+      depths.set(id, Math.max(0, ...(parents.get(id) ?? []).map(parent => depth(parent) + 1)));
+    }
+    return depths.get(id);
+  }
+  bounds.sort((a, b) => depth(a.group.id) - depth(b.group.id) || a.start - b.start || b.end - a.end);
+  const lanes = [];
+  const placed = new Map();
+  const nodeButtons = new Map();
+  let active;
+
+  function select(item, button, members) {
+    active?.setAttribute("aria-pressed", "false");
+    active = button;
+    active.setAttribute("aria-pressed", "true");
+    const membership = new Set(members);
+    for (const [id, target] of nodeButtons) target.classList.toggle("timeline-member-selected", membership.has(id));
+    const title = element("strong", timelineLabel(item));
+    const link = element("button", "Open model evidence", "chart-link");
+    link.type = "button";
+    link.addEventListener("click", () => inspect(item.evidence));
+    details.replaceChildren(title, document.createElement("br"), link);
+    if (members.length) {
+      const labels = members.map(id => {
+        const node = view.nodes[positions.get(id)];
+        return node.position + ". " + timelineLabel(node);
+      });
+      details.append(element("p", "Matched steps — " + labels.join(", ")));
+    }
+  }
+
+  for (const {group, start, end} of bounds) {
+    let lane = Math.max(0, ...(parents.get(group.id) ?? []).map(parent => placed.get(parent) + 1));
+    while (lanes[lane]?.some(([left, right]) => start <= right && left <= end)) lane++;
+    (lanes[lane] ??= []).push([start, end]);
+    placed.set(group.id, lane);
+    const button = element("button", null, "timeline-group");
+    button.type = "button";
+    button.style.gridColumn = (start + 1) + " / " + (end + 2);
+    button.style.gridRow = lane + 1;
+    button.dataset.tone = timelineTone(group.outcome);
+    button.setAttribute("aria-pressed", "false");
+    button.title = timelineLabel(group);
+    button.append(element("span", timelineLabel(group), "timeline-group-label"));
+    const strip = element("span", null, "timeline-members");
+    strip.setAttribute("aria-hidden", "true");
+    strip.style.gridTemplateColumns = "repeat(" + (end - start + 1) + ", 1fr)";
+    for (const id of group.members) {
+      const block = element("span");
+      block.style.gridColumn = positions.get(id) - start + 1;
+      strip.append(block);
+    }
+    button.append(strip);
+    button.addEventListener("click", () => select(group, button, group.members));
+    layout.append(button);
+  }
+  const row = lanes.length + 1;
+  for (const edge of view.edges) {
+    const rail = element("span", null, "timeline-rail");
+    rail.setAttribute("aria-hidden", "true");
+    rail.style.gridColumn = (positions.get(edge.from) + 1) + " / " + (positions.get(edge.to) + 2);
+    rail.style.gridRow = row;
+    layout.append(rail);
+  }
+  for (const [index, step] of view.nodes.entries()) {
+    const button = element("button", null, "timeline-node");
+    button.type = "button";
+    button.style.gridColumn = index + 1;
+    button.style.gridRow = row;
+    button.dataset.side = index % 2 ? "bottom" : "top";
+    button.dataset.tone = timelineTone(step.outcome, step.kind);
+    button.title = step.position + ". " + timelineLabel(step);
+    button.setAttribute("aria-label", button.title);
+    button.setAttribute("aria-pressed", "false");
+    button.append(element("span", step.label, "timeline-node-label"), element("span", null, "timeline-dot"));
+    if (step.outcome) button.querySelector(".timeline-node-label").append(element("small", step.outcome));
+    button.addEventListener("click", () => select(step, button, []));
+    nodeButtons.set(step.id, button);
+    layout.append(button);
+  }
+  container.append(element("p", view.nodes.length + (view.nodes.length === 1 ? " step" : " steps")
+    + (view.groups.length ? " · " + view.groups.length + (view.groups.length === 1 ? " match" : " matches") : ""),
+    "chart-summary"), viewport, details);
+}
+
+function timelineLabel(item) {
+  return item.outcome ? item.label + " · " + item.outcome : item.label;
+}
+
+function timelineTone(outcome, kind) {
+  switch (outcome?.toLowerCase()) {
+    case "pass": case "passed": case "success": return "passed";
+    case "fail": case "failed": case "error": return "failed";
+    default: return kind === "EDIT" ? "edit" : "neutral";
+  }
 }

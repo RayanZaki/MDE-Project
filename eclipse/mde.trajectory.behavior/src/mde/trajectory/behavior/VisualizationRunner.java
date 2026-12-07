@@ -12,17 +12,22 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
+import mde.trajectory.behavior.SequenceCompiler.OverlayInput;
+import mde.trajectory.behavior.SequenceCompiler.Sequence;
 import mde.trajectory.behavior.VisualizationCompiler.Chart;
 import mde.trajectory.behavior.VisualizationCompiler.Options;
 import mde.trajectory.behavior.behavior.Source;
+import mde.trajectory.behavior.behavior.ChartKind;
 import mde.trajectory.behavior.behavior.Transformation;
 import mde.trajectory.behavior.behavior.Visualization;
 import org.eclipse.emf.ecore.EObject;
 
 /** Compiles a visualization declaration against a read-only input model. */
 public final class VisualizationRunner {
+    public record ModelSource(Path path, String role, String root, String fingerprint) {}
     public record Compiled(Path specification, Path input, Visualization declaration, Chart chart,
-            String fingerprint, String root) {}
+            Sequence sequence, List<ModelSource> sources) {}
 
     private VisualizationRunner() {}
 
@@ -35,10 +40,13 @@ public final class VisualizationRunner {
         Options options = options(args);
         Compiled compiled = compile(Path.of(args[0]), Path.of(args[1]), options);
         VisualizationSerializer.write(compiled, Path.of(args[2]));
-        System.out.println("Wrote " + args[2] + " (" + compiled.chart().rows().size() + " rows)");
+        String result = compiled.sequence() == null ? compiled.chart().rows().size() + " rows"
+                : compiled.sequence().nodes().size() + " steps";
+        System.out.println("Wrote " + args[2] + " (" + result + ")");
     }
 
     public static Compiled compile(Path specFile, Path inputFile, Options options) throws Exception {
+        Path input = inputFile.toRealPath();
         EObject root = BehaviorRunner.readDeclaration(specFile);
         if (!(root instanceof Visualization declaration)) {
             throw new IllegalArgumentException("Expected a visualization declaration.");
@@ -47,20 +55,65 @@ public final class VisualizationRunner {
             throw new IllegalArgumentException("A unified source does not take a behavior file name.");
         }
         EObject corpus = declaration.getSource() == Source.UNIFIED
-                ? BehaviorRunner.loadUnified(inputFile)
-                : BehaviorRunner.loadBehavioral(inputFile);
+                ? BehaviorRunner.loadUnified(input)
+                : BehaviorRunner.loadBehavioral(input);
         Set<String> declared = declaration.getSource() == Source.BEHAVIORAL
                 ? producerKinds(inputFile, text(BehaviorRunner.get(corpus, "transformation")),
                         specFile.toAbsolutePath().normalize().getParent())
                 : Set.of();
-        return compileLoaded(declaration, specFile, inputFile, corpus, options, declared);
+        Path specDirectory = specFile.toAbsolutePath().normalize().getParent();
+        return compileLoaded(declaration, specFile, input, corpus, options, declared,
+                name -> cliOverlay(input, name),
+                (path, model) -> producerKinds(path, text(BehaviorRunner.get(model, "transformation")), specDirectory));
+    }
+
+    @FunctionalInterface
+    interface ProducerKinds {
+        Set<String> find(Path path, EObject corpus);
     }
 
     static Compiled compileLoaded(Visualization declaration, Path specFile, Path inputFile, EObject corpus,
-            Options options, Set<String> declared) throws IOException {
-        Chart chart = VisualizationCompiler.compile(declaration, corpus, options, declared);
-        return new Compiled(specFile, inputFile, declaration, chart, fingerprint(inputFile),
-                corpus.eClass().getName());
+            Options options, Set<String> declared, Function<String, Path> resolveOverlay,
+            ProducerKinds producer) throws IOException {
+        Path input = inputFile.toRealPath();
+        Map<Path, ModelSource> sources = new LinkedHashMap<>();
+        sources.put(input, source(input, "input", corpus.eClass().getName()));
+        if (declaration.getChart() != ChartKind.SEQUENCE) {
+            Chart chart = VisualizationCompiler.compile(declaration, corpus, options, declared);
+            return new Compiled(specFile, input, declaration, chart, null, List.copyOf(sources.values()));
+        }
+        List<OverlayInput> overlays = new ArrayList<>();
+        for (var spec : declaration.getOverlays()) {
+            Path path = resolveOverlay.apply(spec.getInputFile()).toRealPath();
+            if (path.equals(input)) throw new IllegalArgumentException("An overlay must use a derived model.");
+            EObject model = BehaviorRunner.loadBehavioral(path, corpus.eResource().getResourceSet());
+            if (!sources.containsKey(path)) sources.put(path, source(path, "overlay", "BehaviorCorpus"));
+            overlays.add(new OverlayInput(spec, path, model, producer.find(path, model)));
+        }
+        Sequence sequence = SequenceCompiler.compile(declaration, corpus, options, declared, overlays);
+        for (Path path : sequence.dependencies()) {
+            if (sources.containsKey(path)) continue;
+            var resource = corpus.eResource().getResourceSet().getResource(
+                    org.eclipse.emf.common.util.URI.createFileURI(path.toString()), true);
+            sources.put(path, source(path, "dependency", resource.getContents().get(0).eClass().getName()));
+        }
+        return new Compiled(specFile, input, declaration, null, sequence, List.copyOf(sources.values()));
+    }
+
+    private static ModelSource source(Path path, String role, String root) throws IOException {
+        return new ModelSource(path, role, root, fingerprint(path));
+    }
+
+    private static Path cliOverlay(Path input, String name) {
+        if (!name.matches("[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,79}")) {
+            throw new IllegalArgumentException("Name a saved behavioral overlay model.");
+        }
+        String filename = name.toLowerCase(java.util.Locale.ROOT).endsWith(".xmi") ? name : name + ".xmi";
+        for (Path directory : List.of(input.getParent(), input.getParent().resolve("models"))) {
+            Path overlay = directory.resolve(filename);
+            if (Files.isRegularFile(overlay)) return overlay;
+        }
+        throw new IllegalArgumentException("Saved overlay " + filename + " does not exist beside the timeline input.");
     }
 
     public static String fingerprint(Path file) throws IOException {

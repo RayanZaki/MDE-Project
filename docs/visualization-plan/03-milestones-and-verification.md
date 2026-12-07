@@ -34,7 +34,7 @@ Exact implementation paths are proposed. Reuse existing runner and viewer code w
 - Connect the existing editor and Explorer to a visualization preview. Render single, grouped and numeric binned charts with accessible tooltips, evidence selection and the controls in the [chart plan](02-workbench-and-charts.md).
 - Verify compiler values and denominators independently, then verify interactions with a browser using the project’s small fixture set. Export versioned VIR JSON and provide a practical chart export for the first views.
 
-### M2 · Ordered timelines and repair overlays
+### M2 · Ordered timelines and repair overlays (implemented)
 
 - Compile and render a simple ordered sequence with clickable step evidence.
 - Add explicit match membership capture and regenerate the overlay fixture. Compile nested groups, overlaps and nonconsecutive membership into the same sequence VIR.

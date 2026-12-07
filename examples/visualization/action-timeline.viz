@@ -1,0 +1,3 @@
+visualize ActionTimeline from behavioral "classify" {
+    sequence *;
+}

@@ -33,7 +33,7 @@ visualize ActionFlow from behavioral "classify" {
 }
 ```
 
-The examples are proposed grammar. Unified selectors name EClasses such as `Action`. Behavioral selectors name emitted kinds such as `TEST`. The wildcard selects all steps in that model. Expose `kind` consistently as the EClass name or emitted kind. Resolve `trajectory.agent.family`, `trajectory.agent.modelName`, `trajectory.task.instanceId` and `trajectory.runId` through the owning unified trajectory, including when the displayed step comes from a chained behavioral model.
+The `transitions` example is proposed grammar. Unified selectors name EClasses such as `Action`. Behavioral selectors name emitted kinds such as `TEST`. The wildcard selects all steps in that model. Expose `kind` consistently as the EClass name or emitted kind. Resolve `trajectory.agent.family`, `trajectory.agent.modelName`, `trajectory.task.instanceId` and `trajectory.runId` through the owning unified trajectory, including when the displayed step comes from a chained behavioral model.
 
 Keep `sequence`, `overlay`, `transitions`, `bar` and `histogram` in the core vocabulary. Add optional `where`, `label by`, `color by`, `series` and aggregation settings as each view needs them. Reuse property-path, condition and lookup semantics from the transformation DSL. Visualization expressions need a row context and a typed aggregate context so validators can distinguish a single step value from a count or average. Any syntax example that adds an optional clause should identify its default.
 
@@ -60,7 +60,7 @@ Use typed fields for required values and extend view types as features arrive. A
 
 ## Evidence and membership
 
-The current runner records matched steps and objects reached while evaluating a rule in `BehaviorStep.origins`. For example, a test can cite the observation that supplied the exit code. An overlay also needs an ordered list of the steps that constituted the match. Add an optional ordered reference such as `matched` in the overlay milestone, populated from pattern bindings before evaluating conditions or assignments. A carried step keeps its direct origin. Older XMI remains readable, and overlay compilation requests regeneration when the required membership cannot be established.
+The runner records matched steps and objects reached while evaluating a rule in `BehaviorStep.origins`. For example, a test can cite the observation that supplied the exit code. It also stores the pattern bindings of each emitted step as ordered `BehaviorStep.matched` references. A carried step keeps its direct origin. Older XMI remains readable, and overlay compilation requests regeneration when a required emitted step lacks the membership references.
 
 Resolve group members by following those membership links toward the selected base model. The span from first to last member is a layout aid. Context between nonconsecutive members remains visible and can be distinguished from members. Use separate lanes for overlaps and explicit child group IDs for nesting. Keep source evidence distinct from visual membership at every level.
 
@@ -80,5 +80,13 @@ The schema is `eclipse/model/visualization.schema.json`; examples are in
 This slice supports `bar` and `histogram`. The default scope is `shared` when a series is bound
 and `all` otherwise. Bars default to `count`; an explicit `mean`, `median` or `share` overrides
 it. A histogram uses `count` per trajectory or a numeric field per step, with shared bins from
-the pooled values. The remaining sequence, overlay, transition and renderer work follows the
-milestones in [the implementation plan](03-milestones-and-verification.md).
+the pooled values.
+
+`SequenceCompiler` uses the chosen trajectory's model order. Node positions retain their
+original indices, and edges connect successive visible nodes. Labels default to the step kind,
+and colors use the step's `outcome` field when available. `label by` and `color by` override
+these fields. Each `overlay` clause selects one kind from a saved behavioral model derived
+from the timeline input. Multiple clauses expose matches from different transformation stages.
+A group is visible when all of its members are visible. The exported VIR carries exact
+ordered member IDs, child group IDs, and model-relative evidence. It fingerprints the input,
+overlay artifacts, and intermediate models needed to resolve those links.

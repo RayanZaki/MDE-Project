@@ -1,13 +1,14 @@
 # Declarative visualization extension
 
-**Status** · The workbench previews `bar` and `histogram` declarations and saves versioned,
-evidence-linked VIR JSON. The sequence, overlay and transition views are still proposed.
+**Status** · M1 and M2 are implemented. The workbench previews bars, histograms, and ordered
+timelines with repair overlays. Each can be saved as evidence-linked VIR JSON. M3 adds
+directed transition graphs.
 
 ## Goal
 
 Researchers write a short `visualize` declaration and see the result in the existing Trajectory Workbench. A visualization can read the unified corpus or a saved behavioral model and trace its marks back to model elements and raw events.
 
-The first deliverable is an interactive numeric histogram with agent comparison, selectable aggregation and a single-trajectory view. Grouped count bars ship in the same milestone because the supplied comparisons use categorical axes such as SEARCH, READ, EDIT and TEST. The remaining reference views are an ordered timeline, repair overlays on that timeline, and a directed transition graph.
+The first deliverable is an interactive numeric histogram with agent comparison, selectable aggregation and a single-trajectory view. Grouped bars show categorical axes such as SEARCH, READ, EDIT and TEST. Timelines show one trajectory's steps and overlays mark exact match membership.
 
 ## Read in order
 
@@ -40,7 +41,7 @@ Raw traces → unified XMI → existing transformation DSL → behavioral XMI
 
 - **Comparison cohort.** Proposed default for two selected agents is shared tasks. Offer an explicit all-eligible option and display task and trajectory counts. Use agent family for the supplied two-color comparison and allow configuration grouping where a family has more than one model.
 - **Saved views.** Proposed first release uses `.viz` specifications and `.vir.json` exports as individual files. The final integration milestone can support the proposal’s combined example as a mixed document while keeping transform execution and visualization compilation explicit.
-- **Overlay membership.** Proposed change captures ordered matched steps separately from evidence read during evaluation. Review this metamodel addition before the overlay milestone.
+- **Overlay membership.** The runner captures ordered matched steps separately from evidence read during evaluation.
 - **Rendering.** Start with a dark chart surface inside the editor and use SVG plus HTML controls. Evaluate a Canvas rendering layer only if measured responsiveness on the bounded fixture set calls for it.
 
 This plan extends the workbench within the existing two-agent scope. The [comparison DSL and compact report](../scope-note.md) remain separate project deliverables. The first examples use observed action counts, outcomes, and order. Token and duration plots need source data with those fields.

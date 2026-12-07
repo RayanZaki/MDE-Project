@@ -14,8 +14,8 @@ The project compares trajectories from multiple coding agents on the same tasks 
   - `docs/scope-note.md` — short project scope and non-goals
 - `eclipse/` — Eclipse workspace for the modeling toolchain
 - `examples/behavior/` — runnable behavioral transformations and JSON mappings
-- `examples/visualization/` — small `.viz` declarations for the chart compiler
-- `eclipse/model/visualization.schema.json` — versioned JSON contract for compiled charts
+- `examples/visualization/` — small `.viz` declarations for charts and timelines
+- `eclipse/model/visualization.schema.json` — versioned JSON contract for compiled views
 - `viewer/` — workbench server, launchers, and generated offline HTML exports
   - `viewer/templates/` — editable HTML for the workbench, trajectory viewer, and replays
 - `output/` — generated corpora and models (ignored by Git)
@@ -102,8 +102,9 @@ compared and stored as strings, with JSON `null` representing missing data. If a
 no output kind, that rule emits no replacement for the match.
 
 Keep the unified and intermediate XMI files with the final model so EMF can resolve its origins.
-Linked observations read by a rule remain available as additional evidence. Run
-`BehaviorRunnerTest` as a JUnit test from `eclipse/`.
+Each rewritten step stores its pattern bindings in order as `matched` references. The `origins`
+references still include any linked observations read during rule evaluation. Run `BehaviorRunnerTest`
+as a JUnit test from `eclipse/`.
 
 ### Interactive demo
 
@@ -152,9 +153,9 @@ example JSON mappings.
 
 ## Visualization compiler
 
-The first visualization slice compiles `bar` and `histogram` declarations into the versioned
-visualization intermediate representation (VIR). The same Xtext project registers `.behavior`
-and `.viz` files. Run `GenerateBehavior.mwe2` after changing the grammar.
+The visualization compiler handles `bar`, `histogram`, and `sequence` declarations and emits the
+versioned visualization intermediate representation (VIR). The same Xtext project registers
+`.behavior` and `.viz` files. Run `GenerateBehavior.mwe2` after changing the grammar.
 
 In the workbench, open a `.viz` example under **Visualizations** or pick **New visualization**.
 **Preview visualization** runs the compiler. Use **Scope** to compare agents on shared tasks,
@@ -162,7 +163,18 @@ include all trajectories, or view just the selected trajectory. Switch a histogr
 and relative frequency, or switch grouped bars between totals, means, medians, and shares.
 Hover or focus a bar for its values. Select it to inspect contributing steps. **Save file** stores
 the declaration under `workbench/visualizations/`, and **Save VIR JSON** stores the current
-compiled chart there with evidence references.
+compiled view there with evidence references.
+
+Open `action-timeline.viz` for a single trajectory's ordered steps. Open `repair-timeline.viz` and
+choose the OpenHands trajectory for `cherrypy__cherrypy-1578` to see passed and failed repair
+overlays. Select a marker or match to inspect it, then use **Open model evidence** to jump to its XMI
+step. An overlay uses a saved behavioral model derived from the timeline input. If a saved model
+predates match membership, rerun its producing transformation. For the bundled example, open
+`repair.behavior` and select **Run transformation**, or run `BehaviorRunner` from `eclipse/`:
+
+```text
+../workbench/files/repair.behavior ../workbench/models/classify.xmi ../workbench/models/repair.xmi
+```
 
 From `eclipse/`, compile an example against the unified corpus or a saved behavioral model:
 
@@ -170,20 +182,21 @@ From `eclipse/`, compile an example against the unified corpus or a saved behavi
 ../examples/visualization/action-kinds.viz ../workbench/corpus.xmi ../output/action-kinds.vir.json
 ../examples/visualization/agent-actions.viz ../workbench/models/classify.xmi ../output/agent-actions.vir.json
 ../examples/visualization/repairs-per-trajectory.viz ../workbench/models/repair.xmi ../output/repairs.vir.json width=0.5
+../examples/visualization/repair-timeline.viz ../workbench/models/classify.xmi ../output/repair-timeline.vir.json trajectory=chatcmpl-b508c26f5f8b0c340801d6a17d938e39
 ```
 
 Optional `key=value` arguments follow the output path: `scope` (`all`, `shared`, `trajectory`),
 `trajectory` (a run ID for the single-trajectory scope), `aggregation` (`count`, `frequency`,
 `mean`, `median`, `share`), `bins` and `width`. The compiler loads models read-only, validates
 selectors, units and aggregations, and emits model-relative evidence with SHA-256 input
-fingerprints. Omit `trajectory=` for aggregate scopes.
+fingerprints. Sequences use the selected run, or the first run when `trajectory=` is omitted.
+For the CLI, the overlay model can sit beside the input or in its `models/` subdirectory.
 
 A saved VIR can be checked against its inputs with `VisualizationSerializer.isCurrent(path)`;
 a changed source model makes the artifact stale. The JSON shape is defined by
 [eclipse/model/visualization.schema.json](eclipse/model/visualization.schema.json). Run
-`VisualizationCompilerTest` with JUnit from `eclipse/`. Sequence, overlay and transition views are
-the next stages in the
-[visualization plan](docs/visualization-plan/README.md).
+`VisualizationCompilerTest` and `SequenceCompilerTest` with JUnit from `eclipse/`. Directed
+transition graphs are next in the [visualization plan](docs/visualization-plan/README.md).
 
 ## Interactive trajectory viewer
 

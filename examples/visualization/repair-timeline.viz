@@ -1,0 +1,6 @@
+visualize RepairTimeline from behavioral "classify" {
+    sequence *;
+    overlay RepairAttempt from behavioral "repair" {
+        color by outcome;
+    }
+}

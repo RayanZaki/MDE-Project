@@ -57,6 +57,10 @@ public final class BehaviorRunner {
 
     static EObject loadBehavioral(Path inputFile) {
         ResourceSet resources = modelResources();
+        return loadBehavioral(inputFile, resources);
+    }
+
+    static EObject loadBehavioral(Path inputFile, ResourceSet resources) {
         register(resources, "model/behavior.ecore");
         EObject corpus = resources.getResource(uri(inputFile), true).getContents().get(0);
         if (!"BehaviorCorpus".equals(corpus.eClass().getName())) {
@@ -184,6 +188,7 @@ public final class BehaviorRunner {
                     addField(step, field.getName(), value(field.getValue(), match, mappings), behavior);
                 }
                 elements(step, "origins").addAll(match.origins);
+                for (int position : match.positions) elements(step, "matched").add(stream.get(position));
                 replacements.computeIfAbsent(start, key -> new ArrayList<>()).add(step);
                 replaced.addAll(match.positions);
             }

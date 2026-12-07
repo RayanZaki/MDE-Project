@@ -44,7 +44,7 @@
       "type": "object",
       "required": ["role", "uri", "root", "fingerprint"],
       "properties": {
-        "role": { "enum": ["input", "overlay"] },
+        "role": { "enum": ["input", "overlay", "dependency"] },
         "uri": {
           "type": "string",
           "description": "Model-relative URI from the visualization artifact location."
@@ -61,6 +61,75 @@
       "additionalProperties": false
     },
     "view": {
+      "oneOf": [{ "$ref": "#/$defs/chartView" }, { "$ref": "#/$defs/sequenceView" }]
+    },
+    "sequenceView": {
+      "type": "object",
+      "required": ["id", "title", "type", "scope", "trajectory", "layout", "nodes", "edges", "groups"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "type": "string" },
+        "type": { "const": "sequence" },
+        "scope": { "const": "trajectory" },
+        "trajectory": { "type": ["string", "null"] },
+        "layout": {
+          "type": "object",
+          "required": ["direction"],
+          "properties": { "direction": { "const": "horizontal" } },
+          "additionalProperties": false
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "position", "kind", "label", "outcome", "evidence"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "position": { "type": "integer", "minimum": 1 },
+              "kind": { "type": "string" },
+              "label": { "type": "string" },
+              "outcome": { "type": ["string", "null"] },
+              "evidence": { "$ref": "#/$defs/evidence" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["from", "to"],
+            "properties": { "from": { "type": "string" }, "to": { "type": "string" } },
+            "additionalProperties": false
+          }
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "kind", "label", "outcome", "evidence", "members", "children"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "kind": { "type": "string" },
+              "label": { "type": "string" },
+              "outcome": { "type": ["string", "null"] },
+              "evidence": { "$ref": "#/$defs/evidence" },
+              "members": {
+                "type": "array", "minItems": 1, "uniqueItems": true,
+                "items": { "type": "string" }
+              },
+              "children": {
+                "type": "array", "uniqueItems": true,
+                "items": { "type": "string" }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "chartView": {
       "type": "object",
       "required": ["id", "type", "chart", "scope", "unit", "aggregation", "axes", "groups", "rows"],
       "properties": {

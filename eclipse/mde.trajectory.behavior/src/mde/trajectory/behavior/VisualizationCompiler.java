@@ -44,6 +44,10 @@ public final class VisualizationCompiler {
     public static Chart compile(Visualization spec, EObject corpus, Options options, Set<String> declaredKinds) {
         if (options == null) options = new Options(null, null, null, null, null);
         if (declaredKinds == null) declaredKinds = Set.of();
+        if (spec.getChart() == ChartKind.SEQUENCE || !spec.getOverlays().isEmpty()
+                || spec.getLabel() != null || spec.getColor() != null) {
+            throw new IllegalArgumentException("Use sequence for timeline labels, colors and overlays.");
+        }
         boolean histogram = spec.getChart() == ChartKind.HISTOGRAM;
         Map<String, ChartBinding> bindings = new LinkedHashMap<>();
         for (ChartBinding binding : spec.getAxes()) {
@@ -102,7 +106,7 @@ public final class VisualizationCompiler {
             runs.add(new Run(trajectory, unified, text(get(unified, "runId")),
                     text(get(task, "instanceId")), name));
         }
-        validateSelector(spec, corpus, runs, declaredKinds);
+        validateSelector(spec.isAll(), spec.getSelector(), corpus, declaredKinds);
         List<Run> eligible = cohort(runs, scope, options.trajectory());
         Map<String, List<Run>> groups = new LinkedHashMap<>();
         Map<Run, List<EObject>> matches = new LinkedHashMap<>();
@@ -300,27 +304,27 @@ public final class VisualizationCompiler {
         return runs.stream().filter(run -> byTask.get(run.task()).size() == series).toList();
     }
 
-    private static void validateSelector(Visualization spec, EObject corpus, List<Run> runs, Set<String> declaredKinds) {
-        if (spec.isAll() || declaredKinds.contains(spec.getSelector())) return;
+    static void validateSelector(boolean all, String selector, EObject corpus, Set<String> declaredKinds) {
+        if (all || declaredKinds.contains(selector)) return;
         if ("Corpus".equals(corpus.eClass().getName())) {
             var model = corpus.eClass().getEPackage();
-            if (model.getEClassifier(spec.getSelector()) instanceof EClass type && !type.isAbstract()
+            if (model.getEClassifier(selector) instanceof EClass type && !type.isAbstract()
                     && ((EClass) model.getEClassifier("Step")).isSuperTypeOf(type)) return;
         }
-        if (runs.stream().flatMap(run -> elements(run.trajectory(), "steps").stream())
-                .noneMatch(step -> spec.getSelector().equals(kind(step)))) {
-            throw new IllegalArgumentException("Unknown step selector: " + spec.getSelector());
+        if (elements(corpus, "trajectories").stream().flatMap(run -> elements(run, "steps").stream())
+                .noneMatch(step -> selector.equals(kind(step)))) {
+            throw new IllegalArgumentException("Unknown step selector: " + selector);
         }
     }
 
-    private static EObject unified(EObject trajectory) {
+    static EObject unified(EObject trajectory) {
         for (EObject step = trajectory; step != null && !step.eIsProxy(); step = (EObject) get(step, "origin")) {
             if ("Trajectory".equals(step.eClass().getName())) return step;
         }
         throw new IllegalArgumentException("Cannot resolve a unified trajectory for the chart.");
     }
 
-    private static Object field(EObject trajectory, EObject step, ChartPath path) {
+    static Object field(EObject trajectory, EObject step, ChartPath path) {
         var parts = path.getParts();
         if (parts.size() == 1 && parts.get(0).equals("kind")) return kind(step);
         boolean trajectoryPath = parts.get(0).equals("trajectory");
@@ -357,7 +361,7 @@ public final class VisualizationCompiler {
         return new Evidence(run.id(), element.eResource().getURIFragment(element));
     }
 
-    private static String text(Object value) {
+    static String text(Object value) {
         return value instanceof Enumerator entry ? entry.getLiteral() : value == null ? null : value.toString();
     }
 
