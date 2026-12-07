@@ -47,7 +47,7 @@ public final class BehaviorDemo {
 
     public static void main(String[] args) throws IOException {
         if (args.length > 2) throw new IllegalArgumentException("Usage: BehaviorDemo [corpus.xmi] [port]");
-        Path corpus = Path.of(args.length > 0 ? args[0] : "../output/corpus.xmi").toRealPath();
+        Path corpus = Path.of(args.length > 0 ? args[0] : "../workbench/corpus.xmi").toRealPath();
         int port = args.length > 1 ? Integer.parseInt(args[1]) : 8765;
         byte[] page = Files.readAllBytes(Path.of("../viewer/templates/behavior-demo.html"));
         Map<String, String> defaults = Map.of(
@@ -80,6 +80,8 @@ public final class BehaviorDemo {
                 respond(exchange, 200, inputs);
             } else if ("/api/files".equals(path) && "GET".equals(method)) {
                 respond(exchange, 200, savedFiles());
+            } else if ("/api/models".equals(path) && "GET".equals(method)) {
+                respond(exchange, 200, Map.of("corpus", corpus.getFileName().toString(), "models", savedModels()));
             } else if ("/api/model".equals(path) && "GET".equals(method)) {
                 try {
                     String name = queryParameter(exchange, "name");
@@ -165,6 +167,16 @@ public final class BehaviorDemo {
             }
         }
         return saved;
+    }
+
+    private static List<String> savedModels() throws IOException {
+        if (!Files.isDirectory(MODELS)) return List.of();
+        try (var files = Files.list(MODELS)) {
+            return files.filter(file -> Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS))
+                    .map(file -> file.getFileName().toString())
+                    .filter(name -> MODEL_NAME.matcher(name).matches())
+                    .sorted().toList();
+        }
     }
 
     private static String saveFile(SourceFile source) throws IOException {

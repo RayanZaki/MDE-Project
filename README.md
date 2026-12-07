@@ -17,7 +17,7 @@ The project compares trajectories from multiple coding agents on the same tasks 
 - `viewer/` — workbench server, launchers, and generated offline HTML exports
   - `viewer/templates/` — editable HTML for the workbench, trajectory viewer, and replays
 - `output/` — generated corpora and models (ignored by Git)
-- `workbench/` — local saved rules and behavioral models (ignored by Git)
+- `workbench/` — the default unified corpus, saved rules, and behavioral models
 - `trajectory_sampling/` — dataset sampling, source data handling, and small fixtures
   - `trajectory_sampling/data/samples_tiny/` — kept in Git as the portable sample set
   - `trajectory_sampling/data/samples/` — ignored; contains full generated sample rows
@@ -62,7 +62,7 @@ The rules it follows are in [docs/transformation-definition.md](docs/transformat
 
 - Run `mde.trajectory.Main` in Eclipse as a Java application (working directory: the `eclipse/` project). It reads
   `trajectory_sampling/data/samples_tiny/`, prints a summary with the warnings, and writes
-  `output/corpus.xmi` at the repository root (ignored by Git), which opens in Eclipse's model editor.
+  `workbench/corpus.xmi`, which opens in Eclipse's model editor.
 - Tests are in `eclipse/test/mde/trajectory/`; run them as JUnit tests.
 
 ## Behavioral transformation DSL
@@ -73,7 +73,7 @@ Build the project, then run `mde.trajectory.Main` with the `eclipse/` working di
 fresh unified corpus. Run `mde.trajectory.behavior.BehaviorRunner` twice from the same directory:
 
 ```text
-../examples/behavior/classify.behavior ../output/corpus.xmi ../output/actions.xmi
+../examples/behavior/classify.behavior ../workbench/corpus.xmi ../output/actions.xmi
 ../examples/behavior/repair.behavior ../output/actions.xmi ../output/repairs.xmi
 ```
 
@@ -105,7 +105,7 @@ Linked observations read by a rule remain available as additional evidence. Run
 
 ### Interactive demo
 
-After running `GenerateBehavior.mwe2` and generating `output/corpus.xmi` with
+After running `GenerateBehavior.mwe2` and generating `workbench/corpus.xmi` with
 `mde.trajectory.Main`, start the workbench from the repository root:
 
 ```bash
@@ -116,9 +116,12 @@ The launcher uses Node.js, Java 17, and the Eclipse Modeling Tools plugins. It c
 Java sources and starts the local server without an npm install. It uses
 `/Applications/Eclipse.app/Contents/Eclipse/plugins` by default. Set `ECLIPSE_PLUGINS` if your
 Eclipse installation is elsewhere. To use a different corpus or port, pass a path relative to
-the repository root and an optional port, for example `npm run demo -- output/corpus.xmi 8766`.
+the repository root and an optional port, for example `npm run demo -- workbench/corpus.xmi 8766`.
 
 Open [the local workbench](http://127.0.0.1:8765/) while the application is running.
+Use **Explorer** to toggle the sidebar. Click a rule to replace the file shown in the editor,
+or click an XMI model to open it in the model viewer. Drag the corpus or a saved model into the
+editor to set the rule's input.
 Write `from unified` to read the unified corpus.
 Write `from behavioral "classify"` to read the saved model `classify.xmi`. The `.xmi` suffix is optional.
 **Run transformation** saves the current rule and applies it to every trajectory in the declared input.
@@ -126,8 +129,8 @@ Use **View trajectory**, **View input**, and **View output** to inspect the sele
 rerunning the transformation. Click a step and follow **Source steps** to the original evidence.
 For command-line transformations, the input XMI comes from the program argument.
 
-**New file** opens a starter transformation with an editable source declaration.
-**Save file** writes the current source to `workbench/files/`. Saved files appear as tabs
+**New file** in the Explorer opens a starter transformation with an editable source declaration.
+**Save file** writes the current source to `workbench/files/`. Saved files appear in the Explorer
 when you reopen the workbench.
 
 Successful transformations write individual XMI files under `workbench/models/` and show
@@ -142,7 +145,8 @@ paths such as `action.observation.exitCode`. The editor also suggests step types
 suggestion. With the popup closed, Tab indents the cursor or selected lines. Press Escape then Tab
 to move focus out.
 Behavioral suggestions use the saved input model and fields declared by its producing rule file.
-Unsaved edits stay in the current tab. The workbench uses the two repository example JSON mappings.
+Unsaved edits stay in the browser tab when you switch files. The workbench uses the two repository
+example JSON mappings.
 
 ## Interactive trajectory viewer
 
@@ -157,7 +161,7 @@ First run `mde.trajectory.Main` to create the corpus. Then run `mde.trajectory.V
 application with working directory `eclipse/` and this program argument:
 
 ```text
-../output/corpus.xmi
+../workbench/corpus.xmi
 ```
 
 Open `viewer/trajectory-viewer.html` in a browser and choose a trajectory from the menu. A second program

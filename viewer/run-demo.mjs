@@ -41,7 +41,7 @@ async function run(command, args) {
 
 async function main(args) {
     if (args.length > 2) throw new Error('Usage: npm run demo -- [corpus.xmi] [port]');
-    const [corpus = 'output/corpus.xmi', port = '8765'] = args;
+    const [corpus = 'workbench/corpus.xmi', port = '8765'] = args;
     const input = resolve(root, corpus);
     if (!existsSync(input)) throw new Error(`Corpus missing at ${input}. Run mde.trajectory.Main in Eclipse first.`);
     if (!existsSync(join(generated, 'mde/trajectory/behavior/BehaviorStandaloneSetupGenerated.java'))) {

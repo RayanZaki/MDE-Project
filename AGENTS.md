@@ -37,7 +37,7 @@ When starting fresh, read in order:
 - `viewer/` — workbench server, launchers, and generated offline HTML exports (exports are ignored by Git)
   - `viewer/templates/` — HTML sources for the workbench, trajectory viewer, and replays
 - `output/` — generated corpora and models (ignored by Git)
-- `workbench/` — saved editor rules in `files/` and behavioral XMI models in `models/` (ignored by Git)
+- `workbench/` — the default unified `corpus.xmi`, saved editor rules in `files/`, and behavioral XMI models in `models/`
 - `trajectory_sampling/` — Python sampler and data for the trajectory corpus
   - `sample_trajectories.py` — downloads/parses two Hugging Face datasets: `nebius/SWE-agent-trajectories` (SWE-agent) and `nebius/SWE-rebench-openhands-trajectories` (OpenHands)
   - `requirements.txt` — `huggingface_hub`, `pyarrow`, `pandas`
