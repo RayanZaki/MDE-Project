@@ -119,12 +119,12 @@ Eclipse installation is elsewhere. To use a different corpus or port, pass a pat
 the repository root and an optional port, for example `npm run demo -- output/corpus.xmi 8766`.
 
 Open [the local workbench](http://127.0.0.1:8765/) while the application is running.
-Write `from unified` and choose the **Input trajectory** on the right to read the unified corpus.
+Write `from unified` to read the unified corpus.
 Write `from behavioral "classify"` to read the saved model `classify.xmi`. The `.xmi` suffix is optional.
-**Run transformation** saves the current rule and applies it once to the declared input. For
-command-line transformations, the input XMI still comes from the program argument. Use **View input**
-and **View output** to inspect the models. Click a step and follow **Source steps** to the original
-evidence.
+**Run transformation** saves the current rule and applies it to every trajectory in the declared input.
+Use **View trajectory**, **View input**, and **View output** to inspect the selected trajectory without
+rerunning the transformation. Click a step and follow **Source steps** to the original evidence.
+For command-line transformations, the input XMI comes from the program argument.
 
 **New file** opens a starter transformation with an editable source declaration.
 **Save file** writes the current source to `workbench/files/`. Saved files appear as tabs

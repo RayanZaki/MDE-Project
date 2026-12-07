@@ -148,7 +148,7 @@ dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
       <span id="stats" class="meta"></span>
     </div>
     <div class="subbar">
-      <label class="picker">Input trajectory
+      <label class="picker">View trajectory
         <select id="trajectory" disabled></select>
       </label>
       <div class="tabs" role="group" aria-label="Transformation model">
@@ -179,13 +179,13 @@ const editor = $("editor");
 const drafts = Object.create(null);
 const baselines = Object.create(null);
 const editorPositions = Object.create(null);
-const results = new Map();
 let trajectories = [];
 let unifiedFields = {};
 let currentFile = "classify.behavior";
-let activeResult;
 let inputModel;
-let inputLoad = 0;
+let outputModel;
+let inputError;
+let modelLoad = 0;
 let initialized = false;
 let data;
 let modelView = "output";
@@ -301,10 +301,8 @@ function indexBehavioralFields() {
   for (const [kind, fields] of Object.entries(inputModel?.declaredFields ?? {})) {
     behavioralFields.set(kind, new Map([...fields.map(field => [field, ""]), ["kind", ""]]));
   }
-  const input = inputModel ?? activeResult?.data;
-  const stage = input ? input.models.length - (inputModel ? 1 : 2) : -1;
-  for (const id of input?.models[stage] ?? []) {
-    const step = input.steps[id];
+  for (const id of inputModel?.models.at(-1) ?? []) {
+    const step = inputModel.steps[id];
     if (!behavioralFields.has(step.kind)) behavioralFields.set(step.kind, new Map([["kind", ""]]));
     const fields = behavioralFields.get(step.kind);
     for (const field of Object.keys(step.fields)) fields.set(field, "");
@@ -559,32 +557,36 @@ function setFile(file) {
   for (const tab of document.querySelectorAll("[data-file]")) {
     tab.setAttribute("aria-pressed", String(tab.dataset.file === file));
   }
-  void loadInputModel();
-  showModel("output");
+  void loadModels("output");
 }
 
 function updateInputControls() {
   const source = sourceInput(editor.value);
-  const unified = source.model === "unified";
-  $("trajectory").disabled = !initialized || editor.readOnly || !unified || !trajectories.length;
-  $("run").disabled = !initialized || editor.readOnly || !source.model || (unified && !trajectories.length);
+  $("trajectory").disabled = !initialized || editor.readOnly || !trajectories.length;
+  $("run").disabled = !initialized || editor.readOnly || !source.model;
 }
 
-async function loadInputModel() {
-  const requestId = ++inputLoad;
+async function loadModels(view = modelView) {
+  const requestId = ++modelLoad;
   inputModel = undefined;
+  outputModel = undefined;
+  inputError = undefined;
   updateInputControls();
+  showModel(view);
+  const trajectory = $("trajectory").value;
+  if (!trajectory) return;
   const source = sourceInput(editor.value);
-  if (source.model !== "behavioral" || !source.file) return;
-  try {
-    const model = await request("/api/model?" + new URLSearchParams({name: source.file}));
-    if (requestId !== inputLoad) return;
-    inputModel = model;
-    if (modelView === "input") showModel("input");
-    else indexBehavioralFields();
-  } catch (error) {
-    if (requestId === inputLoad && modelView === "input") feedback(error.message, true);
-  }
+  const readModel = name => request("/api/model?" + new URLSearchParams(
+    name === undefined ? {trajectory} : {trajectory, name}));
+  const input = source.model === "unified" ? readModel()
+    : source.model === "behavioral" && source.file ? readModel(source.file) : undefined;
+  const filename = currentFile.replace(/\.behaviou?r$/i, "").toLowerCase() + ".xmi";
+  const [readInput, readOutput] = await Promise.allSettled([input, readModel(filename)]);
+  if (requestId !== modelLoad) return;
+  if (readInput.status === "fulfilled") inputModel = readInput.value;
+  else inputError = readInput.reason.message;
+  if (readOutput.status === "fulfilled") outputModel = readOutput.value;
+  showModel(modelView);
 }
 
 function stepLabel(step) {
@@ -595,24 +597,25 @@ function renderModel() {
   const input = modelView === "input";
   const source = sourceInput(editor.value);
   const unifiedInput = input && source.model === "unified";
-  const unifiedPreview = unifiedInput && Object.keys(drafts)
-    .filter(name => sourceModel(codeOnly(drafts[name])) === "unified").map(resultFor).find(Boolean);
-  const savedInput = input && source.model === "behavioral" && inputModel;
-  data = savedInput || (activeResult || unifiedPreview)?.data;
-  const stage = data ? (unifiedInput ? 0 : data.models.length - (input && !savedInput ? 2 : 1)) : -1;
+  data = input ? inputModel : outputModel;
+  const stage = data ? data.models.length - 1 : -1;
   const ids = data?.models[stage] ?? [];
   const sequence = $("sequence");
   sequence.replaceChildren();
   $("model-heading").textContent = input ? (unifiedInput ? "Unified input" : source.file ?? "Behavioral input")
-    : activeResult?.data.filename ?? "Output model";
+    : outputModel?.filename ?? "Output model";
   for (const tab of document.querySelectorAll("[data-model]")) {
     tab.setAttribute("aria-pressed", String(tab.dataset.model === modelView));
   }
   const derived = ids.filter(id => data.steps[id].rule).length;
-  $("stats").textContent = data ? ids.length + " steps" + (stage ? " · " + derived + " rewritten" : "") : "";
-  if (!ids.length) sequence.append(element("p", data ? "This model has no steps."
-    : input && !unifiedInput ? 'Name a saved model, for example: from behavioral "classify".'
-    : "Run this transformation to see its model.", "empty"));
+  $("stats").textContent = stage >= 0 ? ids.length + " steps" + (stage ? " · " + derived + " rewritten" : "") : "";
+  if (!ids.length) {
+    let message = "Run this transformation to see its model.";
+    if (data) message = stage < 0 ? "The selected trajectory is absent from this model." : "This trajectory has no steps.";
+    else if (input) message = inputError ?? (unifiedInput ? "Choose a trajectory to view."
+      : 'Name a saved model, for example: from behavioral "classify".');
+    sequence.append(element("p", message, "empty"));
+  }
   for (const [index, id] of ids.entries()) {
     if (index) {
       const arrow = element("span", "→", "arrow");
@@ -640,21 +643,10 @@ function renderModel() {
 
 function showModel(view) {
   modelView = view;
-  activeResult = resultFor(currentFile);
   indexBehavioralFields();
   selected = undefined;
   history = [];
   renderModel();
-}
-
-function resultKey(file) {
-  const source = sourceModel(codeOnly(drafts[file]));
-  return JSON.stringify([file, source === "unified" ? $("trajectory").value : null]);
-}
-
-function resultFor(file) {
-  const result = results.get(resultKey(file));
-  return result?.text === drafts[file] ? result : undefined;
 }
 
 function renderDetail(id) {
@@ -703,18 +695,16 @@ async function run() {
   for (const id of controls) $(id).disabled = true;
   editor.readOnly = true;
   closeCompletion();
-  feedback("Running the selected transformation…");
+  feedback("Transforming all trajectories in the input…");
   try {
-    const trajectory = $("trajectory").value === "" ? null : Number($("trajectory").value);
     const result = await request("/api/transform", {
-      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({name, text, trajectory})
+      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({name, text})
     });
     baselines[name] = text;
-    results.set(resultKey(name), {data: result, text});
-    showModel("output");
+    await loadModels("output");
     const first = $("sequence").querySelector('[data-derived="true"]');
     if (first) first.click();
-    feedback("Saved " + result.path + ".");
+    feedback("Saved " + result.path + " (" + result.trajectoryCount + " trajectories).");
   } catch (error) {
     if (error.sourceSaved) baselines[name] = text;
     feedback(error.message, true);
@@ -757,8 +747,7 @@ editor.addEventListener("input", event => {
   const previous = sourceInput(drafts[currentFile]);
   drafts[currentFile] = editor.value;
   const source = sourceInput(editor.value);
-  if (source.model !== previous.model || source.file !== previous.file) void loadInputModel();
-  showModel(modelView);
+  if (source.model !== previous.model || source.file !== previous.file) void loadModels();
   refreshHighlight();
   if (!event.isComposing && event.inputType === "insertText") suggest();
   else closeCompletion();
@@ -802,8 +791,7 @@ for (const tab of document.querySelectorAll("[data-model]")) {
   tab.addEventListener("click", () => showModel(tab.dataset.model));
 }
 $("trajectory").addEventListener("change", () => {
-  showModel("output");
-  feedback("Input trajectory selected. Run to refresh the output.");
+  void loadModels();
 });
 $("reset").addEventListener("click", () => {
   drafts[currentFile] = baselines[currentFile];
@@ -866,8 +854,8 @@ Promise.all([request("/api/examples"), request("/api/trajectories"), request("/a
   trajectories = inputs.runs;
   unifiedFields = inputs.unifiedFields;
   const picker = $("trajectory");
-  for (const [index, trajectory] of trajectories.entries()) {
-    picker.add(new Option(trajectory.task + " · " + trajectory.agent + " · " + trajectory.runId, index));
+  for (const trajectory of trajectories) {
+    picker.add(new Option(trajectory.task + " · " + trajectory.agent + " · " + trajectory.runId, trajectory.runId));
   }
   const files = {"classify.behavior": examples.classify, "repair.behavior": examples.repair, ...savedFiles};
   for (const [name, text] of Object.entries(files)) addFile(name, text);

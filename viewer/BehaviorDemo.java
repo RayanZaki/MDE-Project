@@ -7,6 +7,7 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -57,13 +58,13 @@ public final class BehaviorDemo {
         Map<String, Object> inputs = Map.of("runs", runs, "unifiedFields", unifiedFields(unified.eClass()));
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
         String address = "127.0.0.1:" + server.getAddress().getPort();
-        server.createContext("/", exchange -> handle(exchange, corpus, page, defaults, inputs, runs.size(), address));
+        server.createContext("/", exchange -> handle(exchange, corpus, page, defaults, inputs, address));
         server.start();
         System.out.println("Behavior demo: http://" + address + "/");
     }
 
     private static void handle(HttpExchange exchange, Path corpus, byte[] page,
-            Map<String, String> defaults, Map<String, Object> inputs, int trajectoryCount, String address) throws IOException {
+            Map<String, String> defaults, Map<String, Object> inputs, String address) throws IOException {
         try {
             if (!address.equals(exchange.getRequestHeaders().getFirst("Host"))) {
                 respond(exchange, 403, Map.of("error", "Open the demo using http://" + address + "/"));
@@ -81,11 +82,15 @@ public final class BehaviorDemo {
                 respond(exchange, 200, savedFiles());
             } else if ("/api/model".equals(path) && "GET".equals(method)) {
                 try {
-                    String query = exchange.getRequestURI().getQuery();
-                    Path model = savedModel(query != null && query.startsWith("name=") ? query.substring(5) : null);
-                    EObject input = BehaviorRunner.loadBehavioral(model);
-                    Map<String, Object> response = new LinkedHashMap<>(present(input));
-                    response.put("declaredFields", declaredFields(model, display(property(input, "transformation"))));
+                    String name = queryParameter(exchange, "name");
+                    Path model = name == null ? corpus : savedModel(name);
+                    EObject input = name == null ? BehaviorRunner.loadUnified(model) : BehaviorRunner.loadBehavioral(model);
+                    Map<String, Object> response = new LinkedHashMap<>(
+                            present(input, queryParameter(exchange, "trajectory")));
+                    if (name != null) {
+                        response.put("filename", model.getFileName().toString());
+                        response.put("declaredFields", declaredFields(model, display(property(input, "transformation"))));
+                    }
                     respond(exchange, 200, response);
                 } catch (Exception failure) {
                     respond(exchange, 400, Map.of("error", errorMessage(failure)));
@@ -112,7 +117,7 @@ public final class BehaviorDemo {
                         respond(exchange, 200, Map.of("path", savedPath));
                         return;
                     }
-                    respond(exchange, 200, transform(corpus, trajectoryCount, source.name(), request));
+                    respond(exchange, 200, transform(corpus, source.name()));
                 } catch (Exception failure) {
                     respond(exchange, 400, Map.of("error", errorMessage(failure), "sourceSaved", sourceSaved));
                 }
@@ -125,6 +130,17 @@ public final class BehaviorDemo {
     }
 
     private record SourceFile(String name, String text) {}
+
+    private static String queryParameter(HttpExchange exchange, String name) {
+        String query = exchange.getRequestURI().getRawQuery();
+        if (query == null) return null;
+        for (String entry : query.split("&")) {
+            if (entry.startsWith(name + "=")) {
+                return URLDecoder.decode(entry.substring(name.length() + 1), StandardCharsets.UTF_8);
+            }
+        }
+        return null;
+    }
 
     private static SourceFile readSource(JsonObject file) {
         var name = file.get("name");
@@ -202,28 +218,29 @@ public final class BehaviorDemo {
         return Map.of();
     }
 
-    private static Map<String, Object> transform(Path corpus, int trajectoryCount, String name, JsonObject request)
-            throws Exception {
+    private static Map<String, Object> transform(Path corpus, String name) throws Exception {
         Transformation rules = BehaviorRunner.readSpecification(FILES.resolve(name));
-        boolean unified = rules.getSource() == Source.UNIFIED;
-        Path input = unified ? corpus : savedModel(rules.getInputFile());
-        Integer trajectory = unified ? request.get("trajectory").getAsInt() : null;
-        if (trajectory != null && (trajectory < 0 || trajectory >= trajectoryCount)) {
-            throw new IllegalArgumentException("Choose an input trajectory.");
-        }
-
+        Path input = rules.getSource() == Source.UNIFIED ? corpus : savedModel(rules.getInputFile());
         String filename = name.substring(0, name.lastIndexOf('.')).toLowerCase(Locale.ROOT) + ".xmi";
-        EObject result = BehaviorRunner.transform(rules, EXAMPLES, input, MODELS.resolve(filename), MAPPINGS, trajectory);
-        Map<String, Object> response = new LinkedHashMap<>(present(result));
-        response.put("filename", filename);
-        response.put("path", WORKBENCH.resolve("models").resolve(filename).toString());
-        return response;
+        EObject result = BehaviorRunner.transform(rules, EXAMPLES, input, MODELS.resolve(filename), MAPPINGS);
+        return Map.of("filename", filename, "path", WORKBENCH.resolve("models").resolve(filename).toString(),
+                "trajectoryCount", children(result, "trajectories").size());
     }
 
-    private static Map<String, Object> present(EObject corpus) {
-        List<EObject> trajectories = children(corpus, "trajectories");
-        return trajectories.isEmpty() ? Map.of("models", List.of(List.of()), "steps", Map.of())
-                : new Presentation().result(trajectories.get(0));
+    private static Map<String, Object> present(EObject corpus, String runId) {
+        for (EObject trajectory : children(corpus, "trajectories")) {
+            if (runId == null || runId.equals(unifiedRunId(trajectory))) {
+                return new Presentation().result(trajectory);
+            }
+        }
+        return Map.of("models", List.of(), "steps", Map.of());
+    }
+
+    private static String unifiedRunId(EObject trajectory) {
+        for (EObject step = trajectory; step != null && !step.eIsProxy(); step = (EObject) property(step, "origin")) {
+            if ("Trajectory".equals(step.eClass().getName())) return display(property(step, "runId"));
+        }
+        return "";
     }
 
     private static String errorMessage(Exception failure) {

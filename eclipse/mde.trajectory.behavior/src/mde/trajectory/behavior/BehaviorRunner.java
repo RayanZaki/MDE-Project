@@ -41,7 +41,8 @@ public final class BehaviorRunner {
     }
 
     static EObject transform(Path specFile, Path inputFile, Path outputFile, Set<String> allowedImports) throws Exception {
-        return transform(specFile, inputFile, outputFile, allowedImports, null);
+        return transform(readSpecification(specFile), specFile.toAbsolutePath().getParent(), inputFile,
+                outputFile, allowedImports);
     }
 
     static EObject loadUnified(Path inputFile) {
@@ -69,12 +70,6 @@ public final class BehaviorRunner {
         return resources;
     }
 
-    static EObject transform(Path specFile, Path inputFile, Path outputFile, Set<String> allowedImports,
-            Integer trajectoryIndex) throws Exception {
-        return transform(readSpecification(specFile), specFile.toAbsolutePath().getParent(), inputFile,
-                outputFile, allowedImports, trajectoryIndex);
-    }
-
     static Transformation readSpecification(Path specFile) {
         new BehaviorStandaloneSetup().createInjectorAndDoEMFRegistration();
         ResourceSet resources = new ResourceSetImpl();
@@ -89,7 +84,7 @@ public final class BehaviorRunner {
     }
 
     static EObject transform(Transformation transform, Path mappingDirectory, Path inputFile, Path outputFile,
-            Set<String> allowedImports, Integer trajectoryIndex) throws Exception {
+            Set<String> allowedImports) throws Exception {
         URI inputUri = uri(inputFile.toRealPath());
         requireDifferent(outputFile, inputFile);
         ResourceSet resources = modelResources();
@@ -105,9 +100,7 @@ public final class BehaviorRunner {
         EObject result = create(behavior, "BehaviorCorpus");
         set(result, "transformation", transform.getName());
         Set<URI> checkedSources = new HashSet<>();
-        List<EObject> trajectories = elements(input, "trajectories");
-        if (trajectoryIndex != null) trajectories = List.of(trajectories.get(trajectoryIndex));
-        for (EObject trajectory : trajectories) {
+        for (EObject trajectory : elements(input, "trajectories")) {
             for (EObject source = trajectory; source != null; source = (EObject) get(source, "origin")) {
                 if (source.eIsProxy()) throw new IllegalArgumentException("Unresolved trajectory origin: " + source);
                 URI sourceUri = source.eResource().getURI();
