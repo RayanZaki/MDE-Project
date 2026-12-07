@@ -1,0 +1,6 @@
+visualize ActionKinds from unified {
+    bar *;
+    x := kind;
+    y := count();
+    series := trajectory.agent.family;
+}

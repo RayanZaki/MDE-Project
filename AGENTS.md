@@ -32,13 +32,15 @@ When starting fresh, read in order:
   - `docs/behavior-model-design.md` — initial behavioral metamodel and model-building DSL semantics
   - `docs/visualization-plan/` — staged plan for the declarative visualization extension
 - `eclipse/` — EMF metamodels and raw-to-unified transformation
-  - `mde.trajectory.behavior/` — Xtext behavioral DSL, runner, and tests
+  - `mde.trajectory.behavior/` — Xtext behavioral DSL, visualization compiler, runners, and tests
   - `model/behavior.ecore` — behavioral sequence metamodel
+  - `model/visualization.schema.json` — versioned JSON contract for compiled charts
 - `examples/behavior/` — runnable transformations and their JSON mappings
+- `examples/visualization/` — small `.viz` declarations for the chart compiler
 - `viewer/` — workbench server, launchers, and generated offline HTML exports (exports are ignored by Git)
   - `viewer/templates/` — HTML sources for the workbench, trajectory viewer, and replays
 - `output/` — generated corpora and models (ignored by Git)
-- `workbench/` — the default unified `corpus.xmi`, saved editor rules in `files/`, and behavioral XMI models in `models/`
+- `workbench/` — the default unified `corpus.xmi`, saved rules in `files/`, behavioral XMI in `models/`, and saved charts in `visualizations/`
 - `trajectory_sampling/` — Python sampler and data for the trajectory corpus
   - `sample_trajectories.py` — downloads/parses two Hugging Face datasets: `nebius/SWE-agent-trajectories` (SWE-agent) and `nebius/SWE-rebench-openhands-trajectories` (OpenHands)
   - `requirements.txt` — `huggingface_hub`, `pyarrow`, `pandas`
@@ -52,6 +54,11 @@ Behavioral transformation DSL: run `GenerateBehavior.mwe2` in the
 `BehaviorRunner` invocations in the README. Run `BehaviorRunnerTest` as JUnit from `eclipse/`.
 For the interactive demo, run `npm run demo` from the repository root and open
 `http://127.0.0.1:8765/`. The prerequisites and optional arguments are in the README.
+
+Visualization compiler: from `eclipse/`, run `VisualizationRunner` with a `.viz`
+declaration, an input XMI, an output `.vir.json`, and optional `scope=`, `trajectory=`,
+`aggregation=`, `bins=` or `width=` arguments. Run `VisualizationCompilerTest` as JUnit.
+The chart examples and the VIR schema are in the README.
 
 Sampler (Python 3.10+, run from `trajectory_sampling/`):
 
@@ -118,8 +125,11 @@ Typical workflow:
 
 The structural unified model records actions and observations. On `vis_dsl`, the first Xtext
 behavioral transformation slice supports JSON lookups, overlapping sequence replacements, and
-XMI provenance through chained transformations. The earlier behavioral design is historical.
-The visual pattern editor and corpus comparison for the saved research questions are pending.
+XMI provenance through chained transformations. The visualization compiler now parses `.viz`
+files, validates and compiles `bar` and `histogram` declarations against unified or behavioral
+models, and serializes evidence-linked VIR JSON with source fingerprints. The workbench previews
+interactive bars and histograms. The earlier behavioral design is historical. Ordered sequences,
+repair overlays, transition graphs, and corpus comparison for the saved research questions are pending.
 
 ## Maintaining this file
 

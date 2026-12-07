@@ -65,3 +65,20 @@ The current runner records matched steps and objects reached while evaluating a 
 Resolve group members by following those membership links toward the selected base model. The span from first to last member is a layout aid. Context between nonconsecutive members remains visible and can be distinguished from members. Use separate lanes for overlaps and explicit child group IDs for nesting. Keep source evidence distinct from visual membership at every level.
 
 Store source model identities and fingerprints with saved visualization output. Existing XMI can be overwritten by a later transformation, so check fingerprints before using saved evidence and request recompilation when the referenced model changed. Keep the EMF chain through intermediate models to the unified steps and raw trace records. Export relative source references from the visualization artifact’s location.
+
+## Implemented compiler slice
+
+The first slice is in `eclipse/mde.trajectory.behavior`. `Behavior.xtext` accepts `visualize`
+declarations, `VisualizationCompiler` validates selectors, units, aggregations and bins, and
+`VisualizationRunner` resolves and loads the read-only input. `VisualizationSerializer` writes
+the versioned document with deterministic row IDs, model-relative evidence, source fingerprints
+and a staleness check. `VisualizationCompilerTest` covers grouped bars, mean, median and share,
+per-trajectory and per-step histograms, shared bins, zero and missing values, and serialization.
+The schema is `eclipse/model/visualization.schema.json`; examples are in
+`examples/visualization/`.
+
+This slice supports `bar` and `histogram`. The default scope is `shared` when a series is bound
+and `all` otherwise. Bars default to `count`; an explicit `mean`, `median` or `share` overrides
+it. A histogram uses `count` per trajectory or a numeric field per step, with shared bins from
+the pooled values. The remaining sequence, overlay, transition and renderer work follows the
+milestones in [the implementation plan](03-milestones-and-verification.md).

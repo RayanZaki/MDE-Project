@@ -1,6 +1,7 @@
 # Declarative visualization extension
 
-**Status** · Proposed implementation plan. The stages below describe future work.
+**Status** · The workbench previews `bar` and `histogram` declarations and saves versioned,
+evidence-linked VIR JSON. The sequence, overlay and transition views are still proposed.
 
 ## Goal
 

@@ -1,0 +1,6 @@
+visualize RepairsPerTrajectory from behavioral "repair" {
+    histogram RepairAttempt;
+    x := count();
+    unit trajectory;
+    series := trajectory.agent.family;
+}

@@ -3,6 +3,9 @@ package mde.trajectory.behavior;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -71,16 +74,35 @@ public final class BehaviorRunner {
     }
 
     static Transformation readSpecification(Path specFile) {
+        EObject declaration = readDeclaration(specFile);
+        if (declaration instanceof Transformation transform) return transform;
+        throw new IllegalArgumentException("Expected a transform declaration.");
+    }
+
+    static EObject readDeclaration(Path specFile) {
+        return readDeclaration(specFile, null);
+    }
+
+    static EObject readDeclaration(Path specFile, String text) {
         new BehaviorStandaloneSetup().createInjectorAndDoEMFRegistration();
         ResourceSet resources = new ResourceSetImpl();
         var factories = resources.getResourceFactoryRegistry();
         factories.getExtensionToFactoryMap().put(uri(specFile).fileExtension(),
                 factories.getFactory(URI.createURI("file.behavior")));
-        Resource specification = resources.getResource(uri(specFile), true);
+        Resource specification;
+        if (text == null) specification = resources.getResource(uri(specFile), true);
+        else {
+            specification = resources.createResource(uri(specFile));
+            try {
+                specification.load(new ByteArrayInputStream(text.getBytes(StandardCharsets.UTF_8)), Map.of());
+            } catch (IOException failure) {
+                throw new IllegalArgumentException("Cannot read specification.", failure);
+            }
+        }
         if (!specification.getErrors().isEmpty() || specification.getContents().isEmpty()) {
             throw new IllegalArgumentException("Invalid specification: " + specification.getErrors());
         }
-        return (Transformation) specification.getContents().get(0);
+        return specification.getContents().get(0);
     }
 
     static EObject transform(Transformation transform, Path mappingDirectory, Path inputFile, Path outputFile,
@@ -207,7 +229,7 @@ public final class BehaviorRunner {
         return scalar(current);
     }
 
-    private static Object read(EObject object, String field) {
+    static Object read(EObject object, String field) {
         if (isBehaviorStep(object)) {
             for (EObject entry : elements(object, "fields")) {
                 if (field.equals(get(entry, "name"))) return get(entry, "value");
@@ -351,7 +373,7 @@ public final class BehaviorRunner {
         }
     }
 
-    private static String kind(EObject step) {
+    static String kind(EObject step) {
         return isBehaviorStep(step) ? (String) get(step, "kind") : step.eClass().getName();
     }
 
@@ -373,7 +395,7 @@ public final class BehaviorRunner {
         return model.getEFactoryInstance().create((EClass) model.getEClassifier(classifier));
     }
 
-    private static Object get(EObject object, String name) {
+    static Object get(EObject object, String name) {
         EStructuralFeature feature = object.eClass().getEStructuralFeature(name);
         return feature == null ? null : object.eGet(feature);
     }
@@ -383,7 +405,7 @@ public final class BehaviorRunner {
     }
 
     @SuppressWarnings("unchecked")
-    private static List<EObject> elements(EObject object, String name) {
+    static List<EObject> elements(EObject object, String name) {
         return (List<EObject>) Objects.requireNonNull(get(object, name), "Missing list: " + name);
     }
 

@@ -2,6 +2,9 @@ grammar mde.trajectory.behavior.Behavior with org.eclipse.xtext.common.Terminals
 
 generate behavior "http://mde-project/behavior/spec/1.0"
 
+Declaration:
+    Transformation | Visualization;
+
 Transformation:
     'transform' name=ID 'from' source=Source (inputFile=STRING)? '{'
         ('select' selected+=ID (',' selected+=ID)* ';')?
@@ -29,3 +32,15 @@ Value: Literal | FieldPath | Lookup;
 Literal: value=STRING;
 FieldPath: alias=ID ('.' fields+=ID)+;
 Lookup: 'lookup' mapping=ID '[' keys+=FieldPath (',' keys+=FieldPath)* ']';
+
+Visualization:
+    'visualize' name=ID 'from' source=Source (inputFile=STRING)? '{'
+        chart=ChartKind (all?='*' | selector=ID) ';'
+        (axes+=ChartBinding | 'unit' unit=ID ';' | 'where' filter=ChartFilter ';')*
+    '}';
+
+enum ChartKind: BAR='bar' | HISTOGRAM='histogram';
+
+ChartBinding: channel=ID ':=' path=ChartPath (aggregate?='(' ')')? ';';
+ChartFilter: path=ChartPath operator=Operator value=STRING;
+ChartPath: parts+=ID ('.' parts+=ID)*;

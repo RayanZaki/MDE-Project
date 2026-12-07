@@ -17,7 +17,7 @@ Workflow {
     }
     language = StandardLanguage {
       name = "mde.trajectory.behavior.Behavior"
-      fileExtensions = "behavior"
+      fileExtensions = "behavior, viz"
       serializer = { generateStub = false }
       generator = { generateXtendStub = false }
     }

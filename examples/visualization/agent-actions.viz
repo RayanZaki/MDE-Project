@@ -1,0 +1,6 @@
+visualize AgentActions from behavioral "classify" {
+    bar *;
+    x := kind;
+    y := count();
+    series := trajectory.agent.family;
+}

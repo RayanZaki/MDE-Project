@@ -14,6 +14,8 @@ The project compares trajectories from multiple coding agents on the same tasks 
   - `docs/scope-note.md` — short project scope and non-goals
 - `eclipse/` — Eclipse workspace for the modeling toolchain
 - `examples/behavior/` — runnable behavioral transformations and JSON mappings
+- `examples/visualization/` — small `.viz` declarations for the chart compiler
+- `eclipse/model/visualization.schema.json` — versioned JSON contract for compiled charts
 - `viewer/` — workbench server, launchers, and generated offline HTML exports
   - `viewer/templates/` — editable HTML for the workbench, trajectory viewer, and replays
 - `output/` — generated corpora and models (ignored by Git)
@@ -147,6 +149,41 @@ to move focus out.
 Behavioral suggestions use the saved input model and fields declared by its producing rule file.
 Unsaved edits stay in the browser tab when you switch files. The workbench uses the two repository
 example JSON mappings.
+
+## Visualization compiler
+
+The first visualization slice compiles `bar` and `histogram` declarations into the versioned
+visualization intermediate representation (VIR). The same Xtext project registers `.behavior`
+and `.viz` files. Run `GenerateBehavior.mwe2` after changing the grammar.
+
+In the workbench, open a `.viz` example under **Visualizations** or pick **New visualization**.
+**Preview visualization** runs the compiler. Use **Scope** to compare agents on shared tasks,
+include all trajectories, or view just the selected trajectory. Switch a histogram between counts
+and relative frequency, or switch grouped bars between totals, means, medians, and shares.
+Hover or focus a bar for its values. Select it to inspect contributing steps. **Save file** stores
+the declaration under `workbench/visualizations/`, and **Save VIR JSON** stores the current
+compiled chart there with evidence references.
+
+From `eclipse/`, compile an example against the unified corpus or a saved behavioral model:
+
+```text
+../examples/visualization/action-kinds.viz ../workbench/corpus.xmi ../output/action-kinds.vir.json
+../examples/visualization/agent-actions.viz ../workbench/models/classify.xmi ../output/agent-actions.vir.json
+../examples/visualization/repairs-per-trajectory.viz ../workbench/models/repair.xmi ../output/repairs.vir.json width=0.5
+```
+
+Optional `key=value` arguments follow the output path: `scope` (`all`, `shared`, `trajectory`),
+`trajectory` (a run ID for the single-trajectory scope), `aggregation` (`count`, `frequency`,
+`mean`, `median`, `share`), `bins` and `width`. The compiler loads models read-only, validates
+selectors, units and aggregations, and emits model-relative evidence with SHA-256 input
+fingerprints. Omit `trajectory=` for aggregate scopes.
+
+A saved VIR can be checked against its inputs with `VisualizationSerializer.isCurrent(path)`;
+a changed source model makes the artifact stale. The JSON shape is defined by
+[eclipse/model/visualization.schema.json](eclipse/model/visualization.schema.json). Run
+`VisualizationCompilerTest` with JUnit from `eclipse/`. Sequence, overlay and transition views are
+the next stages in the
+[visualization plan](docs/visualization-plan/README.md).
 
 ## Interactive trajectory viewer
 
