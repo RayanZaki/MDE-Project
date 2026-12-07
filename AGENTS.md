@@ -30,12 +30,12 @@ When starting fresh, read in order:
   - `docs/scope-note.md` — bounded scope, metrics/detectors in scope, non-goals
   - `docs/research-questions.md` — main empirical questions and their overlap with prior work
   - `docs/behavior-model-design.md` — initial behavioral metamodel and model-building DSL semantics
-- `eclipse/` — EMF metamodels, raw-to-unified transformation, and offline trajectory viewer (`viewer/`)
-  - `mde.trajectory.rq1/` — Xtext RQ1 prototype; `examples/paper-rq1.rq1` is its example specification
-  - `model/rq1-result.ecore` — evidence-linked RQ1 result metamodel
-  - `model/behavior-sequence.ecore` and `examples/behavior/` — behavioral sequence metamodel and runnable transformations
-  - `viewer/behavior-demo.html` — interactive editor and behavioral model viewer
-  - `output/` — generated unified corpus and viewer (ignored by Git)
+- `eclipse/` — EMF metamodels and raw-to-unified transformation
+  - `mde.trajectory.behavior/` — Xtext behavioral DSL, runner, and tests
+  - `model/behavior.ecore` — behavioral sequence metamodel
+- `examples/behavior/` — runnable transformations and their JSON mappings
+- `viewer/` — behavioral workbench server and launcher, HTML sources, and the replay exporter
+- `output/` — generated corpora, models, and HTML exports (ignored by Git)
 - `trajectory_sampling/` — Python sampler and data for the trajectory corpus
   - `sample_trajectories.py` — downloads/parses two Hugging Face datasets: `nebius/SWE-agent-trajectories` (SWE-agent) and `nebius/SWE-rebench-openhands-trajectories` (OpenHands)
   - `requirements.txt` — `huggingface_hub`, `pyarrow`, `pandas`
@@ -44,15 +44,11 @@ When starting fresh, read in order:
 
 ## Commands
 
-RQ1 prototype: generate `eclipse/mde.trajectory.rq1/src/mde/trajectory/rq1/GenerateRq1.mwe2`
-as an MWE2 workflow in Eclipse; run `mde.trajectory.rq1.Rq1Runner` with the working directory
-`eclipse/` and arguments `examples/paper-rq1.rq1 output/corpus.xmi output/rq1.xmi output/rq1.md`.
-Generate `output/corpus.xmi` with `mde.trajectory.Main` first. Run `Rq1RunnerTest` as JUnit.
-
-Behavioral transformation DSL: run the `GenerateBehavior.mwe2` workflow, then follow the two
+Behavioral transformation DSL: run `GenerateBehavior.mwe2` in the
+`mde.trajectory.behavior` project, then follow the two
 `BehaviorRunner` invocations in the README. Run `BehaviorRunnerTest` as JUnit from `eclipse/`.
-For the interactive demo, run `mde.trajectory.behavior.BehaviorDemo` from `eclipse/` and open
-`http://127.0.0.1:8765/`. The optional corpus and port arguments are in the README.
+For the interactive demo, run `npm run demo` from the repository root and open
+`http://127.0.0.1:8765/`. The prerequisites and optional arguments are in the README.
 
 Sampler (Python 3.10+, run from `trajectory_sampling/`):
 
@@ -68,7 +64,7 @@ The sampler downloads multi-GB parquet files (~1.1 GB and ~2.1 GB) into `data/ca
 
 Run `mde.trajectory.Main`, `mde.trajectory.ViewerExport`, and JUnit tests in Eclipse Modeling Tools; the viewer's program arguments are in `README.md`.
 
-Standalone agent replays: run `python3 eclipse/viewer/export-agent-replays.py` from the repository root to generate the SWE-agent and OpenHands HTML pages under `eclipse/output/`.
+Standalone agent replays: run `python3 viewer/export-agent-replays.py` from the repository root to generate the SWE-agent and OpenHands HTML pages under `output/`.
 
 ## Scope guardrails
 

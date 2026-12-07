@@ -101,7 +101,7 @@ public final class ViewerExport {
         data.put("steps", steps);
         trajectories.add(data);
         }
-        String template = Files.readString(new File("viewer/trajectory.html").toPath(), StandardCharsets.UTF_8);
+        String template = Files.readString(new File("../viewer/trajectory.html").toPath(), StandardCharsets.UTF_8);
         // Gson escapes HTML-sensitive characters so raw traces cannot close the script element.
         String json = new Gson().toJson(trajectories);
         if (!template.contains("/*__TRAJECTORY_DATA__*/")) throw new IllegalStateException("Viewer data marker missing");

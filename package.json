@@ -1,0 +1,7 @@
+{
+  "name": "mde-trajectory-workbench",
+  "private": true,
+  "scripts": {
+    "demo": "node viewer/run-demo.mjs"
+  }
+}

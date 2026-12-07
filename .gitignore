@@ -26,8 +26,8 @@ trajectory_sampling/data/cache/
 trajectory_sampling/data/samples/
 trajectory_sampling/data/models/
 eclipse/models-out/
-eclipse/output/
-eclipse/mde.trajectory.rq1/model/generated/
+/output/
+eclipse/mde.trajectory.behavior/model/generated/
 !trajectory_sampling/data/samples_tiny/
 !trajectory_sampling/data/samples_tiny/**
 trajectory_sampling/data/samples/*.eval_logs.txt

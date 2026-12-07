@@ -1,7 +1,0 @@
-// Action count is a proxy, not an LLM iteration count.
-analysis PaperRQ1 {
-  task = "ShawHahnLab__igseq-57";
-  metric actionCount = count(actions);
-  metric observationCount = count(observations);
-  metric resolution = outcome.resolved;
-}

@@ -1,10 +1,10 @@
 # Behavioral model and model-building DSL: first design
 
-> Historical draft: this design refers to `ActionKind` and `TestRun` in the unified model. Those
-> elements were removed on the structural-model branch. The behavioral DSL and its classification
-> semantics must be redesigned; this document does not specify the current unified metamodel.
+> Historical draft. The current DSL uses an ordered sequence of behavioral steps, defined in
+> [the behavioral metamodel](../eclipse/model/behavior.ecore). See the
+> [README](../README.md#behavioral-transformation-dsl) for the implemented syntax.
 
-Status: design and draft metamodel only. The syntax below is proposed; no parser or evaluator exists yet.
+Status: initial proposal for a phase-and-episode model.
 This document makes MVP choices so the first implementation can be checked on the shared fixtures.
 
 ## Purpose
@@ -65,7 +65,7 @@ These examples are specifications, not results claimed from the real fixtures.
 
 ## Draft behavioral metamodel
 
-`eclipse/model/behavior.ecore` defines `BehaviorModel`, `Phase`, `Transition` and `Episode`. Cross-references target
+The original draft metamodel defined `BehaviorModel`, `Phase`, `Transition` and `Episode`. Cross-references target
 the existing unified trajectory and actions, so evidence is not copied or lost. The evaluator must enforce the
 semantics above, including action ownership, ordering, same-model transitions, nonempty evidence, and rule validity;
 the draft metamodel alone does not enforce them. Serialize the behavioral model with a resolvable URI to the unified

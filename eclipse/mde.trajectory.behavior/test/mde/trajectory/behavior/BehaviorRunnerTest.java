@@ -1,0 +1,156 @@
+package mde.trajectory.behavior;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertThrows;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.stream.Collectors;
+import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.resource.ResourceSet;
+import org.eclipse.emf.ecore.resource.impl.ResourceSetImpl;
+import org.eclipse.emf.ecore.xmi.impl.EcoreResourceFactoryImpl;
+import org.eclipse.emf.ecore.xmi.impl.XMIResourceFactoryImpl;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
+
+public class BehaviorRunnerTest {
+    private static final Path EXAMPLES = Path.of("../examples/behavior");
+
+    @Rule public TemporaryFolder tmp = new TemporaryFolder();
+
+    @Test
+    public void copiesOutcomesAndResolvesEvidenceAfterReload() throws Exception {
+        Path input = fixture("read,edit,test=1,edit,test=0,edit");
+        Path actions = output("actions.xmi");
+        Path repairs = output("repairs.xmi");
+        BehaviorRunner.run(EXAMPLES.resolve("classify.behavior"), input, actions);
+        BehaviorRunner.run(EXAMPLES.resolve("repair.behavior"), actions, repairs);
+
+        ResourceSet resources = models();
+        List<EObject> result = steps(resources, repairs);
+        List<EObject> source = steps(resources, input);
+        assertEquals(List.of("READ", "RepairAttempt", "RepairAttempt", "EDIT"), kinds(result));
+        assertEquals("failed", field(result.get(1), "outcome"));
+        assertEquals("passed", field(result.get(2), "outcome"));
+        assertSame(source.get(0), list(list(result.get(0), "origins").get(0), "origins").get(0));
+        EObject classifiedTest = list(result.get(1), "origins").get(1);
+        assertEquals(List.of(source.get(2), source.get(3)), list(classifiedTest, "origins"));
+        assertEquals("trace.json", get((EObject) get(source.get(3), "source"), "file"));
+        assertThrows(IllegalArgumentException.class,
+                () -> BehaviorRunner.run(EXAMPLES.resolve("repair.behavior"), actions, input));
+    }
+
+    @Test
+    public void matchesOverlapAndOnlySkipsExplicitlyIgnoredElements() throws Exception {
+        Path input = fixture("edit,test=1,edit,message,test=1,edit");
+        Path actions = output("actions.xmi");
+        Path specs = output("classify.behavior");
+        Files.writeString(specs, Files.readString(EXAMPLES.resolve("classify.behavior"))
+                .replace("select Action;", "select Action, Message;"));
+        Files.copy(EXAMPLES.resolve("action-labels.json"), output("action-labels.json"));
+        Files.copy(EXAMPLES.resolve("test-outcomes.json"), output("test-outcomes.json"));
+        BehaviorRunner.run(specs, input, actions);
+
+        Path rule = output("overlap.behavior");
+        String pattern = "rule loop { match EDIT as a -> TEST as b -> EDIT as c;";
+        String tail = " where b.outcome == \"failed\"; emit \"Loop\"; } }";
+        Files.writeString(rule, "transform Loops from behavioral { " + pattern + tail);
+        Path strict = output("strict.xmi");
+        BehaviorRunner.run(rule, actions, strict);
+        assertEquals(List.of("Loop", "Message", "TEST", "EDIT"), kinds(steps(models(), strict)));
+
+        Files.writeString(rule, "transform Loops from behavioral { " + pattern + " ignore Message;" + tail);
+        Path ignored = output("ignored.xmi");
+        BehaviorRunner.run(rule, actions, ignored);
+        List<EObject> result = steps(models(), ignored);
+        assertEquals(List.of("Loop", "Loop", "Message"), kinds(result));
+        assertSame(list(result.get(0), "origins").get(2), list(result.get(1), "origins").get(0));
+    }
+
+    @Test
+    public void importsTupleKeysFromDifferentSourceTypes() throws Exception {
+        Path input = fixture("test=1,test=0");
+        Path spec = output("tuple.behavior");
+        Files.writeString(output("labels.json"),
+                "{\"entries\":[{\"key\":[\"pytest\",1],\"value\":\"FailedCheck\"}]}");
+        Files.writeString(spec, "transform Checks from unified { import labels from \"labels.json\";"
+                + " rule testResult { match Action as a -> Observation as o;"
+                + " emit lookup labels[a.tool, o.exitCode]; } }");
+        Path derived = output("checks.xmi");
+        BehaviorRunner.run(spec, input, derived);
+        ResourceSet resources = models();
+        List<EObject> result = steps(resources, derived);
+        assertEquals(List.of("FailedCheck", "Action", "Observation"), kinds(result));
+        assertEquals(steps(resources, input).subList(0, 2), list(result.get(0), "origins"));
+    }
+
+    private Path fixture(String sequence) throws Exception {
+        StringBuilder xml = new StringBuilder("<?xml version=\"1.0\"?>\n"
+                + "<trajectory:Corpus xmlns:xmi=\"http://www.omg.org/XMI\" xmi:version=\"2.0\" "
+                + "xmlns:trajectory=\"http://mde-project/trajectory/0.1\" "
+                + "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"><trajectories runId=\"run\">");
+        int i = 0;
+        for (String token : sequence.split(",")) {
+            if (token.startsWith("test=")) {
+                xml.append("<steps xsi:type=\"trajectory:Action\" index=\"").append(i)
+                        .append("\" tool=\"pytest\" observation=\"//@trajectories.0/@steps.").append(i + 1)
+                        .append("\"><source file=\"trace.json\"/></steps>");
+                xml.append("<steps xsi:type=\"trajectory:Observation\" index=\"").append(i + 1)
+                        .append("\" action=\"//@trajectories.0/@steps.").append(i)
+                        .append("\" exitCode=\"").append(token.substring(5))
+                        .append("\"><source file=\"trace.json\"/></steps>");
+                i += 2;
+            } else {
+                xml.append("<steps index=\"").append(i++).append("\" xsi:type=\"trajectory:");
+                if ("message".equals(token)) xml.append("Message\" text=\"status");
+                else xml.append("Action\" tool=\"").append("read".equals(token) ? "open" : token);
+                xml.append("\"><source file=\"trace.json\"/></steps>");
+            }
+        }
+        Path path = output("unified.xmi");
+        Files.writeString(path, xml.append("</trajectories></trajectory:Corpus>"));
+        return path;
+    }
+
+    private Path output(String name) { return tmp.getRoot().toPath().resolve(name); }
+
+    private static ResourceSet models() {
+        ResourceSet rs = new ResourceSetImpl();
+        rs.getResourceFactoryRegistry().getExtensionToFactoryMap().put("ecore", new EcoreResourceFactoryImpl());
+        rs.getResourceFactoryRegistry().getExtensionToFactoryMap().put("xmi", new XMIResourceFactoryImpl());
+        for (String file : List.of("trajectory.ecore", "behavior.ecore")) {
+            EPackage model = (EPackage) rs.getResource(uri(Path.of("model", file)), true).getContents().get(0);
+            rs.getPackageRegistry().put(model.getNsURI(), model);
+        }
+        return rs;
+    }
+
+    private static URI uri(Path path) {
+        return URI.createFileURI(path.toAbsolutePath().toString());
+    }
+
+    private static List<EObject> steps(ResourceSet rs, Path file) throws Exception {
+        EObject root = rs.getResource(uri(file.toRealPath()), true).getContents().get(0);
+        return list(list(root, "trajectories").get(0), "steps");
+    }
+
+    private static List<String> kinds(List<EObject> steps) {
+        return steps.stream().map(step -> (String) get(step, "kind")).collect(Collectors.toList());
+    }
+
+    private static String field(EObject step, String name) {
+        return list(step, "fields").stream().filter(field -> name.equals(get(field, "name")))
+                .map(field -> (String) get(field, "value")).findFirst().orElseThrow();
+    }
+
+    private static Object get(EObject o, String feature) { return o.eGet(o.eClass().getEStructuralFeature(feature)); }
+
+    @SuppressWarnings("unchecked")
+    private static List<EObject> list(EObject o, String feature) { return (List<EObject>) get(o, feature); }
+}
