@@ -1,0 +1,9 @@
+visualize StudyRepairRetries from behavioral "study-activities" {
+    sequence *;
+    overlay RepairAttempt from behavioral "study-repairs" {
+        color by outcome;
+    }
+    overlay RepairRetry from behavioral "study-retries" {
+        color by outcome;
+    }
+}

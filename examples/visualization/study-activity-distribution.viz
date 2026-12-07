@@ -1,0 +1,6 @@
+visualize StudyActivityDistribution from behavioral "study-activities" {
+    bar *;
+    x := kind;
+    y := count();
+    series := trajectory.agent.family;
+}

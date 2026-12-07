@@ -1,0 +1,7 @@
+{
+  "entries": [
+    {"key": ["SYSTEM"], "value": "SYSTEM_MESSAGE"},
+    {"key": ["TASK"], "value": "TASK_MESSAGE"},
+    {"key": ["AGENT"], "value": "AGENT_MESSAGE"}
+  ]
+}

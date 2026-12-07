@@ -1,0 +1,341 @@
+<?xml version="1.0" encoding="ASCII"?>
+<behaviorSequence:BehaviorCorpus xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:behaviorSequence="http://mde-project/behavior/sequence/1.0">
+  <trajectories>
+    <origin href="study-activities.xmi#//@trajectories.0"/>
+    <steps kind="EDIT">
+      <fields name="file"/>
+      <origins href="study-activities.xmi#//@trajectories.0/@steps.3"/>
+    </steps>
+  </trajectories>
+  <trajectories>
+    <origin href="study-activities.xmi#//@trajectories.1"/>
+    <steps kind="EDIT">
+      <fields name="file"/>
+      <origins href="study-activities.xmi#//@trajectories.1/@steps.11"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file"/>
+      <origins href="study-activities.xmi#//@trajectories.1/@steps.12"/>
+    </steps>
+  </trajectories>
+  <trajectories>
+    <origin href="study-activities.xmi#//@trajectories.2"/>
+    <steps kind="EDIT">
+      <fields name="file" value="pipeline.dvc"/>
+      <origins href="study-activities.xmi#//@trajectories.2/@steps.0"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file"/>
+      <origins href="study-activities.xmi#//@trajectories.2/@steps.1"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file"/>
+      <origins href="study-activities.xmi#//@trajectories.2/@steps.7"/>
+    </steps>
+  </trajectories>
+  <trajectories>
+    <origin href="study-activities.xmi#//@trajectories.3"/>
+    <steps kind="EDIT">
+      <fields name="file" value="reproduce.py"/>
+      <origins href="study-activities.xmi#//@trajectories.3/@steps.0"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file"/>
+      <origins href="study-activities.xmi#//@trajectories.3/@steps.1"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file" value="test_concat.py"/>
+      <origins href="study-activities.xmi#//@trajectories.3/@steps.19"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file"/>
+      <origins href="study-activities.xmi#//@trajectories.3/@steps.20"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file" value="concat_with_fffw.py"/>
+      <origins href="study-activities.xmi#//@trajectories.3/@steps.25"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file"/>
+      <origins href="study-activities.xmi#//@trajectories.3/@steps.26"/>
+    </steps>
+  </trajectories>
+  <trajectories>
+    <origin href="study-activities.xmi#//@trajectories.4"/>
+    <steps kind="EDIT">
+      <fields name="file"/>
+      <origins href="study-activities.xmi#//@trajectories.4/@steps.10"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file" value="test_harmonize_keys.py"/>
+      <origins href="study-activities.xmi#//@trajectories.4/@steps.11"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file"/>
+      <origins href="study-activities.xmi#//@trajectories.4/@steps.12"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file"/>
+      <origins href="study-activities.xmi#//@trajectories.4/@steps.14"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file"/>
+      <origins href="study-activities.xmi#//@trajectories.4/@steps.15"/>
+    </steps>
+  </trajectories>
+  <trajectories>
+    <origin href="study-activities.xmi#//@trajectories.5"/>
+    <steps kind="EDIT">
+      <fields name="file" value="reproduce.py"/>
+      <origins href="study-activities.xmi#//@trajectories.5/@steps.0"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file"/>
+      <origins href="study-activities.xmi#//@trajectories.5/@steps.1"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file"/>
+      <origins href="study-activities.xmi#//@trajectories.5/@steps.7"/>
+    </steps>
+  </trajectories>
+  <trajectories>
+    <origin href="study-activities.xmi#//@trajectories.6"/>
+    <steps kind="EDIT">
+      <fields name="file" value="/workspace/ShawHahnLab__igseq__0.5/reproduce_issue.py"/>
+      <origins href="study-activities.xmi#//@trajectories.6/@steps.19"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file" value="/workspace/ShawHahnLab__igseq__0.5/igseq/tree.py"/>
+      <origins href="study-activities.xmi#//@trajectories.6/@steps.22"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file" value="/workspace/ShawHahnLab__igseq__0.5/comprehensive_test.py"/>
+      <origins href="study-activities.xmi#//@trajectories.6/@steps.24"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file" value="/workspace/ShawHahnLab__igseq__0.5/test_commands.py"/>
+      <origins href="study-activities.xmi#//@trajectories.6/@steps.29"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file" value="/workspace/ShawHahnLab__igseq__0.5/final_verification.py"/>
+      <origins href="study-activities.xmi#//@trajectories.6/@steps.32"/>
+    </steps>
+  </trajectories>
+  <trajectories>
+    <origin href="study-activities.xmi#//@trajectories.7"/>
+    <steps kind="EDIT">
+      <fields name="file" value="/workspace/cherrypy__cherrypy__10.2/test_reproduce_issue.py"/>
+      <origins href="study-activities.xmi#//@trajectories.7/@steps.34"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file" value="/workspace/cherrypy__cherrypy__10.2/simple_reproduction.py"/>
+      <origins href="study-activities.xmi#//@trajectories.7/@steps.37"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file" value="/workspace/cherrypy__cherrypy__10.2/cherrypy/_cperror.py"/>
+      <origins href="study-activities.xmi#//@trajectories.7/@steps.44"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file" value="/workspace/cherrypy__cherrypy__10.2/comprehensive_test.py"/>
+      <origins href="study-activities.xmi#//@trajectories.7/@steps.47"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file" value="/workspace/cherrypy__cherrypy__10.2/test_regex_compatibility.py"/>
+      <origins href="study-activities.xmi#//@trajectories.7/@steps.53"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file" value="/workspace/cherrypy__cherrypy__10.2/final_verification.py"/>
+      <origins href="study-activities.xmi#//@trajectories.7/@steps.57"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file" value="/workspace/cherrypy__cherrypy__10.2/final_test.py"/>
+      <origins href="study-activities.xmi#//@trajectories.7/@steps.65"/>
+    </steps>
+  </trajectories>
+  <trajectories>
+    <origin href="study-activities.xmi#//@trajectories.8"/>
+    <steps kind="EDIT">
+      <fields name="file" value="/workspace/iterative__dvc__0.93/test_reproduce_issue.py"/>
+      <origins href="study-activities.xmi#//@trajectories.8/@steps.41"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file" value="/workspace/iterative__dvc__0.93/dvc/repo/run.py"/>
+      <origins href="study-activities.xmi#//@trajectories.8/@steps.47"/>
+    </steps>
+    <steps kind="RepeatedFileEdit" rule="nextEditToSameFile">
+      <fields name="file" value="/workspace/iterative__dvc__0.93/test_comprehensive.py"/>
+      <origins href="study-activities.xmi#//@trajectories.8/@steps.49"/>
+      <origins href="study-activities.xmi#//@trajectories.8/@steps.51"/>
+      <matched href="study-activities.xmi#//@trajectories.8/@steps.49"/>
+      <matched href="study-activities.xmi#//@trajectories.8/@steps.51"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file" value="/workspace/iterative__dvc__0.93/test_exact_issue.py"/>
+      <origins href="study-activities.xmi#//@trajectories.8/@steps.66"/>
+    </steps>
+  </trajectories>
+  <trajectories>
+    <origin href="study-activities.xmi#//@trajectories.9"/>
+    <steps kind="RepeatedFileEdit" rule="nextEditToSameFile">
+      <fields name="file" value="/workspace/just-work__fffw__3.1/reproduce_issue.py"/>
+      <origins href="study-activities.xmi#//@trajectories.9/@steps.18"/>
+      <origins href="study-activities.xmi#//@trajectories.9/@steps.20"/>
+      <matched href="study-activities.xmi#//@trajectories.9/@steps.18"/>
+      <matched href="study-activities.xmi#//@trajectories.9/@steps.20"/>
+    </steps>
+    <steps kind="RepeatedFileEdit" rule="nextEditToSameFile">
+      <fields name="file" value="/workspace/just-work__fffw__3.1/debug_meta.py"/>
+      <origins href="study-activities.xmi#//@trajectories.9/@steps.23"/>
+      <origins href="study-activities.xmi#//@trajectories.9/@steps.26"/>
+      <matched href="study-activities.xmi#//@trajectories.9/@steps.23"/>
+      <matched href="study-activities.xmi#//@trajectories.9/@steps.26"/>
+    </steps>
+    <steps kind="RepeatedFileEdit" rule="nextEditToSameFile">
+      <fields name="file" value="/workspace/just-work__fffw__3.1/reproduce_issue.py"/>
+      <origins href="study-activities.xmi#//@trajectories.9/@steps.28"/>
+      <origins href="study-activities.xmi#//@trajectories.9/@steps.30"/>
+      <matched href="study-activities.xmi#//@trajectories.9/@steps.28"/>
+      <matched href="study-activities.xmi#//@trajectories.9/@steps.30"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file" value="/workspace/just-work__fffw__3.1/comprehensive_test.py"/>
+      <origins href="study-activities.xmi#//@trajectories.9/@steps.32"/>
+    </steps>
+    <steps kind="RepeatedFileEdit" rule="nextEditToSameFile">
+      <fields name="file" value="/workspace/just-work__fffw__3.1/fffw/encoding/filters.py"/>
+      <origins href="study-activities.xmi#//@trajectories.9/@steps.36"/>
+      <origins href="study-activities.xmi#//@trajectories.9/@steps.37"/>
+      <matched href="study-activities.xmi#//@trajectories.9/@steps.36"/>
+      <matched href="study-activities.xmi#//@trajectories.9/@steps.37"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file" value="/workspace/just-work__fffw__3.1/test_fix.py"/>
+      <origins href="study-activities.xmi#//@trajectories.9/@steps.39"/>
+    </steps>
+    <steps kind="RepeatedFileEdit" rule="nextEditToSameFile">
+      <fields name="file" value="/workspace/just-work__fffw__3.1/test_edge_cases.py"/>
+      <origins href="study-activities.xmi#//@trajectories.9/@steps.52"/>
+      <origins href="study-activities.xmi#//@trajectories.9/@steps.54"/>
+      <matched href="study-activities.xmi#//@trajectories.9/@steps.52"/>
+      <matched href="study-activities.xmi#//@trajectories.9/@steps.54"/>
+    </steps>
+    <steps kind="RepeatedFileEdit" rule="nextEditToSameFile">
+      <fields name="file" value="/workspace/just-work__fffw__3.1/test_edge_cases.py"/>
+      <origins href="study-activities.xmi#//@trajectories.9/@steps.54"/>
+      <origins href="study-activities.xmi#//@trajectories.9/@steps.55"/>
+      <matched href="study-activities.xmi#//@trajectories.9/@steps.54"/>
+      <matched href="study-activities.xmi#//@trajectories.9/@steps.55"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file" value="/workspace/just-work__fffw__3.1/final_verification.py"/>
+      <origins href="study-activities.xmi#//@trajectories.9/@steps.57"/>
+    </steps>
+  </trajectories>
+  <trajectories>
+    <origin href="study-activities.xmi#//@trajectories.10"/>
+    <steps kind="RepeatedFileEdit" rule="nextEditToSameFile">
+      <fields name="file" value="/workspace/matchms__matchms__0.23/reproduce_issue.py"/>
+      <origins href="study-activities.xmi#//@trajectories.10/@steps.17"/>
+      <origins href="study-activities.xmi#//@trajectories.10/@steps.19"/>
+      <matched href="study-activities.xmi#//@trajectories.10/@steps.17"/>
+      <matched href="study-activities.xmi#//@trajectories.10/@steps.19"/>
+    </steps>
+    <steps kind="RepeatedFileEdit" rule="nextEditToSameFile">
+      <fields name="file" value="/workspace/matchms__matchms__0.23/reproduce_issue.py"/>
+      <origins href="study-activities.xmi#//@trajectories.10/@steps.19"/>
+      <origins href="study-activities.xmi#//@trajectories.10/@steps.20"/>
+      <matched href="study-activities.xmi#//@trajectories.10/@steps.19"/>
+      <matched href="study-activities.xmi#//@trajectories.10/@steps.20"/>
+    </steps>
+    <steps kind="RepeatedFileEdit" rule="nextEditToSameFile">
+      <fields name="file" value="/workspace/matchms__matchms__0.23/matchms/utils.py"/>
+      <origins href="study-activities.xmi#//@trajectories.10/@steps.24"/>
+      <origins href="study-activities.xmi#//@trajectories.10/@steps.25"/>
+      <matched href="study-activities.xmi#//@trajectories.10/@steps.24"/>
+      <matched href="study-activities.xmi#//@trajectories.10/@steps.25"/>
+    </steps>
+    <steps kind="RepeatedFileEdit" rule="nextEditToSameFile">
+      <fields name="file" value="/workspace/matchms__matchms__0.23/matchms/utils.py"/>
+      <origins href="study-activities.xmi#//@trajectories.10/@steps.25"/>
+      <origins href="study-activities.xmi#//@trajectories.10/@steps.27"/>
+      <matched href="study-activities.xmi#//@trajectories.10/@steps.25"/>
+      <matched href="study-activities.xmi#//@trajectories.10/@steps.27"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file" value="/workspace/matchms__matchms__0.23/test_custom_keys.py"/>
+      <origins href="study-activities.xmi#//@trajectories.10/@steps.28"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file" value="/workspace/matchms__matchms__0.23/comprehensive_test.py"/>
+      <origins href="study-activities.xmi#//@trajectories.10/@steps.33"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file" value="/workspace/matchms__matchms__0.23/edge_case_tests.py"/>
+      <origins href="study-activities.xmi#//@trajectories.10/@steps.35"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file" value="/workspace/matchms__matchms__0.23/final_validation.py"/>
+      <origins href="study-activities.xmi#//@trajectories.10/@steps.40"/>
+    </steps>
+  </trajectories>
+  <trajectories>
+    <origin href="study-activities.xmi#//@trajectories.11"/>
+    <steps kind="RepeatedFileEdit" rule="nextEditToSameFile">
+      <fields name="file" value="/workspace/numpy__numpy-financial__1.0/reproduce_issue.py"/>
+      <origins href="study-activities.xmi#//@trajectories.11/@steps.15"/>
+      <origins href="study-activities.xmi#//@trajectories.11/@steps.17"/>
+      <matched href="study-activities.xmi#//@trajectories.11/@steps.15"/>
+      <matched href="study-activities.xmi#//@trajectories.11/@steps.17"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file" value="/workspace/numpy__numpy-financial__1.0/understand_requirements.py"/>
+      <origins href="study-activities.xmi#//@trajectories.11/@steps.19"/>
+    </steps>
+    <steps kind="RepeatedFileEdit" rule="nextEditToSameFile">
+      <fields name="file" value="/workspace/numpy__numpy-financial__1.0/numpy_financial/_financial.py"/>
+      <origins href="study-activities.xmi#//@trajectories.11/@steps.22"/>
+      <origins href="study-activities.xmi#//@trajectories.11/@steps.23"/>
+      <matched href="study-activities.xmi#//@trajectories.11/@steps.22"/>
+      <matched href="study-activities.xmi#//@trajectories.11/@steps.23"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file" value="/workspace/numpy__numpy-financial__1.0/test_enhanced_npv.py"/>
+      <origins href="study-activities.xmi#//@trajectories.11/@steps.24"/>
+    </steps>
+    <steps kind="RepeatedFileEdit" rule="nextEditToSameFile">
+      <fields name="file" value="/workspace/numpy__numpy-financial__1.0/test_issue_example.py"/>
+      <origins href="study-activities.xmi#//@trajectories.11/@steps.29"/>
+      <origins href="study-activities.xmi#//@trajectories.11/@steps.30"/>
+      <matched href="study-activities.xmi#//@trajectories.11/@steps.29"/>
+      <matched href="study-activities.xmi#//@trajectories.11/@steps.30"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file" value="/workspace/numpy__numpy-financial__1.0/test_edge_cases.py"/>
+      <origins href="study-activities.xmi#//@trajectories.11/@steps.32"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file" value="/workspace/numpy__numpy-financial__1.0/performance_comparison.py"/>
+      <origins href="study-activities.xmi#//@trajectories.11/@steps.34"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file" value="/workspace/numpy__numpy-financial__1.0/test_doctest.py"/>
+      <origins href="study-activities.xmi#//@trajectories.11/@steps.39"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file" value="/workspace/numpy__numpy-financial__1.0/recalculate_expected.py"/>
+      <origins href="study-activities.xmi#//@trajectories.11/@steps.41"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file" value="/workspace/numpy__numpy-financial__1.0/numpy_financial/_financial.py"/>
+      <origins href="study-activities.xmi#//@trajectories.11/@steps.43"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file" value="/workspace/numpy__numpy-financial__1.0/test_doctest.py"/>
+      <origins href="study-activities.xmi#//@trajectories.11/@steps.45"/>
+    </steps>
+    <steps kind="EDIT">
+      <fields name="file" value="/workspace/numpy__numpy-financial__1.0/final_validation.py"/>
+      <origins href="study-activities.xmi#//@trajectories.11/@steps.49"/>
+    </steps>
+  </trajectories>
+</behaviorSequence:BehaviorCorpus>

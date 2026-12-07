@@ -1364,7 +1364,7 @@ Promise.all([request("/api/examples"), request("/api/trajectories"), request("/a
     picker.add(new Option(trajectory.task + " · " + trajectory.agent + " · " + trajectory.runId, trajectory.runId));
   }
   const files = {"classify.behavior": examples.classify, "repair.behavior": examples.repair, ...savedFiles};
-  for (const name of ["classify.behavior", "repair.behavior", ...artifacts.exampleVisualizations]) bundledSources.add(name);
+  for (const name of [...artifacts.exampleRules, ...artifacts.exampleVisualizations]) bundledSources.add(name);
   for (const name of [...artifacts.savedRules, ...artifacts.savedVisualizations]) savedSources.add(name);
   for (const [name, text] of Object.entries(files)) addFile(name, text);
   corpusName = artifacts.corpus;

@@ -136,7 +136,8 @@ For command-line transformations, the input XMI comes from the program argument.
 
 **New file** in the Explorer opens a starter transformation with an editable source declaration.
 **Save file** writes the current source to `workbench/files/`. Saved files appear in the Explorer
-when you reopen the workbench.
+when you reopen the workbench. Bundled `.behavior` examples appear under **Rules** alongside
+the saved copies.
 
 Use the **×** beside a file in the Explorer and confirm to delete it. You can delete saved
 rules, visualizations, behavioral XMI, and VIR JSON exports, or discard an unsaved file.
@@ -156,10 +157,13 @@ paths such as `action.observation.exitCode`. The editor also suggests step types
 suggestion. With the popup closed, Tab indents the cursor or selected lines. Press Escape then Tab
 to move focus out.
 Behavioral suggestions use the saved input model and fields declared by its producing rule file.
-Unsaved edits stay in the browser tab when you switch files. The workbench uses the two repository
-example JSON mappings.
+Unsaved edits stay in the browser tab when you switch files. Rules can import the repository's
+JSON mappings for named tools, test outcomes, message roles, and observation exit codes.
 
 ## Visualization compiler
+
+The [study questions guide](docs/study-questions.md) maps the course questions to runnable
+behavioral rules and visualization declarations.
 
 The visualization compiler emits the versioned visualization intermediate representation (VIR)
 for `bar`, `stacked`, `histogram`, `line`, `scatter`, `sequence`, and `transitions`.

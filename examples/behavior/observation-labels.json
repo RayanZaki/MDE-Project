@@ -1,0 +1,7 @@
+{
+  "entries": [
+    {"key": [0], "value": "OBS_EXIT_ZERO"},
+    {"key": [null], "value": "OBS_EXIT_UNRECORDED"}
+  ],
+  "default": "OBS_EXIT_NONZERO"
+}

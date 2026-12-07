@@ -1,0 +1,5 @@
+visualize StudyFileVisits from behavioral "study-activities" {
+    bar READ;
+    x := file;
+    y := count();
+}

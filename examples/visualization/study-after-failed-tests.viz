@@ -1,0 +1,3 @@
+visualize StudyAfterFailedTests from behavioral "study-failed-tests" {
+    transitions * by kind;
+}

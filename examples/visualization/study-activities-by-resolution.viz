@@ -1,0 +1,6 @@
+visualize StudyActivitiesByResolution from behavioral "study-activities" {
+    bar *;
+    x := kind;
+    y := share();
+    series := trajectory.outcome.resolved;
+}

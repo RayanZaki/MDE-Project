@@ -1,0 +1,3 @@
+visualize StudyActivityFlow from behavioral "study-activities" {
+    transitions * by kind;
+}

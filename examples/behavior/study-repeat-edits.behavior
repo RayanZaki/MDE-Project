@@ -1,0 +1,11 @@
+transform from behavioral "study-activities" {
+    select EDIT;
+
+    rule nextEditToSameFile {
+        match EDIT as previous -> EDIT as next;
+        where previous.file == next.file;
+        emit "RepeatedFileEdit" {
+            file := next.file;
+        }
+    }
+}

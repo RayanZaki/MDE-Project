@@ -41,7 +41,8 @@ public final class BehaviorDemo {
     private static final Path FILES = Path.of("..").resolve(WORKBENCH).resolve("files");
     private static final Path MODELS = Path.of("..").resolve(WORKBENCH).resolve("models");
     private static final Path VISUALIZATIONS = Path.of("..").resolve(WORKBENCH).resolve("visualizations");
-    private static final Set<String> MAPPINGS = Set.of("action-labels.json", "test-outcomes.json");
+    private static final Set<String> MAPPINGS = Set.of(
+            "action-labels.json", "test-outcomes.json", "message-labels.json", "observation-labels.json");
     private static final Pattern FILE_NAME = Pattern.compile("[a-z0-9_-][a-z0-9_.-]{0,79}\\.behaviou?r",
             Pattern.CASE_INSENSITIVE);
     private static final Pattern CHART_NAME = Pattern.compile("[a-z0-9_-][a-z0-9_.-]{0,79}\\.viz",
@@ -92,6 +93,7 @@ public final class BehaviorDemo {
                 respond(exchange, 200, inputs);
             } else if ("/api/files".equals(path) && "GET".equals(method)) {
                 Map<String, String> files = new LinkedHashMap<>();
+                addFiles(files, EXAMPLES, FILE_NAME);
                 addFiles(files, FILES, FILE_NAME);
                 addFiles(files, CHART_EXAMPLES, CHART_NAME);
                 addFiles(files, VISUALIZATIONS, CHART_NAME);
@@ -105,6 +107,7 @@ public final class BehaviorDemo {
                 respond(exchange, 200, Map.of("corpus", corpus.getFileName().toString(), "models", models,
                         "deletableModels", deletableModels, "exports", savedNames(VISUALIZATIONS, EXPORT_NAME),
                         "savedRules", savedNames(FILES, FILE_NAME), "savedVisualizations", savedNames(VISUALIZATIONS, CHART_NAME),
+                        "exampleRules", savedNames(EXAMPLES, FILE_NAME),
                         "exampleVisualizations", savedNames(CHART_EXAMPLES, CHART_NAME)));
             } else if ("/api/model".equals(path) && "GET".equals(method)) {
                 try {
@@ -138,7 +141,7 @@ public final class BehaviorDemo {
                 try {
                     JsonObject request = JsonParser.parseString(new String(body, StandardCharsets.UTF_8)).getAsJsonObject();
                     if ("/api/delete".equals(path)) {
-                        respond(exchange, 200, deleteFile(corpus, defaults, request));
+                        respond(exchange, 200, deleteFile(corpus, request));
                         return;
                     }
                     SourceFile source = readSource(request);
@@ -213,7 +216,7 @@ public final class BehaviorDemo {
         }
     }
 
-    private static Map<String, Object> deleteFile(Path corpus, Map<String, String> defaults, JsonObject request)
+    private static Map<String, Object> deleteFile(Path corpus, JsonObject request)
             throws IOException {
         String name = option(request, "name");
         String kind = option(request, "kind");
@@ -237,10 +240,8 @@ public final class BehaviorDemo {
         if (Files.isSameFile(corpus, file)) throw new IllegalArgumentException("The active corpus is in use.");
 
         String example = null;
-        if (kind.equals("rule") && (name.equals("classify.behavior") || name.equals("repair.behavior"))) {
-            example = defaults.get(name.substring(0, name.lastIndexOf('.')));
-        } else if (kind.equals("visualization")) {
-            Path bundled = CHART_EXAMPLES.resolve(name);
+        if (kind.equals("rule") || kind.equals("visualization")) {
+            Path bundled = (kind.equals("rule") ? EXAMPLES : CHART_EXAMPLES).resolve(name);
             if (Files.isRegularFile(bundled, LinkOption.NOFOLLOW_LINKS)) example = Files.readString(bundled);
         }
         Files.delete(file);

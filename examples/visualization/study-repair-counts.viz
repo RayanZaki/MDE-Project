@@ -1,0 +1,6 @@
+visualize StudyRepairCounts from behavioral "study-repairs" {
+    histogram RepairAttempt;
+    x := count();
+    unit trajectory;
+    series := trajectory.agent.family;
+}

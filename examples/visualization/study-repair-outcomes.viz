@@ -1,0 +1,6 @@
+visualize StudyRepairOutcomes from behavioral "study-repairs" {
+    bar RepairAttempt;
+    x := outcome;
+    y := count();
+    series := trajectory.agent.family;
+}

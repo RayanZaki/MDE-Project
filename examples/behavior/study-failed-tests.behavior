@@ -1,0 +1,9 @@
+transform from behavioral "study-activities" {
+    rule markFailure {
+        match TEST as test;
+        where test.outcome == "failed";
+        emit "FAILED_TEST" {
+            outcome := test.outcome;
+        }
+    }
+}

@@ -1,0 +1,28 @@
+transform from unified {
+    import tools from "action-labels.json";
+    import messages from "message-labels.json";
+    import observations from "observation-labels.json";
+
+    rule namedTool {
+        match Action as action;
+        emit lookup tools[action.tool] {
+            file := action.targetPath;
+        }
+    }
+
+    rule messageRole {
+        match Message as message;
+        emit lookup messages[message.role] {
+            role := message.role;
+        }
+    }
+
+    rule observationExit {
+        match Observation as observation;
+        emit lookup observations[observation.exitCode] {
+            tool := observation.action.tool;
+            exitCode := observation.exitCode;
+            provenance := observation.exitCodeProvenance;
+        }
+    }
+}

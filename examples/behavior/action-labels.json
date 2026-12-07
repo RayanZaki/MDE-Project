@@ -6,6 +6,20 @@
     {"key": ["str_replace_editor.insert"], "value": "EDIT"},
     {"key": ["str_replace_editor.create"], "value": "EDIT"},
     {"key": ["open"], "value": "READ"},
-    {"key": ["str_replace_editor.view"], "value": "READ"}
+    {"key": ["str_replace_editor.view"], "value": "READ"},
+    {"key": ["find_file"], "value": "SEARCH"},
+    {"key": ["search_dir"], "value": "SEARCH"},
+    {"key": ["search_file"], "value": "SEARCH"},
+    {"key": ["grep"], "value": "SEARCH"},
+    {"key": ["find"], "value": "SEARCH"},
+    {"key": ["rg"], "value": "SEARCH"},
+    {"key": ["ls"], "value": "NAVIGATE"},
+    {"key": ["cd"], "value": "NAVIGATE"},
+    {"key": ["goto"], "value": "NAVIGATE"},
+    {"key": ["scroll_down"], "value": "NAVIGATE"},
+    {"key": ["scroll_up"], "value": "NAVIGATE"},
+    {"key": ["rm"], "value": "REMOVE"},
+    {"key": ["submit"], "value": "SUBMIT"},
+    {"key": ["finish"], "value": "SUBMIT"}
   ]
 }

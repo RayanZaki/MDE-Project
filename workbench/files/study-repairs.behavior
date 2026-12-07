@@ -1,0 +1,9 @@
+transform from behavioral "study-activities" {
+    rule editThenTest {
+        match EDIT as edit -> TEST as test;
+        emit "RepairAttempt" {
+            file := edit.file;
+            outcome := test.outcome;
+        }
+    }
+}

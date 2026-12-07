@@ -1,0 +1,14 @@
+transform from behavioral "study-repairs" {
+    // Consecutive attempts in this projection can have intervening actions in the input.
+    select RepairAttempt;
+
+    rule nextAttemptAfterFailure {
+        match RepairAttempt as previous -> RepairAttempt as next;
+        where previous.outcome == "failed";
+        emit "RepairRetry" {
+            previousFile := previous.file;
+            nextFile := next.file;
+            outcome := next.outcome;
+        }
+    }
+}

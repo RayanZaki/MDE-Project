@@ -1,0 +1,3 @@
+visualize StudyActivityTimeline from behavioral "study-activities" {
+    sequence *;
+}

@@ -1,0 +1,5 @@
+visualize StudyRepeatedFileEdits from behavioral "study-repeat-edits" {
+    bar RepeatedFileEdit;
+    x := file;
+    y := count();
+}

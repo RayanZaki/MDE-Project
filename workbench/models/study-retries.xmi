@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="ASCII"?>
+<behaviorSequence:BehaviorCorpus xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:behaviorSequence="http://mde-project/behavior/sequence/1.0">
+  <trajectories>
+    <origin href="study-repairs.xmi#//@trajectories.0"/>
+  </trajectories>
+  <trajectories>
+    <origin href="study-repairs.xmi#//@trajectories.1"/>
+  </trajectories>
+  <trajectories>
+    <origin href="study-repairs.xmi#//@trajectories.2"/>
+  </trajectories>
+  <trajectories>
+    <origin href="study-repairs.xmi#//@trajectories.3"/>
+  </trajectories>
+  <trajectories>
+    <origin href="study-repairs.xmi#//@trajectories.4"/>
+  </trajectories>
+  <trajectories>
+    <origin href="study-repairs.xmi#//@trajectories.5"/>
+  </trajectories>
+  <trajectories>
+    <origin href="study-repairs.xmi#//@trajectories.6"/>
+    <steps kind="RepairAttempt">
+      <fields name="file" value="/workspace/ShawHahnLab__igseq__0.5/comprehensive_test.py"/>
+      <fields name="outcome" value="passed"/>
+      <origins href="study-repairs.xmi#//@trajectories.6/@steps.24"/>
+    </steps>
+    <steps kind="RepairAttempt">
+      <fields name="file" value="/workspace/ShawHahnLab__igseq__0.5/test_commands.py"/>
+      <fields name="outcome" value="passed"/>
+      <origins href="study-repairs.xmi#//@trajectories.6/@steps.28"/>
+    </steps>
+  </trajectories>
+  <trajectories>
+    <origin href="study-repairs.xmi#//@trajectories.7"/>
+    <steps kind="RepairRetry" rule="nextAttemptAfterFailure">
+      <fields name="previousFile" value="/workspace/cherrypy__cherrypy__10.2/test_reproduce_issue.py"/>
+      <fields name="nextFile" value="/workspace/cherrypy__cherrypy__10.2/comprehensive_test.py"/>
+      <fields name="outcome" value="passed"/>
+      <origins href="study-repairs.xmi#//@trajectories.7/@steps.34"/>
+      <origins href="study-repairs.xmi#//@trajectories.7/@steps.46"/>
+      <matched href="study-repairs.xmi#//@trajectories.7/@steps.34"/>
+      <matched href="study-repairs.xmi#//@trajectories.7/@steps.46"/>
+    </steps>
+    <steps kind="RepairAttempt">
+      <fields name="file" value="/workspace/cherrypy__cherrypy__10.2/test_regex_compatibility.py"/>
+      <fields name="outcome" value="passed"/>
+      <origins href="study-repairs.xmi#//@trajectories.7/@steps.51"/>
+    </steps>
+    <steps kind="RepairAttempt">
+      <fields name="file" value="/workspace/cherrypy__cherrypy__10.2/final_test.py"/>
+      <fields name="outcome" value="passed"/>
+      <origins href="study-repairs.xmi#//@trajectories.7/@steps.62"/>
+    </steps>
+  </trajectories>
+  <trajectories>
+    <origin href="study-repairs.xmi#//@trajectories.8"/>
+    <steps kind="RepairRetry" rule="nextAttemptAfterFailure">
+      <fields name="previousFile" value="/workspace/iterative__dvc__0.93/test_reproduce_issue.py"/>
+      <fields name="nextFile" value="/workspace/iterative__dvc__0.93/dvc/repo/run.py"/>
+      <fields name="outcome" value="passed"/>
+      <origins href="study-repairs.xmi#//@trajectories.8/@steps.41"/>
+      <origins href="study-repairs.xmi#//@trajectories.8/@steps.46"/>
+      <matched href="study-repairs.xmi#//@trajectories.8/@steps.41"/>
+      <matched href="study-repairs.xmi#//@trajectories.8/@steps.46"/>
+    </steps>
+    <steps kind="RepairRetry" rule="nextAttemptAfterFailure">
+      <fields name="previousFile" value="/workspace/iterative__dvc__0.93/test_comprehensive.py"/>
+      <fields name="nextFile" value="/workspace/iterative__dvc__0.93/test_comprehensive.py"/>
+      <fields name="outcome" value="passed"/>
+      <origins href="study-repairs.xmi#//@trajectories.8/@steps.47"/>
+      <origins href="study-repairs.xmi#//@trajectories.8/@steps.48"/>
+      <matched href="study-repairs.xmi#//@trajectories.8/@steps.47"/>
+      <matched href="study-repairs.xmi#//@trajectories.8/@steps.48"/>
+    </steps>
+    <steps kind="RepairAttempt">
+      <fields name="file" value="/workspace/iterative__dvc__0.93/test_exact_issue.py"/>
+      <fields name="outcome" value="passed"/>
+      <origins href="study-repairs.xmi#//@trajectories.8/@steps.62"/>
+    </steps>
+  </trajectories>
+  <trajectories>
+    <origin href="study-repairs.xmi#//@trajectories.9"/>
+    <steps kind="RepairAttempt">
+      <fields name="file" value="/workspace/just-work__fffw__3.1/comprehensive_test.py"/>
+      <fields name="outcome" value="passed"/>
+      <origins href="study-repairs.xmi#//@trajectories.9/@steps.32"/>
+    </steps>
+    <steps kind="RepairAttempt">
+      <fields name="file" value="/workspace/just-work__fffw__3.1/test_fix.py"/>
+      <fields name="outcome" value="passed"/>
+      <origins href="study-repairs.xmi#//@trajectories.9/@steps.38"/>
+    </steps>
+    <steps kind="RepairRetry" rule="nextAttemptAfterFailure">
+      <fields name="previousFile" value="/workspace/just-work__fffw__3.1/test_edge_cases.py"/>
+      <fields name="nextFile" value="/workspace/just-work__fffw__3.1/test_edge_cases.py"/>
+      <fields name="outcome" value="passed"/>
+      <origins href="study-repairs.xmi#//@trajectories.9/@steps.50"/>
+      <origins href="study-repairs.xmi#//@trajectories.9/@steps.52"/>
+      <matched href="study-repairs.xmi#//@trajectories.9/@steps.50"/>
+      <matched href="study-repairs.xmi#//@trajectories.9/@steps.52"/>
+    </steps>
+  </trajectories>
+  <trajectories>
+    <origin href="study-repairs.xmi#//@trajectories.10"/>
+    <steps kind="RepairAttempt">
+      <fields name="file" value="/workspace/matchms__matchms__0.23/test_custom_keys.py"/>
+      <fields name="outcome" value="passed"/>
+      <origins href="study-repairs.xmi#//@trajectories.10/@steps.28"/>
+    </steps>
+    <steps kind="RepairAttempt">
+      <fields name="file" value="/workspace/matchms__matchms__0.23/comprehensive_test.py"/>
+      <fields name="outcome" value="passed"/>
+      <origins href="study-repairs.xmi#//@trajectories.10/@steps.32"/>
+    </steps>
+  </trajectories>
+  <trajectories>
+    <origin href="study-repairs.xmi#//@trajectories.11"/>
+    <steps kind="RepairAttempt">
+      <fields name="file" value="/workspace/numpy__numpy-financial__1.0/test_enhanced_npv.py"/>
+      <fields name="outcome" value="passed"/>
+      <origins href="study-repairs.xmi#//@trajectories.11/@steps.24"/>
+    </steps>
+    <steps kind="RepairAttempt">
+      <fields name="file" value="/workspace/numpy__numpy-financial__1.0/test_issue_example.py"/>
+      <fields name="outcome" value="passed"/>
+      <origins href="study-repairs.xmi#//@trajectories.11/@steps.29"/>
+    </steps>
+    <steps kind="RepairAttempt">
+      <fields name="file" value="/workspace/numpy__numpy-financial__1.0/test_edge_cases.py"/>
+      <fields name="outcome" value="passed"/>
+      <origins href="study-repairs.xmi#//@trajectories.11/@steps.30"/>
+    </steps>
+    <steps kind="RepairRetry" rule="nextAttemptAfterFailure">
+      <fields name="previousFile" value="/workspace/numpy__numpy-financial__1.0/test_doctest.py"/>
+      <fields name="nextFile" value="/workspace/numpy__numpy-financial__1.0/numpy_financial/_financial.py"/>
+      <fields name="outcome" value="failed"/>
+      <origins href="study-repairs.xmi#//@trajectories.11/@steps.36"/>
+      <origins href="study-repairs.xmi#//@trajectories.11/@steps.39"/>
+      <matched href="study-repairs.xmi#//@trajectories.11/@steps.36"/>
+      <matched href="study-repairs.xmi#//@trajectories.11/@steps.39"/>
+    </steps>
+    <steps kind="RepairRetry" rule="nextAttemptAfterFailure">
+      <fields name="previousFile" value="/workspace/numpy__numpy-financial__1.0/numpy_financial/_financial.py"/>
+      <fields name="nextFile" value="/workspace/numpy__numpy-financial__1.0/test_doctest.py"/>
+      <fields name="outcome" value="passed"/>
+      <origins href="study-repairs.xmi#//@trajectories.11/@steps.39"/>
+      <origins href="study-repairs.xmi#//@trajectories.11/@steps.40"/>
+      <matched href="study-repairs.xmi#//@trajectories.11/@steps.39"/>
+      <matched href="study-repairs.xmi#//@trajectories.11/@steps.40"/>
+    </steps>
+  </trajectories>
+</behaviorSequence:BehaviorCorpus>

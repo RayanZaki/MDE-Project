@@ -1,0 +1,29 @@
+transform from unified {
+    select Action;
+    import tools from "action-labels.json";
+    import exits from "test-outcomes.json";
+
+    rule namedTool {
+        match Action as action;
+        emit lookup tools[action.tool] {
+            file := action.targetPath;
+        }
+    }
+
+    rule shellTest {
+        match Action as action;
+        where action.tool == "execute_bash"
+          and action.rawCommand matches "(cd [^;&]+&&[ ]*)?((python[ ]+-m[ ]+)?(pytest|unittest)(?![ ]*--(version|help))(?:[ ]+.*)?|python[ ]+(test_[^ ]+|[^ ]+_test)[.]py(?:[ ]+.*)?)";
+        emit "TEST" {
+            outcome := lookup exits[action.observation.exitCode];
+        }
+    }
+
+    rule directTest {
+        match Action as action;
+        where action.tool == "pytest";
+        emit "TEST" {
+            outcome := lookup exits[action.observation.exitCode];
+        }
+    }
+}
