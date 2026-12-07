@@ -129,7 +129,7 @@ dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .meta { color: var(--muted); font-size: 13px; }
 .empty { color: var(--muted); font-size: 14px; }
 .chart-panel { overflow: auto; flex: 1; min-height: 0; background: #191919; color: #f2f2f5; }
-.chart-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; padding: 10px 12px; border-bottom: 1px solid #424249; }
+.chart-controls { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: end; padding: 10px 12px; border-bottom: 1px solid #424249; background: #191919; }
 .chart-controls label { display: grid; gap: 3px; font-size: 12px; color: #c1c3cb; }
 .chart-controls select, .chart-controls input, .chart-controls button { padding: 5px 7px; border: 1px solid #535660; border-radius: 4px; background: #272831; color: #f2f2f5; font: inherit; }
 .chart-controls input { width: 69px; }
@@ -175,6 +175,22 @@ dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .timeline-member-selected .timeline-dot, .timeline-node[aria-pressed=true] .timeline-dot { box-shadow: 0 0 0 3px #191919, 0 0 0 5px #f2f2f5; }
 .timeline-node:hover .timeline-node-label { text-decoration: underline; }
 .timeline-layout button:focus-visible { outline: 2px solid #f2f2f5; outline-offset: 1px; }
+.graph-viewport { overflow: auto; }
+.graph-viewport svg { display: block; width: 100%; height: auto; font: 14px system-ui, sans-serif; }
+.graph-node, .graph-edge { cursor: pointer; }
+.graph-hit { stroke: transparent; stroke-width: 20; fill: none; }
+.graph-line { stroke: #8394ac; fill: none; pointer-events: none; }
+.graph-count, .graph-node text { fill: #f2f2f5; pointer-events: none; font-weight: 650; }
+.graph-count { paint-order: stroke; stroke: #191919; stroke-width: 5; stroke-linejoin: round; }
+.graph-node circle { fill: #252932; stroke: var(--node); stroke-width: 2; }
+.graph-node .graph-node-count { fill: var(--node); font-size: 12px; }
+.graph-muted { opacity: .25; }
+.graph-node:hover, .graph-node:focus, .graph-edge:hover, .graph-edge:focus { opacity: 1; outline: none; }
+.graph-node:hover circle, .graph-node:focus circle, .graph-node[aria-pressed=true] circle { stroke: #fff; stroke-width: 3; }
+.graph-edge:hover .graph-line, .graph-edge:focus .graph-line, .graph-edge[aria-pressed=true] .graph-line { stroke: #f2f2f5; }
+.graph-evidence-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: baseline; }
+.graph-index { padding: 9px 13px; border-top: 1px solid #424249; color: #c6c6ce; font-size: 12px; }
+.graph-index ul { list-style: none; padding: 0; }
 [hidden] { display: none !important; }
 @media (max-width: 720px) {
   body { height: auto; }
@@ -317,7 +333,8 @@ const keywords = {
   matches: "compare against a regular expression", emit: "create an output step",
   lookup: "read a value from a mapping", visualize: "define a visualization",
   bar: "group values by category", histogram: "bin numeric values", unit: "choose the sample unit",
-  sequence: "display one ordered trajectory", overlay: "show exact matched steps from a saved model"
+  sequence: "display one ordered trajectory", overlay: "show exact matched steps from a saved model",
+  transitions: "count directed transitions", by: "choose a field for grouping, labels or colors"
 };
 const tokenPattern = /\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)|"(?:\\[\s\S]|[^"\\\n])*"?|'(?:\\[\s\S]|[^'\\\n])*'?|\b[A-Za-z_][A-Za-z_0-9]*\b|:=|==|->/g;
 const sourceDeclaration = /\b(?:transform|visualize)\s+\^?[A-Za-z_]\w*\s+from\s+(unified|behavioral)\b/;
@@ -957,7 +974,7 @@ async function previewVisualization(save = false) {
     $("chart-scope").value = view.scope;
     $("chart-aggregation").value = view.aggregation ?? "";
     $("chart-scope-control").hidden = sequence;
-    $("chart-aggregation-control").hidden = sequence;
+    $("chart-aggregation-control").hidden = view.type !== "chart";
     $("bin-count").hidden = !histogram;
     $("bin-width").hidden = !histogram;
     renderVisualization($("chart-content"), result.document,

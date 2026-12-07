@@ -33,7 +33,7 @@ visualize ActionFlow from behavioral "classify" {
 }
 ```
 
-The `transitions` example is proposed grammar. Unified selectors name EClasses such as `Action`. Behavioral selectors name emitted kinds such as `TEST`. The wildcard selects all steps in that model. Expose `kind` consistently as the EClass name or emitted kind. Resolve `trajectory.agent.family`, `trajectory.agent.modelName`, `trajectory.task.instanceId` and `trajectory.runId` through the owning unified trajectory, including when the displayed step comes from a chained behavioral model.
+Unified selectors name EClasses such as `Action`. Behavioral selectors name emitted kinds such as `TEST`. The wildcard selects all steps in that model. Expose `kind` consistently as the EClass name or emitted kind. Resolve `trajectory.agent.family`, `trajectory.agent.modelName`, `trajectory.task.instanceId` and `trajectory.runId` through the owning unified trajectory, including when the displayed step comes from a chained behavioral model.
 
 Keep `sequence`, `overlay`, `transitions`, `bar` and `histogram` in the core vocabulary. Add optional `where`, `label by`, `color by`, `series` and aggregation settings as each view needs them. Reuse property-path, condition and lookup semantics from the transformation DSL. Visualization expressions need a row context and a typed aggregate context so validators can distinguish a single step value from a count or average. Any syntax example that adds an optional clause should identify its default.
 
@@ -90,3 +90,10 @@ from the timeline input. Multiple clauses expose matches from different transfor
 A group is visible when all of its members are visible. The exported VIR carries exact
 ordered member IDs, child group IDs, and model-relative evidence. It fingerprints the input,
 overlay artifacts, and intermediate models needed to resolve those links.
+
+`TransitionCompiler` creates nodes from the required scalar `by` field. It first applies the
+step selector within each trajectory. A step rejected by `where` or missing the node field
+breaks adjacency in that selected stream. The default scope is `all`. The `shared` scope keeps
+tasks represented by all agent families in the input, with at least two families required.
+The `trajectory` scope uses the selected run. The graph VIR stores visit counts, ordered
+step pairs, and edge counts divided by the total observed outgoing count at each source node.

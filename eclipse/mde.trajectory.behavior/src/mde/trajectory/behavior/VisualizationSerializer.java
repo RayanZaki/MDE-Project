@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import mde.trajectory.behavior.SequenceCompiler.Sequence;
+import mde.trajectory.behavior.TransitionCompiler.Graph;
 import mde.trajectory.behavior.VisualizationCompiler.Chart;
 import mde.trajectory.behavior.VisualizationCompiler.Evidence;
 import mde.trajectory.behavior.VisualizationCompiler.Group;
@@ -54,7 +55,11 @@ public final class VisualizationSerializer {
         document.add("sources", sources);
 
         JsonArray views = new JsonArray();
-        views.add(compiled.sequence() == null ? view(compiled.chart(), uri) : sequence(compiled.sequence(), uri, output));
+        views.add(switch (compiled.declaration().getChart()) {
+            case TRANSITIONS -> graph(compiled.graph(), uri);
+            case SEQUENCE -> sequence(compiled.sequence(), uri, output);
+            default -> view(compiled.chart(), uri);
+        });
         document.add("views", views);
         return document;
     }
@@ -165,6 +170,57 @@ public final class VisualizationSerializer {
         row.addProperty("label", label);
         row.addProperty("outcome", outcome);
         return row;
+    }
+
+    private static JsonObject graph(Graph graph, String uri) {
+        JsonObject view = new JsonObject();
+        view.addProperty("id", graph.title());
+        view.addProperty("title", graph.title());
+        view.addProperty("type", "graph");
+        view.addProperty("key", graph.key());
+        view.addProperty("scope", graph.scope());
+        view.addProperty("trajectory", graph.trajectory());
+        view.addProperty("trajectories", graph.trajectories());
+        view.addProperty("tasks", graph.tasks());
+        view.addProperty("missing", graph.missing());
+        JsonObject layout = new JsonObject();
+        layout.addProperty("direction", "directed");
+        view.add("layout", layout);
+
+        JsonArray nodes = new JsonArray();
+        for (var node : graph.nodes()) {
+            JsonObject row = new JsonObject();
+            row.addProperty("id", node.id());
+            row.addProperty("label", node.label());
+            row.addProperty("count", node.count());
+            JsonArray refs = new JsonArray();
+            for (Evidence reference : node.evidence()) refs.add(evidence(reference, uri));
+            row.add("evidence", refs);
+            nodes.add(row);
+        }
+        view.add("nodes", nodes);
+
+        JsonArray edges = new JsonArray();
+        for (var edge : graph.edges()) {
+            JsonObject row = new JsonObject();
+            row.addProperty("id", edge.id());
+            row.addProperty("from", edge.from());
+            row.addProperty("to", edge.to());
+            row.addProperty("count", edge.count());
+            row.addProperty("outgoing", edge.outgoing());
+            row.addProperty("probability", edge.probability());
+            JsonArray occurrences = new JsonArray();
+            for (var occurrence : edge.occurrences()) {
+                JsonObject pair = new JsonObject();
+                pair.add("from", evidence(occurrence.from(), uri));
+                pair.add("to", evidence(occurrence.to(), uri));
+                occurrences.add(pair);
+            }
+            row.add("occurrences", occurrences);
+            edges.add(row);
+        }
+        view.add("edges", edges);
+        return view;
     }
 
     private static JsonObject group(Group group) {

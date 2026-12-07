@@ -61,7 +61,11 @@
       "additionalProperties": false
     },
     "view": {
-      "oneOf": [{ "$ref": "#/$defs/chartView" }, { "$ref": "#/$defs/sequenceView" }]
+      "oneOf": [
+        { "$ref": "#/$defs/chartView" },
+        { "$ref": "#/$defs/sequenceView" },
+        { "$ref": "#/$defs/graphView" }
+      ]
     },
     "sequenceView": {
       "type": "object",
@@ -121,6 +125,72 @@
               "children": {
                 "type": "array", "uniqueItems": true,
                 "items": { "type": "string" }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "graphView": {
+      "type": "object",
+      "required": ["id", "title", "type", "key", "scope", "trajectory", "trajectories", "tasks",
+        "missing", "layout", "nodes", "edges"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "type": "string" },
+        "type": { "const": "graph" },
+        "key": { "type": "string", "minLength": 1 },
+        "scope": { "enum": ["all", "shared", "trajectory"] },
+        "trajectory": { "type": ["string", "null"] },
+        "trajectories": { "type": "integer", "minimum": 0 },
+        "tasks": { "type": "integer", "minimum": 0 },
+        "missing": { "type": "integer", "minimum": 0 },
+        "layout": {
+          "type": "object",
+          "required": ["direction"],
+          "properties": { "direction": { "const": "directed" } },
+          "additionalProperties": false
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "label", "count", "evidence"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "label": { "type": "string", "minLength": 1 },
+              "count": { "type": "integer", "minimum": 1 },
+              "evidence": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/evidence" } }
+            },
+            "additionalProperties": false
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "from", "to", "count", "outgoing", "probability", "occurrences"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "from": { "type": "string" },
+              "to": { "type": "string" },
+              "count": { "type": "integer", "minimum": 1 },
+              "outgoing": { "type": "integer", "minimum": 1 },
+              "probability": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+              "occurrences": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": ["from", "to"],
+                  "properties": {
+                    "from": { "$ref": "#/$defs/evidence" },
+                    "to": { "$ref": "#/$defs/evidence" }
+                  },
+                  "additionalProperties": false
+                }
               }
             },
             "additionalProperties": false

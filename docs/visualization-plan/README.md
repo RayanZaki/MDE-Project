@@ -1,8 +1,8 @@
 # Declarative visualization extension
 
-**Status** · M1 and M2 are implemented. The workbench previews bars, histograms, and ordered
-timelines with repair overlays. Each can be saved as evidence-linked VIR JSON. M3 adds
-directed transition graphs.
+**Status** · M1 through M3 are implemented. The workbench previews bars, histograms, ordered
+timelines with repair overlays, and directed transition graphs. Each can be saved as
+evidence-linked VIR JSON.
 
 ## Goal
 

@@ -45,7 +45,13 @@ Keep the current workbench chrome. Use a charcoal plotting surface (`#191919`), 
 - **Timeline.** Use a horizontal rail and distinct markers, with alternating labels and test outcomes attached to their nodes. Display chronological order as recorded sequence position. Keep the rail scrollable inside the viewer and expose all offscreen steps through keyboard navigation.
 - **Repair overlays.** Draw lightly tinted rounded bounds behind the exact members, with a repair label and an explicit outcome. For gaps use distinct member emphasis so context within a span stays readable. Stack overlapping groups in separate lanes and show nested membership through indentation or lanes. A group selects its tagged members and opens its evidence.
 
-## Planned reference views
+## Transition graphs
 
 - **Transition graph.** Use colored nodes and directed, labeled edges. Scale node size by observed frequency and edge thickness by count, with bounded visible ranges. Distinguish reciprocal edges and render self-loops. The default counts adjacency within each trajectory’s selected sequence before the `where` predicate is applied. Removing a node by predicate does not bridge its neighbors. Aggregate edges across trajectories only after building edges inside each trajectory. An outgoing probability divides an observed edge count by the sum of outgoing counts for that source node. The graph describes observed transitions in the chosen cohort.
+The workbench uses a local circular layout with curved reciprocal edges and self-loops. The
+**Transitions** list gives each directed edge's count and outgoing percentage, and selects the
+same evidence as the plot. Dense graphs can have overlapping arrows and labels.
+
+## Planned reference views
+
 - **Further charts.** Plan stacked bars, line charts and scatter plots after the core views. Noncanonical numeric fields such as tokens or elapsed time require explicit input data. Keep cumulative values ordered and reset them by trajectory. Validate units and missing values before enabling numeric encodings.

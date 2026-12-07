@@ -40,7 +40,7 @@ Exact implementation paths are proposed. Reuse existing runner and viewer code w
 - Add explicit match membership capture and regenerate the overlay fixture. Compile nested groups, overlaps and nonconsecutive membership into the same sequence VIR.
 - Verify the existing XMI readers and transformations with older fixtures and check the documented regeneration path for overlays.
 
-### M3 · Directed transition graphs
+### M3 · Directed transition graphs (implemented)
 
 - Add the graph compiler, deterministic node and edge IDs, edge occurrences, counts and outgoing probabilities.
 - Render the reference graph with a local directed layout. Evaluate layout libraries from the brief if the small fixture exposes a routing problem. Preserve count labels, reciprocal directions and self-loops.

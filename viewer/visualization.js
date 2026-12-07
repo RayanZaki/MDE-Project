@@ -1,10 +1,21 @@
 "use strict";
 
+function visualizationSvg(tag, attributes, text) {
+  const item = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [name, value] of Object.entries(attributes)) item.setAttribute(name, value);
+  if (text != null) item.textContent = text;
+  return item;
+}
+
 // Render resolved VIR. The editor owns source navigation.
 function renderVisualization(container, artifact, inspect) {
   const view = artifact.views[0];
   if (view.type === "sequence") {
     renderTimeline(container, view, inspect);
+    return;
+  }
+  if (view.type === "graph") {
+    renderTransitionGraph(container, view, inspect);
     return;
   }
   const node = (tag, text, className) => {
@@ -13,12 +24,7 @@ function renderVisualization(container, artifact, inspect) {
     if (className) item.className = className;
     return item;
   };
-  const svg = (tag, attributes, text) => {
-    const item = document.createElementNS("http://www.w3.org/2000/svg", tag);
-    for (const [name, value] of Object.entries(attributes)) item.setAttribute(name, value);
-    if (text != null) item.textContent = text;
-    return item;
-  };
+  const svg = visualizationSvg;
   const names = {SWE_AGENT: "SWE-agent", OPENHANDS: "OpenHands"};
   const palette = ["#6798e2", "#68a66d", "#be87d2", "#d9a36d", "#53b3b3"];
   const color = (group, index) => ({SWE_AGENT: "#316cc0", OPENHANDS: "#478b4a"})[group] ?? palette[index % palette.length];
@@ -307,4 +313,183 @@ function timelineTone(outcome, kind) {
     case "fail": case "failed": case "error": return "failed";
     default: return kind === "EDIT" ? "edit" : "neutral";
   }
+}
+
+function renderTransitionGraph(container, view, inspect) {
+  const svg = visualizationSvg;
+  const number = new Intl.NumberFormat();
+  const percent = new Intl.NumberFormat(undefined, {style: "percent", maximumFractionDigits: 1});
+  const quantity = (n, single, plural = single + "s") => number.format(n) + " " + (n === 1 ? single : plural);
+  const summary = [
+    quantity(view.trajectories, "trajectory", "trajectories"),
+    quantity(view.tasks, "task"),
+    quantity(view.edges.length, "transition type")
+  ];
+  if (view.missing) summary.push(quantity(view.missing, "step") + " with no " + view.key);
+  container.replaceChildren(element("p", summary.join(" · "), "chart-summary"));
+  if (!view.nodes.length) {
+    container.append(element("p", "No steps to display in this scope.", "chart-empty"));
+    return;
+  }
+
+  const details = element("section", null, "chart-evidence");
+  details.setAttribute("aria-label", "Transition graph evidence");
+  details.setAttribute("aria-live", "polite");
+  const plot = element("div", null, "graph-viewport");
+  const graphic = svg("svg", {viewBox: "0 0 720 500", role: "group", "aria-label": "Directed transition graph"});
+  const arrow = svg("marker", {id: "transition-arrow", viewBox: "0 0 10 10", refX: 10, refY: 5,
+    markerWidth: 10, markerHeight: 10, markerUnits: "userSpaceOnUse", orient: "auto"});
+  arrow.append(svg("path", {d: "M 0 0 L 10 5 L 0 10 Z", fill: "#aab9cd"}));
+  const defs = svg("defs", {});
+  defs.append(arrow);
+  graphic.append(defs);
+  plot.append(graphic);
+  container.append(plot, details);
+
+  const list = element("details", null, "graph-index");
+  const index = element("ul");
+  list.append(element("summary", "Transitions (" + view.edges.length + ")"), index);
+  if (view.edges.length) container.append(list);
+
+  const positions = new Map();
+  const maximum = view.nodes.reduce((max, node) => Math.max(max, node.count), 1);
+  const largestEdge = view.edges.reduce((max, edge) => Math.max(max, edge.count), 1);
+  const colors = {SEARCH: "#91a6c2", READ: "#92b2c7", EDIT: "#7cacfa",
+    TEST: "#ba9cf3", SUBMIT: "#76c89c"};
+  const secondary = ["#e2ae75", "#88b8a9", "#d490ae", "#a8b9de"];
+  const total = view.nodes.length;
+  // Leave room outside the ring for self-loops, even as the set of categories grows.
+  const scale = Math.max(1, total / 12);
+  graphic.setAttribute("viewBox", `0 0 ${720 * scale} ${500 * scale}`);
+  graphic.style.minWidth = Math.round(500 * scale) + "px";
+  for (const [index, node] of view.nodes.entries()) {
+    const angle = Math.PI + 2 * Math.PI * index / total;
+    positions.set(node.id, {node, angle,
+      x: scale * (360 + (total === 1 ? 0 : 220 * Math.cos(angle))),
+      y: scale * (250 + (total === 1 ? 0 : 142 * Math.sin(angle))),
+      radius: 24 + 20 * Math.sqrt(node.count / maximum)
+    });
+  }
+  function evidenceButton(label, reference) {
+    const button = element("button", label, "chart-link");
+    button.type = "button";
+    button.title = reference.fragment;
+    button.addEventListener("click", () => inspect(reference));
+    return button;
+  }
+
+  function showEvidence(title, description, rows) {
+    const runs = new Map();
+    for (const row of rows) {
+      if (!runs.has(row[0].trajectory)) runs.set(row[0].trajectory, []);
+      runs.get(row[0].trajectory).push(row);
+    }
+    details.replaceChildren(element("strong", title), element("p", description));
+    for (const [run, entries] of runs) {
+      const group = element("details");
+      group.open = runs.size === 1;
+      group.append(element("summary", run + " · " + entries.length));
+      for (const [index, row] of entries.entries()) {
+        const item = element("div", null, "graph-evidence-row");
+        if (row.length === 1) item.append(evidenceButton("Step " + (index + 1), row[0]));
+        else item.append(element("span", "Occurrence " + (index + 1)),
+          evidenceButton("From step", row[0]), evidenceButton("To step", row[1]));
+        group.append(item);
+      }
+      details.append(group);
+    }
+  }
+
+  const marks = [];
+  function attach(mark, title, context, select) {
+    mark.setAttribute("role", "button");
+    mark.setAttribute("tabindex", "0");
+    mark.setAttribute("aria-label", title);
+    mark.setAttribute("aria-pressed", "false");
+    mark.prepend(svg("title", {}, title));
+    const activate = () => {
+      for (const item of marks) {
+        const active = item.mark === mark;
+        item.mark.setAttribute("aria-pressed", String(active));
+        item.mark.classList.toggle("graph-muted", !active && !item.context.some(id => context.includes(id)));
+      }
+      select();
+    };
+    mark.addEventListener("click", activate);
+    mark.addEventListener("keydown", event => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      activate();
+    });
+    marks.push({mark, context});
+    return activate;
+  }
+  const directions = new Set(view.edges.map(edge => edge.from + " " + edge.to));
+  for (const edge of view.edges) {
+    const from = positions.get(edge.from);
+    const to = positions.get(edge.to);
+    const title = from.node.label + " → " + to.node.label;
+    const description = quantity(edge.count, "occurrence") + " · " + percent.format(edge.probability)
+      + " of " + number.format(edge.outgoing) + " outgoing transitions";
+    const routed = transitionRoute(from, to, directions.has(edge.to + " " + edge.from));
+    const mark = svg("g", {class: "graph-edge", "data-edge": edge.id});
+    mark.append(svg("path", {d: routed.path, class: "graph-hit"}),
+      svg("path", {d: routed.path, class: "graph-line", "stroke-width": 1.5 + 5 * Math.sqrt(edge.count / largestEdge),
+        "marker-end": "url(#transition-arrow)"}),
+      svg("text", {x: routed.x, y: routed.y, class: "graph-count", "text-anchor": "middle"}, number.format(edge.count)));
+    const activate = attach(mark, title + " · " + description, [edge.from, edge.to],
+      () => showEvidence(title, description, edge.occurrences.map(pair => [pair.from, pair.to])));
+    graphic.append(mark);
+    const row = element("li");
+    const button = element("button", title + " · " + number.format(edge.count) + " · "
+      + percent.format(edge.probability), "chart-link");
+    button.type = "button";
+    button.addEventListener("click", () => {
+      activate();
+      details.scrollIntoView({block: "nearest"});
+    });
+    row.append(button);
+    index.append(row);
+  }
+
+  for (const [i, position] of [...positions.values()].entries()) {
+    const {node, x, y, radius} = position;
+    const mark = svg("g", {class: "graph-node", "data-node": node.id});
+    mark.style.setProperty("--node", Object.hasOwn(colors, node.label)
+      ? colors[node.label] : secondary[i % secondary.length]);
+    const length = Math.floor(radius / 3.8);
+    const label = node.label.length > length ? node.label.slice(0, length - 1) + "…" : node.label;
+    mark.append(svg("circle", {cx: x, cy: y, r: radius}),
+      svg("text", {x, y: y - 2, "text-anchor": "middle"}, label),
+      svg("text", {x, y: y + 14, "text-anchor": "middle", class: "graph-node-count"}, number.format(node.count)));
+    const description = quantity(node.count, "visit");
+    attach(mark, node.label + " · " + description, [node.id],
+      () => showEvidence(node.label, description, node.evidence.map(reference => [reference])));
+    graphic.append(mark);
+  }
+}
+
+function transitionRoute(from, to, reciprocal) {
+  if (from === to) {
+    const point = (angle, radius) => [from.x + Math.cos(angle) * radius, from.y + Math.sin(angle) * radius];
+    const start = point(from.angle - 0.7, from.radius + 2);
+    const end = point(from.angle + 0.7, from.radius + 3);
+    const side = from.radius + 57;
+    const a = point(from.angle - 0.55, side);
+    const b = point(from.angle + 0.55, side);
+    const [x, y] = point(from.angle, from.radius + 41);
+    return {path: `M ${start.join(" ")} C ${a.join(" ")} ${b.join(" ")} ${end.join(" ")}`, x, y};
+  }
+  const dx = to.x - from.x, dy = to.y - from.y;
+  const length = Math.hypot(dx, dy);
+  const mx = (from.x + to.x) / 2, my = (from.y + to.y) / 2;
+  const offset = reciprocal ? Math.min(64, length * 0.32) : 0;
+  const cx = mx - dy / length * offset, cy = my + dx / length * offset;
+  const f = (from.radius + 2) / Math.hypot(cx - from.x, cy - from.y);
+  const t = (to.radius + 3) / Math.hypot(cx - to.x, cy - to.y);
+  const x1 = from.x + (cx - from.x) * f, y1 = from.y + (cy - from.y) * f;
+  const x2 = to.x + (cx - to.x) * t, y2 = to.y + (cy - to.y) * t;
+  return {path: `M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`,
+    x: (x1 + 2 * cx + x2) / 4 - dy / length * 9,
+    y: (y1 + 2 * cy + y2) / 4 + dx / length * 9 + 4};
 }

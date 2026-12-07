@@ -15,6 +15,7 @@ import java.util.Set;
 import java.util.function.Function;
 import mde.trajectory.behavior.SequenceCompiler.OverlayInput;
 import mde.trajectory.behavior.SequenceCompiler.Sequence;
+import mde.trajectory.behavior.TransitionCompiler.Graph;
 import mde.trajectory.behavior.VisualizationCompiler.Chart;
 import mde.trajectory.behavior.VisualizationCompiler.Options;
 import mde.trajectory.behavior.behavior.Source;
@@ -27,7 +28,7 @@ import org.eclipse.emf.ecore.EObject;
 public final class VisualizationRunner {
     public record ModelSource(Path path, String role, String root, String fingerprint) {}
     public record Compiled(Path specification, Path input, Visualization declaration, Chart chart,
-            Sequence sequence, List<ModelSource> sources) {}
+            Sequence sequence, Graph graph, List<ModelSource> sources) {}
 
     private VisualizationRunner() {}
 
@@ -40,8 +41,11 @@ public final class VisualizationRunner {
         Options options = options(args);
         Compiled compiled = compile(Path.of(args[0]), Path.of(args[1]), options);
         VisualizationSerializer.write(compiled, Path.of(args[2]));
-        String result = compiled.sequence() == null ? compiled.chart().rows().size() + " rows"
-                : compiled.sequence().nodes().size() + " steps";
+        String result = switch (compiled.declaration().getChart()) {
+            case TRANSITIONS -> compiled.graph().edges().size() + " transitions";
+            case SEQUENCE -> compiled.sequence().nodes().size() + " steps";
+            default -> compiled.chart().rows().size() + " rows";
+        };
         System.out.println("Wrote " + args[2] + " (" + result + ")");
     }
 
@@ -78,9 +82,14 @@ public final class VisualizationRunner {
         Path input = inputFile.toRealPath();
         Map<Path, ModelSource> sources = new LinkedHashMap<>();
         sources.put(input, source(input, "input", corpus.eClass().getName()));
+        if (declaration.getChart() == ChartKind.TRANSITIONS) {
+            Graph graph = TransitionCompiler.compile(declaration, corpus, options, declared);
+            addDependencies(sources, corpus, graph.dependencies());
+            return new Compiled(specFile, input, declaration, null, null, graph, List.copyOf(sources.values()));
+        }
         if (declaration.getChart() != ChartKind.SEQUENCE) {
             Chart chart = VisualizationCompiler.compile(declaration, corpus, options, declared);
-            return new Compiled(specFile, input, declaration, chart, null, List.copyOf(sources.values()));
+            return new Compiled(specFile, input, declaration, chart, null, null, List.copyOf(sources.values()));
         }
         List<OverlayInput> overlays = new ArrayList<>();
         for (var spec : declaration.getOverlays()) {
@@ -91,13 +100,18 @@ public final class VisualizationRunner {
             overlays.add(new OverlayInput(spec, path, model, producer.find(path, model)));
         }
         Sequence sequence = SequenceCompiler.compile(declaration, corpus, options, declared, overlays);
-        for (Path path : sequence.dependencies()) {
+        addDependencies(sources, corpus, sequence.dependencies());
+        return new Compiled(specFile, input, declaration, null, sequence, null, List.copyOf(sources.values()));
+    }
+
+    private static void addDependencies(Map<Path, ModelSource> sources, EObject corpus, Set<Path> dependencies)
+            throws IOException {
+        for (Path path : dependencies) {
             if (sources.containsKey(path)) continue;
             var resource = corpus.eResource().getResourceSet().getResource(
                     org.eclipse.emf.common.util.URI.createFileURI(path.toString()), true);
             sources.put(path, source(path, "dependency", resource.getContents().get(0).eClass().getName()));
         }
-        return new Compiled(specFile, input, declaration, null, sequence, List.copyOf(sources.values()));
     }
 
     private static ModelSource source(Path path, String role, String root) throws IOException {

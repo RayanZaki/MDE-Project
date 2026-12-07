@@ -1,0 +1,3 @@
+visualize ActionFlow from behavioral "classify" {
+    transitions * by kind;
+}

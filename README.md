@@ -14,7 +14,7 @@ The project compares trajectories from multiple coding agents on the same tasks 
   - `docs/scope-note.md` — short project scope and non-goals
 - `eclipse/` — Eclipse workspace for the modeling toolchain
 - `examples/behavior/` — runnable behavioral transformations and JSON mappings
-- `examples/visualization/` — small `.viz` declarations for charts and timelines
+- `examples/visualization/` — small `.viz` declarations for charts, timelines, and transition graphs
 - `eclipse/model/visualization.schema.json` — versioned JSON contract for compiled views
 - `viewer/` — workbench server, launchers, and generated offline HTML exports
   - `viewer/templates/` — editable HTML for the workbench, trajectory viewer, and replays
@@ -153,7 +153,7 @@ example JSON mappings.
 
 ## Visualization compiler
 
-The visualization compiler handles `bar`, `histogram`, and `sequence` declarations and emits the
+The visualization compiler handles `bar`, `histogram`, `sequence`, and `transitions` declarations and emits the
 versioned visualization intermediate representation (VIR). The same Xtext project registers
 `.behavior` and `.viz` files. Run `GenerateBehavior.mwe2` after changing the grammar.
 
@@ -176,6 +176,12 @@ predates match membership, rerun its producing transformation. For the bundled e
 ../workbench/files/repair.behavior ../workbench/models/classify.xmi ../workbench/models/repair.xmi
 ```
 
+Open `action-flow.viz` for a directed graph of behavioral step kinds. Choose all trajectories,
+shared tasks, or the selected run with **Scope**. Node sizes reflect visits and arrow thickness
+reflects transition counts. Select an arrow or use the **Transitions** list to see its count and
+percentage of observed outgoing transitions. Each occurrence links to its source and destination
+steps. A `where` filter can remove a step from the graph and breaks adjacency at that position.
+
 From `eclipse/`, compile an example against the unified corpus or a saved behavioral model:
 
 ```text
@@ -183,6 +189,7 @@ From `eclipse/`, compile an example against the unified corpus or a saved behavi
 ../examples/visualization/agent-actions.viz ../workbench/models/classify.xmi ../output/agent-actions.vir.json
 ../examples/visualization/repairs-per-trajectory.viz ../workbench/models/repair.xmi ../output/repairs.vir.json width=0.5
 ../examples/visualization/repair-timeline.viz ../workbench/models/classify.xmi ../output/repair-timeline.vir.json trajectory=chatcmpl-b508c26f5f8b0c340801d6a17d938e39
+../examples/visualization/action-flow.viz ../workbench/models/classify.xmi ../output/action-flow.vir.json scope=shared
 ```
 
 Optional `key=value` arguments follow the output path: `scope` (`all`, `shared`, `trajectory`),
@@ -195,8 +202,9 @@ For the CLI, the overlay model can sit beside the input or in its `models/` subd
 A saved VIR can be checked against its inputs with `VisualizationSerializer.isCurrent(path)`;
 a changed source model makes the artifact stale. The JSON shape is defined by
 [eclipse/model/visualization.schema.json](eclipse/model/visualization.schema.json). Run
-`VisualizationCompilerTest` and `SequenceCompilerTest` with JUnit from `eclipse/`. Directed
-transition graphs are next in the [visualization plan](docs/visualization-plan/README.md).
+`VisualizationCompilerTest`, `SequenceCompilerTest`, and `TransitionCompilerTest` with JUnit
+from `eclipse/`. See the [visualization plan](docs/visualization-plan/README.md) for the
+remaining chart and integration work.
 
 ## Interactive trajectory viewer
 

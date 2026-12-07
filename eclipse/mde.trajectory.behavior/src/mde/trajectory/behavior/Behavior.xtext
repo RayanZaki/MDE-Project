@@ -37,12 +37,12 @@ Lookup: 'lookup' mapping=Name '[' keys+=FieldPath (',' keys+=FieldPath)* ']';
 
 Visualization:
     'visualize' name=Name 'from' source=Source (inputFile=STRING)? '{'
-        chart=ChartKind (all?='*' | selector=Name) ';'
+        chart=ChartKind (all?='*' | selector=Name) ('by' graphKey=ChartPath)? ';'
         (axes+=ChartBinding | 'unit' unit=Name ';' | 'where' filter=ChartFilter ';'
         | 'label' 'by' label=ChartPath ';' | 'color' 'by' color=ChartPath ';' | overlays+=Overlay)*
     '}';
 
-enum ChartKind: BAR='bar' | HISTOGRAM='histogram' | SEQUENCE='sequence';
+enum ChartKind: BAR='bar' | HISTOGRAM='histogram' | SEQUENCE='sequence' | TRANSITIONS='transitions';
 
 Overlay: 'overlay' selector=Name 'from' 'behavioral' inputFile=STRING '{'
     ('label' 'by' label=ChartPath ';')? ('color' 'by' color=ChartPath ';')?
@@ -52,4 +52,4 @@ ChartBinding: channel=Name ':=' path=ChartPath (aggregate?='(' ')')? ';';
 ChartFilter: path=ChartPath operator=Operator value=STRING;
 ChartPath: parts+=Name ('.' parts+=Name)*;
 
-Name returns ecore::EString: ID | 'sequence' | 'overlay' | 'label' | 'color' | 'by';
+Name returns ecore::EString: ID | 'sequence' | 'overlay' | 'label' | 'color' | 'by' | 'transitions';

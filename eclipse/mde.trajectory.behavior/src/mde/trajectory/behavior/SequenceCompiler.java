@@ -41,7 +41,7 @@ final class SequenceCompiler {
 
     static Sequence compile(Visualization spec, EObject corpus, Options options, Set<String> declared,
             List<OverlayInput> overlays) throws IOException {
-        if (!spec.getAxes().isEmpty() || spec.getUnit() != null || options != null
+        if (!spec.getAxes().isEmpty() || spec.getUnit() != null || spec.getGraphKey() != null || options != null
                 && (options.aggregation() != null || options.bins() != null || options.width() != null
                     || options.scope() != null && !"trajectory".equals(options.scope()))) {
             throw new IllegalArgumentException("A sequence displays one trajectory and takes no chart options.");

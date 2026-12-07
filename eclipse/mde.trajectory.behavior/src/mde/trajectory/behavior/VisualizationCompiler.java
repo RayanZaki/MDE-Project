@@ -44,7 +44,10 @@ public final class VisualizationCompiler {
     public static Chart compile(Visualization spec, EObject corpus, Options options, Set<String> declaredKinds) {
         if (options == null) options = new Options(null, null, null, null, null);
         if (declaredKinds == null) declaredKinds = Set.of();
-        if (spec.getChart() == ChartKind.SEQUENCE || !spec.getOverlays().isEmpty()
+        if (spec.getGraphKey() != null) {
+            throw new IllegalArgumentException("A by field applies to transitions.");
+        }
+        if (!Set.of(ChartKind.BAR, ChartKind.HISTOGRAM).contains(spec.getChart()) || !spec.getOverlays().isEmpty()
                 || spec.getLabel() != null || spec.getColor() != null) {
             throw new IllegalArgumentException("Use sequence for timeline labels, colors and overlays.");
         }
