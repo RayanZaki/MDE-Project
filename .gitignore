@@ -27,6 +27,9 @@ trajectory_sampling/data/samples/
 trajectory_sampling/data/models/
 eclipse/models-out/
 /output/
+/viewer/trajectory-viewer.html
+/viewer/swe-agent-replay.html
+/viewer/openhands-replay.html
 eclipse/mde.trajectory.behavior/model/generated/
 !trajectory_sampling/data/samples_tiny/
 !trajectory_sampling/data/samples_tiny/**

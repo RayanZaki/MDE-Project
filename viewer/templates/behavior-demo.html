@@ -155,7 +155,7 @@ dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
         <button data-model="input" aria-pressed="false">View input</button>
         <button data-model="output" aria-pressed="true">View output</button>
       </div>
-      <button id="save-run" class="quiet" disabled>Save run</button>
+      <button id="save-run" class="quiet" disabled>Download run</button>
     </div>
     <div class="model-body">
       <div id="sequence" class="sequence" aria-label="Ordered steps"></div>
@@ -650,7 +650,7 @@ async function run() {
     showModel("output");
     const first = $("sequence").querySelector('[data-derived="true"]');
     if (first) first.click();
-    feedback("Ran " + currentFile + " on " + trajectories[trajectory].task + ".");
+    feedback("Saved run to " + result.savedRun + ".");
   } catch (error) {
     feedback(error.message, true);
   } finally {
@@ -848,10 +848,22 @@ $("file-picker").addEventListener("change", event => {
   event.currentTarget.value = "";
   if (file) void openFile(file);
 });
-$("save-file").addEventListener("click", () => {
-  download(currentFile, drafts[currentFile], "text/plain;charset=utf-8");
-  baselines[currentFile] = drafts[currentFile];
-  feedback("Downloaded " + currentFile + ".");
+$("save-file").addEventListener("click", async () => {
+  const name = currentFile;
+  const text = drafts[name];
+  const button = $("save-file");
+  button.disabled = true;
+  try {
+    const saved = await request("/api/files", {
+      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({name, text})
+    });
+    baselines[name] = text;
+    feedback("Saved " + saved.path + ".");
+  } catch (error) {
+    feedback(error.message, true);
+  } finally {
+    if (!editor.readOnly) button.disabled = false;
+  }
 });
 $("save-run").addEventListener("click", () => {
   if (!activeResult) return;
@@ -861,7 +873,8 @@ $("save-run").addEventListener("click", () => {
   feedback("Downloaded the trajectory selection and transformation files from the last successful run.");
 });
 renderModel();
-Promise.all([request("/api/examples"), request("/api/trajectories")]).then(([examples, inputs]) => {
+Promise.all([request("/api/examples"), request("/api/trajectories"), request("/api/files")])
+  .then(([examples, inputs, savedFiles]) => {
   trajectories = inputs.runs;
   unifiedFields = inputs.unifiedFields;
   const picker = $("trajectory");
@@ -869,14 +882,13 @@ Promise.all([request("/api/examples"), request("/api/trajectories")]).then(([exa
     picker.add(new Option(trajectory.task + " · " + trajectory.agent + " · " + trajectory.runId, index));
   }
   picker.disabled = !trajectories.length;
-  addFile("classify.behavior", examples.classify);
-  addFile("repair.behavior", examples.repair);
+  const files = {"classify.behavior": examples.classify, "repair.behavior": examples.repair, ...savedFiles};
+  for (const [name, text] of Object.entries(files)) addFile(name, text);
   setFile("repair.behavior");
   editor.disabled = false;
   for (const id of ["reset", "new-file", "open-file", "save-file"]) $(id).disabled = false;
   $("run").disabled = !trajectories.length;
-  if (trajectories.length) return run();
-  feedback("The current corpus has no trajectories.");
+  feedback(trajectories.length ? "Ready to run a transformation." : "The current corpus has no trajectories.");
 }).catch(error => feedback(error.message, true));
 </script>
 </body>

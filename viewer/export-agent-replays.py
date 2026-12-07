@@ -12,7 +12,7 @@ DEFAULT_FIXTURES = VIEWER.parent / "trajectory_sampling/data/samples_tiny"
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fixtures", type=Path, default=DEFAULT_FIXTURES)
-    parser.add_argument("--out", type=Path, default=VIEWER.parent / "output")
+    parser.add_argument("--out", type=Path, default=VIEWER)
     args = parser.parse_args()
     models = {}
     manifest = args.fixtures / "manifest.csv"
@@ -37,7 +37,7 @@ def main():
             parser.error(f"No JSON fixtures found in {args.fixtures / fixture_dir}")
         # Escape HTML's script delimiter. The parsed strings retain the original bytes as text.
         payload = json.dumps(fixtures, ensure_ascii=True).replace("<", "\\u003c")
-        template = (VIEWER / f"{agent}-replay.html").read_text(encoding="utf-8")
+        template = (VIEWER / "templates" / f"{agent}-replay.html").read_text(encoding="utf-8")
         pages[agent] = template.replace("/*__FIXTURES__*/", payload)
     args.out.mkdir(parents=True, exist_ok=True)
     for agent, page in pages.items():

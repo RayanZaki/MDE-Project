@@ -14,8 +14,9 @@ The project compares trajectories from multiple coding agents on the same tasks 
   - `docs/scope-note.md` — short project scope and non-goals
 - `eclipse/` — Eclipse workspace for the modeling toolchain
 - `examples/behavior/` — runnable behavioral transformations and JSON mappings
-- `viewer/` — workbench server and launcher, HTML sources for the viewers and replays, and the replay exporter
-- `output/` — generated corpora, models, and HTML exports (ignored by Git)
+- `viewer/` — workbench server, launchers, and generated offline HTML exports
+  - `viewer/templates/` — editable HTML for the workbench, trajectory viewer, and replays
+- `output/` — generated corpora and models (ignored by Git)
 - `trajectory_sampling/` — dataset sampling, source data handling, and small fixtures
   - `trajectory_sampling/data/samples_tiny/` — kept in Git as the portable sample set
   - `trajectory_sampling/data/samples/` — ignored; contains full generated sample rows
@@ -114,7 +115,7 @@ The launcher uses Node.js, Java 17, and the Eclipse Modeling Tools plugins. It c
 Java sources and starts the local server without an npm install. It uses
 `/Applications/Eclipse.app/Contents/Eclipse/plugins` by default. Set `ECLIPSE_PLUGINS` if your
 Eclipse installation is elsewhere. To use a different corpus or port, pass a path relative to
-the repository root and an optional port, for example `npm run demo -- output/vis_dsl/corpus.xmi 8766`.
+the repository root and an optional port, for example `npm run demo -- output/corpus.xmi 8766`.
 
 Open [the local workbench](http://127.0.0.1:8765/) while the application is running.
 Choose the **Input trajectory** on the right. In the editor, write `from unified` to use the
@@ -125,18 +126,22 @@ and **View output** to inspect the models. Click a step and follow **Source step
 evidence.
 
 **New file** opens a starter transformation with an editable source declaration.
-**Save file** downloads the current source, which you can reopen through **Open file**.
-**Save run** downloads the selected trajectory and the exact source files from the last
-successful run as JSON. Open that JSON to restore the files and rerun with the same input.
-The trajectory must be present in the currently loaded corpus.
+**Save file** writes the current source to `output/workbench/files/`. Saved files appear as tabs
+when you reopen the workbench.
+
+Each successful run creates a folder under `output/workbench/runs/` and shows its path in the
+editor. The folder contains the exact rule files and JSON mappings under `sources/`, a copy of
+the input `corpus.xmi`, and one numbered XMI output per stage. Keep the XMI files together to
+resolve their evidence links. Use **Open file** on the folder's `run.json`, or use **Download run**
+to export that snapshot from the browser. To rerun a snapshot, its trajectory must be in the
+currently loaded corpus.
 
 Press **Shift+Tab** on a blank line to open the editor popup with editable rule snippets. The
 editor highlights DSL syntax and suggests step types in `select`, `match`, and `ignore`, and
 fields after a dot. Use the arrow keys and Enter or Tab to accept a suggestion. With the popup
 closed, Tab indents the cursor or selected lines. Press Escape then Tab to move focus out.
 Behavioral type and field suggestions use the available input model for the selected trajectory.
-The editor keeps drafts in the current browser tab. It runs with the two repository example JSON
-mappings.
+Unsaved edits stay in the current tab. The workbench uses the two repository example JSON mappings.
 
 ## Interactive trajectory viewer
 
@@ -148,21 +153,22 @@ An action and its linked observation share an action number; their unified step 
 either highlights its visible partner. In actions-only mode, observation nodes are hidden.
 
 First run `mde.trajectory.Main` to create the corpus. Then run `mde.trajectory.ViewerExport` as an Eclipse Java
-application with working directory `eclipse/` and these program arguments:
+application with working directory `eclipse/` and this program argument:
 
 ```text
-../output/corpus.xmi ../output/trajectory-viewer.html
+../output/corpus.xmi
 ```
 
-Open the output HTML in a browser and choose a trajectory from the menu. The HTML embeds all corpus trajectory text,
+Open `viewer/trajectory-viewer.html` in a browser and choose a trajectory from the menu. A second program
+argument can override the export path. The HTML embeds all corpus trajectory text,
 including commands and observations, so share it only with people who may
-read that trace. Generated files are in the repository's top-level `output/` folder, which Git ignores.
+read that trace. Git ignores the generated HTML file.
 
 ## Standalone agent replays
 
 Run `python3 viewer/export-agent-replays.py` from the repository root. Open
-`output/swe-agent-replay.html` for the terminal-style inspector or
-`output/openhands-replay.html` for the conversation replay.
+`viewer/swe-agent-replay.html` for the terminal-style inspector or
+`viewer/openhands-replay.html` for the conversation replay. Git ignores both exports.
 Both pages are self-contained and work offline. They read the original fixture JSON without a
 unified XMI export. Use `--fixtures` to point at another directory containing the same two raw formats.
 

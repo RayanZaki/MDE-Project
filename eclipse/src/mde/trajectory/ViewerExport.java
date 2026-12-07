@@ -81,7 +81,10 @@ public final class ViewerExport {
     }
 
     public static void main(String[] args) throws Exception {
-        if (args.length != 2) throw new IllegalArgumentException("Usage: ViewerExport <corpus.xmi> <output.html>; run from eclipse/ project directory");
+        if (args.length < 1 || args.length > 2) {
+            throw new IllegalArgumentException("Usage: ViewerExport <corpus.xmi> [output.html]; run from eclipse/ project directory");
+        }
+        String output = args.length == 2 ? args[1] : "../viewer/trajectory-viewer.html";
         ResourceSet rs = new ResourceSetImpl();
         rs.getResourceFactoryRegistry().getExtensionToFactoryMap().put("ecore", new EcoreResourceFactoryImpl());
         rs.getResourceFactoryRegistry().getExtensionToFactoryMap().put("xmi", new XMIResourceFactoryImpl());
@@ -101,11 +104,11 @@ public final class ViewerExport {
         data.put("steps", steps);
         trajectories.add(data);
         }
-        String template = Files.readString(new File("../viewer/trajectory.html").toPath(), StandardCharsets.UTF_8);
+        String template = Files.readString(new File("../viewer/templates/trajectory.html").toPath(), StandardCharsets.UTF_8);
         // Gson escapes HTML-sensitive characters so raw traces cannot close the script element.
         String json = new Gson().toJson(trajectories);
         if (!template.contains("/*__TRAJECTORY_DATA__*/")) throw new IllegalStateException("Viewer data marker missing");
-        Files.writeString(new File(args[1]).toPath(), template.replace("/*__TRAJECTORY_DATA__*/", json), StandardCharsets.UTF_8);
-        System.out.println("Exported " + trajectories.size() + " trajectories to " + args[1]);
+        Files.writeString(new File(output).toPath(), template.replace("/*__TRAJECTORY_DATA__*/", json), StandardCharsets.UTF_8);
+        System.out.println("Exported " + trajectories.size() + " trajectories to " + output);
     }
 }

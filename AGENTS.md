@@ -34,8 +34,9 @@ When starting fresh, read in order:
   - `mde.trajectory.behavior/` — Xtext behavioral DSL, runner, and tests
   - `model/behavior.ecore` — behavioral sequence metamodel
 - `examples/behavior/` — runnable transformations and their JSON mappings
-- `viewer/` — behavioral workbench server and launcher, HTML sources, and the replay exporter
-- `output/` — generated corpora, models, and HTML exports (ignored by Git)
+- `viewer/` — workbench server, launchers, and generated offline HTML exports (exports are ignored by Git)
+  - `viewer/templates/` — HTML sources for the workbench, trajectory viewer, and replays
+- `output/` — generated corpora and models, plus local workbench files and run snapshots under `workbench/` (ignored by Git)
 - `trajectory_sampling/` — Python sampler and data for the trajectory corpus
   - `sample_trajectories.py` — downloads/parses two Hugging Face datasets: `nebius/SWE-agent-trajectories` (SWE-agent) and `nebius/SWE-rebench-openhands-trajectories` (OpenHands)
   - `requirements.txt` — `huggingface_hub`, `pyarrow`, `pandas`
@@ -64,7 +65,7 @@ The sampler downloads multi-GB parquet files (~1.1 GB and ~2.1 GB) into `data/ca
 
 Run `mde.trajectory.Main`, `mde.trajectory.ViewerExport`, and JUnit tests in Eclipse Modeling Tools; the viewer's program arguments are in `README.md`.
 
-Standalone agent replays: run `python3 viewer/export-agent-replays.py` from the repository root to generate the SWE-agent and OpenHands HTML pages under `output/`.
+Standalone agent replays: run `python3 viewer/export-agent-replays.py` from the repository root to generate the SWE-agent and OpenHands HTML pages under `viewer/`.
 
 ## Scope guardrails
 
