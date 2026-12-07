@@ -28,10 +28,13 @@ When starting fresh, read in order:
 - `docs/` — course materials, project plan, scope notes
   - `docs/MDE Project Plan Coding Agent Trajectory DSL.md` — main plan
   - `docs/scope-note.md` — bounded scope, metrics/detectors in scope, non-goals
+  - `docs/research-questions.md` — main empirical questions and their overlap with prior work
   - `docs/behavior-model-design.md` — initial behavioral metamodel and model-building DSL semantics
 - `eclipse/` — EMF metamodels, raw-to-unified transformation, and offline trajectory viewer (`viewer/`)
   - `mde.trajectory.rq1/` — Xtext RQ1 prototype; `examples/paper-rq1.rq1` is its example specification
   - `model/rq1-result.ecore` — evidence-linked RQ1 result metamodel
+  - `model/behavior-sequence.ecore` and `examples/behavior/` — behavioral sequence metamodel and runnable transformations
+  - `viewer/behavior-demo.html` — interactive editor and behavioral model viewer
   - `output/` — generated unified corpus and viewer (ignored by Git)
 - `trajectory_sampling/` — Python sampler and data for the trajectory corpus
   - `sample_trajectories.py` — downloads/parses two Hugging Face datasets: `nebius/SWE-agent-trajectories` (SWE-agent) and `nebius/SWE-rebench-openhands-trajectories` (OpenHands)
@@ -45,6 +48,11 @@ RQ1 prototype: generate `eclipse/mde.trajectory.rq1/src/mde/trajectory/rq1/Gener
 as an MWE2 workflow in Eclipse; run `mde.trajectory.rq1.Rq1Runner` with the working directory
 `eclipse/` and arguments `examples/paper-rq1.rq1 output/corpus.xmi output/rq1.xmi output/rq1.md`.
 Generate `output/corpus.xmi` with `mde.trajectory.Main` first. Run `Rq1RunnerTest` as JUnit.
+
+Behavioral transformation DSL: run the `GenerateBehavior.mwe2` workflow, then follow the two
+`BehaviorRunner` invocations in the README. Run `BehaviorRunnerTest` as JUnit from `eclipse/`.
+For the interactive demo, run `mde.trajectory.behavior.BehaviorDemo` from `eclipse/` and open
+`http://127.0.0.1:8765/`. The optional corpus and port arguments are in the README.
 
 Sampler (Python 3.10+, run from `trajectory_sampling/`):
 
@@ -97,8 +105,8 @@ Typical workflow:
 ## Conventions
 
 - The core modeling stack (Eclipse Modeling Tools, Xtext/Xtend, EMF transformations) matters more than broad dataset work.
-- Keep provenance links from every derived result back to raw events.
-- Neither DSL parses raw logs: construction rules consume unified trajectories; comparison rules consume unified or behavioral models.
+- Link every behavioral output element to the input elements that produced it. Preserve traceability through chained transformations back to unified elements and raw events.
+- Behavioral transformations consume unified or behavioral models. Raw traces are read by the upstream unified pipeline.
 - Prefer a small working set that demonstrates the conversion pipeline; keep it simple enough for a solo effort.
 
 ### Data policy
@@ -109,13 +117,10 @@ Typical workflow:
 
 ## Current status
 
-On the structural unified-model branch, action kinds, derived test runs, inferred error flags and
-normalized termination categories are no longer produced. Behavioral rule design is pending; the
-existing behavioral design and transformation definition include historical material that must be
-revised before implementing a DSL.
-
-The unified metamodel and raw-to-unified transformations are implemented. A narrow RQ1 Xtext analysis
-prototype exists; the general behavioral model-building and comparison DSLs remain to be implemented.
+The structural unified model records actions and observations. On `vis_dsl`, the first Xtext
+behavioral transformation slice supports JSON lookups, overlapping sequence replacements, and
+XMI provenance through chained transformations. The earlier behavioral design is historical.
+The visual pattern editor and corpus comparison for the saved research questions are pending.
 
 ## Maintaining this file
 

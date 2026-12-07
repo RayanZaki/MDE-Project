@@ -12,4 +12,6 @@ Require-Bundle: org.eclipse.xtext,
  org.antlr.runtime,
  com.google.guava,
  com.google.inject,
+ org.eclipse.emf.ecore.xmi,
+ com.google.gson,
  org.junit

@@ -1,0 +1,25 @@
+module mde.trajectory.behavior.GenerateBehavior
+import org.eclipse.xtext.xtext.generator.*
+import org.eclipse.xtext.xtext.generator.model.project.*
+var rootPath = ".."
+Workflow {
+  component = XtextGenerator {
+    configuration = {
+      project = StandardProjectConfig {
+        baseName = "mde.trajectory.rq1"
+        rootPath = rootPath
+        runtimeTest = { enabled = false }
+        eclipsePlugin = { enabled = false }
+        eclipsePluginTest = { enabled = false }
+        createEclipseMetaData = false
+      }
+      code = { encoding = "UTF-8" lineDelimiter = "\n" preferXtendStubs = false }
+    }
+    language = StandardLanguage {
+      name = "mde.trajectory.behavior.Behavior"
+      fileExtensions = "behavior"
+      serializer = { generateStub = false }
+      generator = { generateXtendStub = false }
+    }
+  }
+}

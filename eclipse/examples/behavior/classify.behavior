@@ -1,0 +1,30 @@
+transform ClassifiedActions from unified {
+    select Action;
+    import tools from "action-labels.json";
+    import exits from "test-outcomes.json";
+
+    // Demo conventions for test runners and explicitly named test scripts.
+    rule shellTest {
+        match Action as action;
+        where action.tool == "execute_bash"
+          and action.rawCommand matches "(cd [^;&]+&&[ ]*)?((python[ ]+-m[ ]+)?(pytest|unittest)(?![ ]+--(version|help)([ ]|$))|python[ ]+(test_[^ ]+|[^ ]+_test)[.]py)([ ].*)?";
+        emit "TEST" {
+            outcome := lookup exits[action.observation.exitCode];
+        }
+    }
+
+    rule toolsByName {
+        match Action as action;
+        emit lookup tools[action.tool] {
+            file := action.targetPath;
+        }
+    }
+
+    rule directTest {
+        match Action as action;
+        where action.tool == "pytest";
+        emit "TEST" {
+            outcome := lookup exits[action.observation.exitCode];
+        }
+    }
+}

@@ -1,0 +1,890 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trajectory workbench</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f0f3f8;
+  --surface: #f9faff;
+  --ink: #202d43;
+  --muted: #506079;
+  --line: #d4dce9;
+  --accent: #315cb4;
+  --selected: #e0eafe;
+  --code: #182131;
+  --chrome: #222d40;
+  --code-line: #35435b;
+  --code-muted: #acb9cd;
+  font: 14px/1.5 "Atkinson Hyperlegible Next", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); color: var(--ink); background: var(--paper); }
+button, select, textarea { font: inherit; }
+button, select { color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: wait; opacity: .6; }
+:focus-visible { outline: 2px solid #207e9a; outline-offset: 3px; }
+.masthead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 14px; color: #edf2fa; background: var(--chrome); border-bottom: 1px solid var(--code-line); }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 15px; font-weight: 650; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 0; }
+.panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--surface); }
+.editor-panel { border-right: 1px solid var(--code-line); background: var(--code); }
+.panel-head, .subbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 14px; }
+.panel-head { min-height: 41px; border-bottom: 1px solid var(--line); background: var(--paper); }
+.panel-head h2 { font-size: 14px; }
+.subbar { border-bottom: 1px solid var(--line); }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.tabs button, .quiet { border: 0; border-radius: 4px; padding: 4px 8px; background: transparent; color: var(--muted); font-size: 13px; }
+.tabs button[aria-pressed="true"] { background: var(--selected); color: var(--ink); font-weight: 650; }
+.quiet:hover, .tabs button:hover { color: var(--ink); background: var(--paper); }
+.file-bar { display: flex; align-items: stretch; justify-content: space-between; gap: 8px; background: var(--chrome); border-bottom: 1px solid var(--code-line); }
+.file-bar .tabs { flex-wrap: nowrap; gap: 0; overflow-x: auto; }
+.file-bar .tabs button { position: relative; border-radius: 0; border-right: 1px solid var(--code-line); padding: 10px 13px; color: var(--code-muted); white-space: nowrap; }
+.file-bar .tabs button[aria-pressed="true"] { background: var(--code); color: #edf2fa; box-shadow: inset 0 2px #91b3ff; font-weight: 550; }
+.file-bar button:focus-visible { outline-offset: -2px; }
+.file-bar .quiet { flex: none; align-self: center; margin-right: 6px; color: var(--code-muted); }
+.file-bar .quiet:hover, .file-bar .tabs button:hover { background: #303e56; color: #edf2fa; }
+.file-actions { display: flex; flex-wrap: wrap; gap: 4px; padding: 5px 8px; background: var(--chrome); border-bottom: 1px solid var(--code-line); }
+.file-actions .quiet { color: var(--code-muted); }
+.file-actions .quiet:hover { background: #303e56; color: #edf2fa; }
+dialog { width: min(360px, calc(100% - 28px)); padding: 18px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+dialog::backdrop { background: #18213199; }
+dialog form, dialog label { display: grid; gap: 8px; }
+dialog form { gap: 14px; }
+dialog input { font: inherit; padding: 6px 9px; border: 1px solid var(--line); border-radius: 4px; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.primary { border: 0; border-radius: 4px; background: var(--accent); color: #fff; padding: 5px 10px; font-weight: 650; }
+.editor-wrap { position: relative; display: flex; flex: 1; min-height: 0; background: var(--code); }
+#editor, .editor-layer { margin: 0; padding: 15px; border: 0; font: 14px/1.65 ui-monospace, monospace; tab-size: 4; white-space: pre; }
+#editor, #editor-highlight, #editor-measure { padding-left: 62px; }
+#editor { position: relative; resize: none; width: 100%; min-height: 0; color: transparent; caret-color: #e7f4f1; background: transparent; }
+#editor::selection { color: transparent; background: #5a938a55; }
+.editor-layer { position: absolute; inset: 0; color: #e7f4f1; pointer-events: none; overflow: hidden; }
+.editor-measure { visibility: hidden; }
+#editor-lines { right: auto; width: 49px; padding-inline: 6px 10px; text-align: right; color: var(--code-muted); background: var(--code); border-right: 1px solid var(--code-line); }
+.syntax-keyword { color: #96e2d1; }
+.syntax-string { color: #f3d18d; }
+.syntax-comment { color: #9ab5a8; }
+.syntax-operator { color: #d8b8fa; }
+.syntax-type { color: #9ecbff; }
+.completion { position: absolute; z-index: 2; width: min(280px, calc(100% - 16px)); max-height: 168px; overflow: auto; margin: 0; padding: 4px; list-style: none; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); box-shadow: 0 5px 15px #0a28284d; }
+.completion li { cursor: pointer; padding: 4px 8px; border-radius: 4px; font-size: 13px; }
+.completion li[aria-selected="true"], .completion li:hover { background: var(--selected); }
+.completion code { margin-right: 9px; }
+.completion small { color: var(--muted); }
+@media (forced-colors: active) {
+  #editor, #editor::selection { color: CanvasText; caret-color: CanvasText; background: Canvas; }
+  #editor-highlight { display: none; }
+}
+textarea:focus-visible { outline-offset: -4px; }
+.feedback { padding: 5px 12px; font-size: 12px; overflow-wrap: anywhere; white-space: pre-wrap; color: var(--code-muted); max-height: 100px; overflow: auto; }
+#feedback { border-top: 1px solid var(--code-line); background: var(--chrome); }
+#feedback.error { color: #ffccc1; background: #512b2b; }
+.picker { width: 100%; display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+select { width: 100%; padding: 6px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.model-body { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+.sequence { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 7px 5px; padding: 14px 16px; overflow: auto; }
+.step, .origin { background: var(--paper); border: 1px solid var(--line); border-radius: 5px; padding: 3px 7px; color: var(--ink); text-align: left; overflow-wrap: anywhere; }
+.step { font: 12px/1.55 ui-monospace, monospace; }
+.step[data-derived="true"] { border-color: #8ba6d8; }
+.step[aria-pressed="true"], .origin:hover { background: var(--selected); border-color: var(--accent); }
+.arrow { color: var(--muted); font-size: 12px; }
+.detail { border-top: 1px solid var(--line); padding: 13px 16px; overflow: auto; }
+.detail h3 { font-size: 15px; }
+.detail p { margin-block: 5px; }
+.detail small { color: var(--muted); overflow-wrap: anywhere; }
+dl { display: grid; grid-template-columns: minmax(70px, auto) minmax(0, 1fr); gap: 4px 12px; margin: 10px 0; font-size: 13px; }
+dt { color: var(--muted); }
+dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.origins { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.origin { font-size: 13px; }
+.meta { color: var(--muted); font-size: 13px; }
+.empty { color: var(--muted); font-size: 14px; }
+@media (max-width: 720px) {
+  body { height: auto; }
+  .workspace { grid-template-columns: 1fr; }
+  .editor-panel { min-height: 65svh; border-right: 0; }
+  .model-panel { min-height: 75svh; }
+  .model-body { grid-template-rows: minmax(170px, 34svh) minmax(170px, 34svh); }
+}
+</style>
+</head>
+<body>
+<header class="masthead">
+  <h1>Trajectory workbench</h1>
+  <button id="run" class="primary" disabled>Run transformation</button>
+</header>
+<main class="workspace">
+  <section class="panel editor-panel" aria-label="Transformation editor">
+    <div class="file-actions" role="group" aria-label="File actions">
+      <button id="new-file" class="quiet" disabled>New file</button>
+      <button id="open-file" class="quiet" disabled>Open file</button>
+      <button id="save-file" class="quiet" disabled>Save file</button>
+      <input id="file-picker" type="file" accept=".behavior,.behaviour,.json" hidden>
+    </div>
+    <div class="file-bar">
+      <div id="file-tabs" class="tabs" role="group" aria-label="Rule file"></div>
+      <button id="reset" class="quiet" disabled>Reset file</button>
+    </div>
+    <div class="editor-wrap">
+      <pre id="editor-highlight" class="editor-layer" aria-hidden="true"></pre>
+      <pre id="editor-measure" class="editor-layer editor-measure" aria-hidden="true"></pre>
+      <textarea id="editor" aria-label="repair.behavior source" aria-describedby="editor-help"
+        aria-autocomplete="list" aria-controls="editor-completions"
+        spellcheck="false" autocapitalize="off" wrap="off" disabled></textarea>
+      <pre id="editor-lines" class="editor-layer" aria-hidden="true"></pre>
+      <ul id="editor-completions" class="completion" role="listbox" aria-label="DSL suggestions" hidden></ul>
+    </div>
+    <p id="editor-help" class="feedback">Shift+Tab for suggestions · Type . for fields · Tab to indent or accept · Escape then Tab to leave</p>
+    <p id="feedback" class="feedback" role="status">Loading the example rules…</p>
+  </section>
+  <section class="panel model-panel" aria-labelledby="model-heading">
+    <div class="panel-head">
+      <h2 id="model-heading">Model viewer</h2>
+      <span id="stats" class="meta"></span>
+    </div>
+    <div class="subbar">
+      <label class="picker">Input trajectory
+        <select id="trajectory" disabled></select>
+      </label>
+      <label class="picker">Input model
+        <select id="source-file" disabled></select>
+      </label>
+      <div class="tabs" role="group" aria-label="Transformation model">
+        <button data-model="input" aria-pressed="false">View input</button>
+        <button data-model="output" aria-pressed="true">View output</button>
+      </div>
+      <button id="save-run" class="quiet" disabled>Save run</button>
+    </div>
+    <div class="model-body">
+      <div id="sequence" class="sequence" aria-label="Ordered steps"></div>
+      <section id="detail" class="detail" aria-label="Step evidence"></section>
+    </div>
+  </section>
+</main>
+<dialog id="new-file-dialog" aria-labelledby="new-file-heading">
+  <form id="new-file-form">
+    <h2 id="new-file-heading">New transformation</h2>
+    <label>File name <input id="file-name" placeholder="localization.behavior" required autofocus maxlength="90"></label>
+    <label>Input model
+      <select id="new-source" required></select>
+    </label>
+    <div class="dialog-actions">
+      <button id="cancel-file" class="quiet" type="button">Cancel</button>
+      <button class="primary" type="submit">Create file</button>
+    </div>
+  </form>
+</dialog>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const editor = $("editor");
+const drafts = Object.create(null);
+const baselines = Object.create(null);
+const baselineSources = Object.create(null);
+const sourceFiles = Object.create(null);
+const editorPositions = Object.create(null);
+const results = new Map();
+let trajectories = [];
+let unifiedFields = {};
+let currentFile = "repair.behavior";
+let activeResult;
+let data;
+let modelView = "output";
+let selected;
+let history = [];
+const highlight = $("editor-highlight");
+const lineNumbers = $("editor-lines");
+const completion = $("editor-completions");
+const ruleSnippets = [
+  {label: "Single-step rule", detail: "Match one step", snippet: "single"},
+  {label: "Sequence rule", detail: "Match two steps in order", snippet: "pair"},
+  {label: "Rule with a condition", detail: "Match a step and check a field", snippet: "condition"}
+];
+const keywords = {
+  transform: "define a transformation", from: "choose the source", unified: "unified input",
+  behavioral: "behavioral input", select: "choose step kinds", import: "load a JSON mapping",
+  rule: "define a named rule", match: "describe a pattern", as: "give a step a local name",
+  ignore: "skip step kinds during matching", where: "set a condition", and: "add a condition",
+  matches: "compare against a regular expression", emit: "create an output step",
+  lookup: "read a value from a mapping"
+};
+const tokenPattern = /\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)|"(?:\\[\s\S]|[^"\\\n])*"?|'(?:\\[\s\S]|[^'\\\n])*'?|\b[A-Za-z_][A-Za-z_0-9]*\b|:=|==|->/g;
+const sourceDeclaration = /\btransform\s+\^?[A-Za-z_]\w*\s+from\s+(unified|behavioral)\b/;
+const unifiedKinds = ["Action", "Message", "Observation"];
+let behavioralFields = new Map();
+let suggestions = [];
+let activeSuggestion = 0;
+let completionRange;
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function syncHighlightScroll() {
+  highlight.scrollTop = editor.scrollTop;
+  highlight.scrollLeft = editor.scrollLeft;
+  lineNumbers.scrollTop = editor.scrollTop;
+}
+
+function tokenStyle(token) {
+  if (token.startsWith("//") || token.startsWith("/*")) return "comment";
+  if (token.startsWith('"') || token.startsWith("'")) return "string";
+  if (Object.hasOwn(keywords, token)) return "keyword";
+  if ([":=", "==", "->"].includes(token)) return "operator";
+  return "";
+}
+
+function codeOnly(source) {
+  return source.replace(tokenPattern, token =>
+    ["comment", "string"].includes(tokenStyle(token)) ? token.replace(/[^\n]/g, " ") : token);
+}
+
+function typePositions(code) {
+  const positions = new Set();
+  for (const clause of code.matchAll(/\b(select|ignore|match)\s+([^;{}]*)/g)) {
+    const pattern = clause[1] === "match" ? /(?:^|->)\s*(\w+)(?=\s+as\b|\s*$)/g : /\b(\w+)\b/g;
+    const start = clause.index + clause[0].length - clause[2].length;
+    for (const type of clause[2].matchAll(pattern)) {
+      positions.add(start + type.index + type[0].lastIndexOf(type[1]));
+    }
+  }
+  return positions;
+}
+
+function refreshHighlight() {
+  const source = editor.value;
+  const content = document.createDocumentFragment();
+  const types = typePositions(codeOnly(source));
+  let cursor = 0;
+  for (const {0: token, index} of source.matchAll(tokenPattern)) {
+    content.append(source.slice(cursor, index));
+    const style = tokenStyle(token) || (types.has(index) ? "type" : "");
+    content.append(style ? element("span", token, "syntax-" + style) : token);
+    cursor = index + token.length;
+  }
+  content.append(source.slice(cursor), "\n");
+  highlight.replaceChildren(content);
+  lineNumbers.textContent = source.split("\n").map((_, index) => index + 1).join("\n") + "\n";
+  syncHighlightScroll();
+}
+
+function sourceModel(code) {
+  return code.match(sourceDeclaration)?.[1];
+}
+
+function indexBehavioralFields() {
+  behavioralFields = new Map();
+  if (sourceModel(codeOnly(editor.value)) !== "behavioral") return;
+  const parent = resultFor(sourceFiles[currentFile]);
+  const input = parent ?? activeResult;
+  const stage = parent ? parent.stage : input?.stage - 1;
+  for (const id of input?.data.models[stage] ?? []) {
+    const step = input.data.steps[id];
+    if (!behavioralFields.has(step.kind)) behavioralFields.set(step.kind, new Map([["kind", ""]]));
+    const fields = behavioralFields.get(step.kind);
+    for (const field of Object.keys(step.fields)) fields.set(field, "");
+    if (!step.rule) {
+      for (const [field, target] of Object.entries(unifiedFields[step.kind] ?? {})) fields.set(field, target);
+    }
+  }
+}
+
+function fieldSuggestions(path, before, model) {
+  const [alias, ...fields] = path.slice(0, -1).split(".");
+  const rule = [...before.matchAll(/\brule\s+\w+\s*\{/g)].at(-1);
+  if (!rule) return {};
+  const body = before.slice(rule.index + rule[0].length);
+  if ((body.match(/}/g)?.length ?? 0) > (body.match(/{/g)?.length ?? 0)) return {};
+  const pattern = body.match(/\bmatch\s+([^;{}]*);/)?.[1] ?? "";
+  const binding = [...pattern.matchAll(/\b(\w+)\s+as\s+(\w+)/g)].find(term => term[2] === alias);
+  if (!binding) return {};
+  let available = model === "unified" ? unifiedFields[binding[1]]
+    : Object.fromEntries(behavioralFields.get(binding[1]) ?? []);
+  for (const field of fields) available = unifiedFields[available?.[field]];
+  return Object.fromEntries(Object.entries(available ?? {})
+    .map(([name, target]) => [name, target ? "reference to " + target : "field of " + binding[1]]));
+}
+
+function completionChoices(before, model) {
+  const path = before.match(/\b\w+(?:\.\w+)*\.$/)?.[0];
+  if (path) return {items: fieldSuggestions(path, before, model), field: true};
+  if (/\b(?:select|ignore)\s+(?:\w+\s*,\s*)*$|\bmatch\s+(?:\w+\s+as\s+\w+\s*->\s*)*$/.test(before)) {
+    const kinds = model === "unified" ? unifiedKinds : [...behavioralFields.keys()].sort();
+    return {items: Object.fromEntries(kinds.map(kind => [kind, "step type"])), type: true};
+  }
+  return {items: keywords};
+}
+
+function closeCompletion() {
+  completion.hidden = true;
+  editor.removeAttribute("aria-activedescendant");
+}
+
+function activateSuggestion(index) {
+  activeSuggestion = index;
+  for (const [position, option] of [...completion.children].entries()) {
+    option.setAttribute("aria-selected", String(position === index));
+  }
+  const option = completion.children[index];
+  editor.setAttribute("aria-activedescendant", option.id);
+  option.scrollIntoView({block: "nearest"});
+}
+
+function placeCompletion() {
+  const measure = $("editor-measure");
+  const marker = element("span", "\u200b");
+  measure.replaceChildren(editor.value.slice(0, completionRange.start), marker);
+  const x = marker.offsetLeft - editor.scrollLeft;
+  const y = marker.offsetTop - editor.scrollTop;
+  const lineHeight = parseFloat(getComputedStyle(editor).lineHeight);
+  completion.style.left = Math.max(8, Math.min(x, editor.clientWidth - completion.offsetWidth - 8)) + "px";
+  completion.style.top = (y + lineHeight + completion.offsetHeight > editor.clientHeight
+    ? Math.max(8, y - completion.offsetHeight - 3)
+    : Math.max(8, y + lineHeight + 3)) + "px";
+}
+
+function suggest(explicit = false) {
+  if (editor.disabled || editor.readOnly || editor.selectionStart !== editor.selectionEnd) return closeCompletion();
+  const source = editor.value;
+  const caret = editor.selectionStart;
+  const before = source.slice(0, caret);
+  const prefix = before.match(/[A-Za-z_]\w*$/)?.[0] ?? "";
+  const start = caret - prefix.length;
+  for (const {0: token, index} of source.matchAll(tokenPattern)) {
+    if (index > start) break;
+    const end = index + token.length;
+    const style = tokenStyle(token);
+    if (index <= start && caret <= end && (style === "string" || style === "comment")) {
+      const atUnclosedEnd = style === "comment" ? !token.endsWith("*/") : token.at(-1) !== token[0] || token.length === 1;
+      if (caret < end || atUnclosedEnd) return closeCompletion();
+    }
+  }
+  const code = codeOnly(source);
+  const {items, field, type} = completionChoices(code.slice(0, start), sourceModel(code));
+  if (!prefix && !explicit && !field && !type) return closeCompletion();
+  suggestions = Object.entries(items)
+    .filter(([word]) => word.startsWith(prefix) && (explicit || word !== prefix))
+    .map(([label, detail]) => ({label, detail}));
+  if (explicit && !field && !type && !prefix) suggestions.unshift(...ruleSnippets);
+  if (!suggestions.length) return closeCompletion();
+  const suffix = source.slice(caret).match(/^\w*/)[0];
+  completionRange = {start, end: caret + suffix.length, field};
+  completion.replaceChildren();
+  for (const [index, {label, detail}] of suggestions.entries()) {
+    const option = element("li");
+    option.id = "editor-option-" + index;
+    option.setAttribute("role", "option");
+    option.append(element("code", label), element("small", detail));
+    option.addEventListener("mousedown", event => event.preventDefault());
+    option.addEventListener("click", () => acceptSuggestion(index));
+    completion.append(option);
+  }
+  completion.hidden = false;
+  placeCompletion();
+  activateSuggestion(0);
+}
+
+function acceptSuggestion(index) {
+  const {label, snippet} = suggestions[index];
+  if (snippet) {
+    insertRuleSnippet(snippet);
+    return;
+  }
+  const {start, end, field} = completionRange;
+  const next = editor.value[end];
+  const word = label + (!field && (next == null || /\w/.test(next)) ? " " : "");
+  editor.setRangeText(word, start, end, "end");
+  closeCompletion();
+  editor.dispatchEvent(new Event("input"));
+  editor.focus();
+}
+
+function indentEditor() {
+  const {value, selectionStart, selectionEnd} = editor;
+  const lineStart = value.slice(0, selectionStart).lastIndexOf("\n") + 1;
+  const selection = value.slice(lineStart, selectionEnd);
+  if (selectionStart !== selectionEnd && value.slice(selectionStart, selectionEnd).includes("\n")) {
+    const indented = selection.replace(/^(?=[\s\S])/gm, "    ");
+    editor.setRangeText(indented, lineStart, selectionEnd, "select");
+  } else {
+    const column = value.slice(lineStart, selectionStart).replaceAll("\t", "    ").length;
+    editor.setRangeText(" ".repeat(4 - column % 4), selectionStart, selectionEnd, "end");
+  }
+  editor.dispatchEvent(new Event("input"));
+}
+
+function insertRuleSnippet(variant) {
+  const source = editor.value;
+  const code = codeOnly(source);
+  const model = sourceModel(code) ?? "unified";
+  const unified = model === "unified";
+  const selectedKinds = code.match(/\bselect\s+([\w\s,]+);/)?.[1].match(/\w+/g);
+  const kinds = selectedKinds ?? (unified ? unifiedKinds : [...behavioralFields.keys()]);
+  const preferred = unified ? "Action" : "EDIT";
+  const first = kinds.includes(preferred) ? preferred : kinds[0] ?? preferred;
+  const preferredNext = unified ? "Observation" : "TEST";
+  const second = preferredNext !== first && kinds.includes(preferredNext)
+    ? preferredNext : kinds.find(kind => kind !== first) ?? first;
+  const existing = new Set([...code.matchAll(/\brule\s+(\w+)\s*\{/g)].map(match => match[1]));
+  let name = "newRule";
+  for (let index = 2; existing.has(name); index++) name = "newRule" + index;
+
+  const lines = ["rule " + name + " {"];
+  lines.push(variant === "pair" ? "    match " + first + " as first -> " + second + " as next;"
+    : "    match " + first + " as step;");
+  if (variant === "condition") {
+    const conditions = {Action: 'tool == "pytest"', Message: 'role == "TASK"', Observation: 'exitCode == "0"'};
+    const condition = unified ? conditions[first] ?? 'index == "0"' : 'kind == "' + first + '"';
+    lines.push("    where step." + condition + ";");
+  }
+  lines.push('    emit "NewStep";', "}");
+
+  const finalBrace = code.trimEnd().endsWith("}") ? code.lastIndexOf("}") : -1;
+  const boundary = finalBrace >= 0 ? finalBrace : source.length;
+  const before = source.slice(0, boundary);
+  const at = before.trimEnd().length;
+  const rule = lines.map(line => "    " + line).join("\n");
+  const text = source.trim() ? "\n\n" + rule + "\n"
+    : "transform NewTransformation from " + model + " {\n" + rule + "\n}\n";
+  editor.setRangeText(text, at, boundary, "end");
+  editor.dispatchEvent(new Event("input"));
+  editor.focus();
+  const nameStart = at + text.indexOf("rule " + name) + "rule ".length;
+  editor.setSelectionRange(nameStart, nameStart + name.length);
+}
+
+async function request(path, options) {
+  const response = await fetch(path, options);
+  const payload = await response.json();
+  if (!response.ok) throw new Error(payload.error);
+  return payload;
+}
+
+function feedback(text, error = false) {
+  $("feedback").textContent = text;
+  $("feedback").classList.toggle("error", error);
+}
+
+function addFile(name, source, parent) {
+  drafts[name] = source;
+  baselines[name] = source;
+  sourceFiles[name] = parent;
+  baselineSources[name] = parent;
+  const tab = element("button", name);
+  tab.dataset.file = name;
+  tab.addEventListener("click", () => {
+    if (!editor.readOnly && name !== currentFile) setFile(name);
+  });
+  $("file-tabs").append(tab);
+}
+
+function populateSources(picker, exclude) {
+  const placeholder = new Option("Choose an input model", "");
+  placeholder.disabled = true;
+  picker.replaceChildren(placeholder, new Option("Unified trajectory", "unified"));
+  for (const name of Object.keys(drafts)) {
+    if (name !== exclude) picker.add(new Option("Output of " + name, name));
+  }
+  picker.value = "";
+}
+
+function syncSourcePicker() {
+  const model = sourceModel(codeOnly(editor.value));
+  const picker = $("source-file");
+  populateSources(picker, currentFile);
+  picker.disabled = !model || editor.readOnly;
+  picker.value = model === "unified" ? "unified" : sourceFiles[currentFile] ?? "";
+}
+
+function setFile(file) {
+  if (file !== currentFile) {
+    editorPositions[currentFile] = {
+      start: editor.selectionStart, end: editor.selectionEnd,
+      top: editor.scrollTop, left: editor.scrollLeft
+    };
+  }
+  currentFile = file;
+  editor.value = drafts[file] ?? "";
+  const position = editorPositions[file];
+  editor.setSelectionRange(position?.start ?? 0, position?.end ?? 0);
+  editor.scrollTop = position?.top ?? 0;
+  editor.scrollLeft = position?.left ?? 0;
+  editor.setAttribute("aria-label", file + " source");
+  closeCompletion();
+  refreshHighlight();
+  for (const tab of document.querySelectorAll("[data-file]")) {
+    tab.setAttribute("aria-pressed", String(tab.dataset.file === file));
+  }
+  syncSourcePicker();
+  showModel("output");
+}
+
+function stepLabel(step) {
+  return step.fields.outcome ? step.kind + "(" + step.fields.outcome + ")" : step.kind;
+}
+
+function renderModel() {
+  const input = modelView === "input";
+  const model = sourceModel(codeOnly(editor.value));
+  const parent = input && !activeResult && model === "behavioral" ? resultFor(sourceFiles[currentFile]) : undefined;
+  const unifiedInput = input && model === "unified";
+  const unifiedPreview = unifiedInput && Object.keys(drafts).map(resultFor).find(Boolean);
+  const stage = parent?.stage ?? (unifiedInput ? 0 : activeResult?.stage - (input ? 1 : 0));
+  data = (parent || activeResult || unifiedPreview)?.data;
+  const ids = data?.models[stage] ?? [];
+  const sequence = $("sequence");
+  sequence.replaceChildren();
+  $("model-heading").textContent = input ? (unifiedInput ? "Unified input" : "Behavioral input") : "Output model";
+  for (const tab of document.querySelectorAll("[data-model]")) {
+    tab.setAttribute("aria-pressed", String(tab.dataset.model === modelView));
+  }
+  const derived = ids.filter(id => data.steps[id].rule).length;
+  $("stats").textContent = data ? ids.length + " steps" + (stage ? " · " + derived + " rewritten" : "") : "";
+  $("save-run").disabled = !activeResult;
+  if (!ids.length) sequence.append(element("p", data ? "This model has no steps." : "Run this file on the selected trajectory to see its model.", "empty"));
+  for (const [index, id] of ids.entries()) {
+    if (index) {
+      const arrow = element("span", "→", "arrow");
+      arrow.setAttribute("aria-hidden", "true");
+      sequence.append(arrow);
+    }
+    const step = data.steps[id];
+    const label = stage === 0 && step.fields.tool ? step.fields.tool : stepLabel(step);
+    const button = element("button", label, "step");
+    button.dataset.derived = String(Boolean(step.rule));
+    button.setAttribute("aria-label", "Step " + (index + 1) + " · " + label);
+    button.setAttribute("aria-pressed", String(id === selected));
+    button.addEventListener("click", () => {
+      selected = id;
+      history = [];
+      sequence.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
+      button.setAttribute("aria-pressed", "true");
+      renderDetail(id);
+    });
+    sequence.append(button);
+  }
+  sequence.scrollTop = 0;
+  renderDetail(selected);
+}
+
+function showModel(view) {
+  modelView = view;
+  activeResult = resultFor(currentFile);
+  indexBehavioralFields();
+  selected = undefined;
+  history = [];
+  renderModel();
+}
+
+function resultKey(file) {
+  return JSON.stringify([file, $("trajectory").value]);
+}
+
+function resultFor(file) {
+  const result = results.get(resultKey(file));
+  return result?.pipeline.every(({name}, index) => {
+    const model = sourceModel(codeOnly(drafts[name]));
+    return index === 0 ? model === "unified"
+      : model === "behavioral" && sourceFiles[name] === result.pipeline[index - 1].name;
+  }) ? result : undefined;
+}
+
+function renderDetail(id) {
+  const panel = $("detail");
+  panel.replaceChildren();
+  const step = data?.steps[id];
+  if (!step) {
+    panel.append(element("p", "Select a step to inspect its fields and evidence.", "empty"));
+    return;
+  }
+  if (history.length) {
+    const back = element("button", "‹ Back to derived step", "quiet");
+    back.addEventListener("click", () => renderDetail(history.pop()));
+    panel.append(back);
+  }
+  panel.append(element("h3", stepLabel(step)));
+  if (step.rule) panel.append(element("small", "Rule " + step.rule));
+  if (step.raw) panel.append(element("p", step.raw, "meta"));
+  const fields = element("dl");
+  for (const [name, value] of Object.entries(step.fields)) {
+    fields.append(element("dt", name), element("dd", value || "—"));
+  }
+  if (fields.childElementCount) panel.append(fields);
+  if (step.origins.length) {
+    panel.append(element("small", "Source steps"));
+    const links = element("div", null, "origins");
+    for (const source of step.origins) {
+      const origin = data.steps[source];
+      const button = element("button", stepLabel(origin) + (origin.fields.tool ? " · " + origin.fields.tool : ""), "origin");
+      button.addEventListener("click", () => {
+        history.push(id);
+        renderDetail(source);
+      });
+      links.append(button);
+    }
+    panel.append(links);
+  }
+  panel.scrollTop = 0;
+}
+
+async function run() {
+  if ($("run").disabled || $("trajectory").value === "") return;
+  const controls = ["run", "reset", "trajectory", "source-file", "new-file", "open-file", "save-file"];
+  for (const id of controls) $(id).disabled = true;
+  editor.readOnly = true;
+  closeCompletion();
+  feedback("Running the selected transformation…");
+  try {
+    const trajectory = Number($("trajectory").value);
+    const pipeline = buildPipeline(currentFile);
+    const result = await request("/api/run", {
+      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({trajectory, pipeline})
+    });
+    for (const [index, file] of pipeline.entries()) {
+      results.set(resultKey(file.name), {data: result, stage: index + 1, pipeline: pipeline.slice(0, index + 1)});
+    }
+    showModel("output");
+    const first = $("sequence").querySelector('[data-derived="true"]');
+    if (first) first.click();
+    feedback("Ran " + currentFile + " on " + trajectories[trajectory].task + ".");
+  } catch (error) {
+    feedback(error.message, true);
+  } finally {
+    editor.readOnly = false;
+    for (const id of controls) $(id).disabled = false;
+    syncSourcePicker();
+  }
+}
+
+function buildPipeline(file) {
+  const chain = [];
+  const visited = new Set();
+  while (file) {
+    if (visited.has(file)) throw new Error("Input models form a cycle. Choose a different input file.");
+    visited.add(file);
+    const text = drafts[file];
+    const source = sourceModel(codeOnly(text));
+    if (!source) throw new Error(file + " needs a transform declaration with a source.");
+    chain.unshift({name: file, text});
+    if (source === "unified") return chain;
+    if (!sourceFiles[file]) throw new Error("Choose an input model for " + file + ".");
+    file = sourceFiles[file];
+  }
+}
+
+function validFileName(name) {
+  return typeof name === "string" && /^[a-z0-9_-][a-z0-9_.-]{0,79}\.behaviou?r$/i.test(name);
+}
+
+function availableName(name) {
+  const parts = name.match(/^(.*)(\.behaviou?r)$/i);
+  let candidate = name;
+  for (let i = 2; Object.hasOwn(drafts, candidate); i++) {
+    const suffix = "-" + i;
+    candidate = parts[1].slice(0, 80 - suffix.length) + suffix + parts[2];
+  }
+  return candidate;
+}
+
+function download(name, content, type) {
+  const url = URL.createObjectURL(new Blob([content], {type}));
+  const link = element("a");
+  link.href = url;
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function openFile(file) {
+  try {
+    const text = await file.text();
+    if (editor.readOnly) return;
+    if (validFileName(file.name)) {
+      const name = drafts[file.name] === text ? file.name : availableName(file.name);
+      if (!Object.hasOwn(drafts, name)) addFile(name, text);
+      setFile(name);
+      feedback("Opened " + name + ".");
+    } else if (file.name.toLowerCase().endsWith(".json")) {
+      await openRun(JSON.parse(text));
+    } else {
+      throw new Error("Choose a .behavior file or a saved run JSON file.");
+    }
+  } catch (error) {
+    feedback(error.message, true);
+  }
+}
+
+async function openRun(saved) {
+  const pipeline = saved?.pipeline;
+  if (saved?.format !== "trajectory-workbench-run-v1" || !Array.isArray(pipeline)
+      || !pipeline.length || pipeline.length > 16 || !pipeline.every(file =>
+        validFileName(file?.name) && typeof file.text === "string")) {
+    throw new Error("Choose a run JSON file saved by the workbench.");
+  }
+  const trajectory = trajectories.findIndex(run => ["runId", "task", "agent"].every(key => run[key] === saved.trajectory?.[key]));
+  if (trajectory < 0) throw new Error("This run uses a trajectory outside the current corpus.");
+  let parent;
+  for (const {name, text} of pipeline) {
+    const sameFile = drafts[name] === text && sourceFiles[name] === parent;
+    const opened = sameFile ? name : availableName(name);
+    if (!sameFile) addFile(opened, text, parent);
+    parent = opened;
+  }
+  $("trajectory").value = String(trajectory);
+  setFile(parent);
+  await run();
+}
+
+editor.addEventListener("input", event => {
+  const previousModel = sourceModel(codeOnly(drafts[currentFile]));
+  drafts[currentFile] = editor.value;
+  syncSourcePicker();
+  if (sourceModel(codeOnly(editor.value)) !== previousModel) showModel(modelView);
+  else indexBehavioralFields();
+  refreshHighlight();
+  if (!event.isComposing && event.inputType === "insertText") suggest();
+  else closeCompletion();
+  feedback("Rules changed. Run to refresh the output.");
+});
+editor.addEventListener("scroll", () => {
+  syncHighlightScroll();
+  closeCompletion();
+});
+editor.addEventListener("blur", closeCompletion);
+editor.addEventListener("click", closeCompletion);
+let leaveOnTab = false;
+editor.addEventListener("blur", () => { leaveOnTab = false; });
+editor.addEventListener("keydown", event => {
+  const canLeave = leaveOnTab;
+  leaveOnTab = false;
+  if (event.key === "Tab" && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    if (canLeave || editor.readOnly) return;
+    event.preventDefault();
+    if (event.shiftKey) suggest(true);
+    else if (!completion.hidden) acceptSuggestion(activeSuggestion);
+    else indentEditor();
+  } else if (event.key === "Escape") {
+    if (!completion.hidden) event.preventDefault();
+    closeCompletion();
+    leaveOnTab = true;
+  } else if (!completion.hidden) {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const direction = event.key === "ArrowDown" ? 1 : -1;
+      activateSuggestion((activeSuggestion + direction + suggestions.length) % suggestions.length);
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      acceptSuggestion(activeSuggestion);
+    } else if (["ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"].includes(event.key)) {
+      closeCompletion();
+    }
+  }
+});
+for (const tab of document.querySelectorAll("[data-model]")) {
+  tab.addEventListener("click", () => showModel(tab.dataset.model));
+}
+$("trajectory").addEventListener("change", () => {
+  showModel("output");
+  feedback("Input trajectory selected. Run to refresh the output.");
+});
+$("source-file").addEventListener("change", event => {
+  const choice = event.currentTarget.value;
+  const declaration = codeOnly(editor.value).match(sourceDeclaration);
+  if (!declaration || !choice) return;
+  const source = choice === "unified" ? "unified" : "behavioral";
+  sourceFiles[currentFile] = source === "behavioral" ? choice : undefined;
+  const end = declaration.index + declaration[0].length;
+  editor.setRangeText(source, end - declaration[1].length, end, "preserve");
+  editor.dispatchEvent(new Event("input"));
+  showModel("input");
+  feedback("Input model selected. Check that your rule types match the new input, then run.");
+});
+$("reset").addEventListener("click", () => {
+  drafts[currentFile] = baselines[currentFile];
+  sourceFiles[currentFile] = baselineSources[currentFile];
+  delete editorPositions[currentFile];
+  setFile(currentFile);
+  feedback("File restored to its last saved or opened version. Run to refresh the output.");
+});
+$("run").addEventListener("click", run);
+$("new-file").addEventListener("click", () => {
+  $("new-file-form").reset();
+  $("file-name").setCustomValidity("");
+  populateSources($("new-source"));
+  $("new-file-dialog").showModal();
+});
+$("cancel-file").addEventListener("click", () => $("new-file-dialog").close());
+$("file-name").addEventListener("input", event => event.currentTarget.setCustomValidity(""));
+$("new-file-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const field = $("file-name");
+  const entered = field.value.trim();
+  const name = /\.behaviou?r$/i.test(entered) ? entered : entered + ".behavior";
+  if (!validFileName(name) || Object.hasOwn(drafts, name)) {
+    field.setCustomValidity(Object.hasOwn(drafts, name) ? "That file is already open." : "Use letters, numbers, dots, dashes, or underscores.");
+    field.reportValidity();
+    return;
+  }
+  const choice = $("new-source").value;
+  if (!choice) return;
+  const model = choice === "unified" ? "unified" : "behavioral";
+  const parent = model === "behavioral" ? choice : undefined;
+  const result = resultFor(parent);
+  const steps = result?.data.models[result.stage].map(id => result.data.steps[id]) ?? [];
+  const type = model === "unified" ? "Action" : (steps.find(step => step.rule) ?? steps[0])?.kind ?? "EDIT";
+  const text = 'transform NewTransformation from ' + model + ' {\n    rule example {\n        match '
+    + (/^[A-Za-z_]\w*$/.test(type) ? type : "EDIT") + ' as step;\n        emit "NewStep";\n    }\n}\n';
+  addFile(name, text, parent);
+  $("new-file-dialog").close();
+  setFile(name);
+  editor.focus();
+  feedback("Created " + name + ".");
+});
+$("open-file").addEventListener("click", () => $("file-picker").click());
+$("file-picker").addEventListener("change", event => {
+  const file = event.currentTarget.files[0];
+  event.currentTarget.value = "";
+  if (file) void openFile(file);
+});
+$("save-file").addEventListener("click", () => {
+  download(currentFile, drafts[currentFile], "text/plain;charset=utf-8");
+  baselines[currentFile] = drafts[currentFile];
+  baselineSources[currentFile] = sourceFiles[currentFile];
+  feedback("Downloaded " + currentFile + ".");
+});
+$("save-run").addEventListener("click", () => {
+  if (!activeResult) return;
+  const snapshot = {format: "trajectory-workbench-run-v1", trajectory: trajectories[Number($("trajectory").value)],
+    pipeline: activeResult.pipeline};
+  download(currentFile.replace(/\.behaviou?r$/i, ".run.json"), JSON.stringify(snapshot, null, 2), "application/json");
+  feedback("Downloaded the trajectory selection and transformation files from the last successful run.");
+});
+renderModel();
+Promise.all([request("/api/examples"), request("/api/trajectories")]).then(([examples, inputs]) => {
+  trajectories = inputs.runs;
+  unifiedFields = inputs.unifiedFields;
+  const picker = $("trajectory");
+  for (const [index, trajectory] of trajectories.entries()) {
+    picker.add(new Option(trajectory.task + " · " + trajectory.agent + " · " + trajectory.runId, index));
+  }
+  picker.disabled = !trajectories.length;
+  addFile("classify.behavior", examples.classify);
+  addFile("repair.behavior", examples.repair, "classify.behavior");
+  setFile("repair.behavior");
+  editor.disabled = false;
+  for (const id of ["reset", "new-file", "open-file", "save-file"]) $(id).disabled = false;
+  $("run").disabled = !trajectories.length;
+  if (trajectories.length) return run();
+  feedback("The current corpus has no trajectories.");
+}).catch(error => feedback(error.message, true));
+</script>
+</body>
+</html>

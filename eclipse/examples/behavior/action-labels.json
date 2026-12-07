@@ -1,0 +1,11 @@
+{
+  "entries": [
+    {"key": ["edit"], "value": "EDIT"},
+    {"key": ["create"], "value": "EDIT"},
+    {"key": ["str_replace_editor.str_replace"], "value": "EDIT"},
+    {"key": ["str_replace_editor.insert"], "value": "EDIT"},
+    {"key": ["str_replace_editor.create"], "value": "EDIT"},
+    {"key": ["open"], "value": "READ"},
+    {"key": ["str_replace_editor.view"], "value": "READ"}
+  ]
+}
