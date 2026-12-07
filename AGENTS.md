@@ -30,6 +30,7 @@ When starting fresh, read in order:
   - `docs/scope-note.md` — bounded scope, metrics/detectors in scope, non-goals
   - `docs/research-questions.md` — main empirical questions and their overlap with prior work
   - `docs/behavior-model-design.md` — initial behavioral metamodel and model-building DSL semantics
+  - `docs/visualization-plan/` — staged plan for the declarative visualization extension
 - `eclipse/` — EMF metamodels and raw-to-unified transformation
   - `mde.trajectory.behavior/` — Xtext behavioral DSL, runner, and tests
   - `model/behavior.ecore` — behavioral sequence metamodel
