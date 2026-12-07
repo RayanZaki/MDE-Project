@@ -17,6 +17,7 @@ The project compares trajectories from multiple coding agents on the same tasks 
 - `viewer/` — workbench server, launchers, and generated offline HTML exports
   - `viewer/templates/` — editable HTML for the workbench, trajectory viewer, and replays
 - `output/` — generated corpora and models (ignored by Git)
+- `workbench/` — local saved rules and behavioral models (ignored by Git)
 - `trajectory_sampling/` — dataset sampling, source data handling, and small fixtures
   - `trajectory_sampling/data/samples_tiny/` — kept in Git as the portable sample set
   - `trajectory_sampling/data/samples/` — ignored; contains full generated sample rows
@@ -118,29 +119,29 @@ Eclipse installation is elsewhere. To use a different corpus or port, pass a pat
 the repository root and an optional port, for example `npm run demo -- output/corpus.xmi 8766`.
 
 Open [the local workbench](http://127.0.0.1:8765/) while the application is running.
-Choose the **Input trajectory** on the right. In the editor, write `from unified` to use the
-unified trajectory, or `from behavioral "classify.behavior"` to use the output of another open
-file. **Run transformation** follows the declared chain for the selected trajectory. For command-line
-runs, the input XMI still comes from the program argument. Use **View input**
+Write `from unified` and choose the **Input trajectory** on the right to read the unified corpus.
+Write `from behavioral "classify"` to read the saved model `classify.xmi`. The `.xmi` suffix is optional.
+**Run transformation** saves the current rule and applies it once to the declared input. For
+command-line transformations, the input XMI still comes from the program argument. Use **View input**
 and **View output** to inspect the models. Click a step and follow **Source steps** to the original
 evidence.
 
 **New file** opens a starter transformation with an editable source declaration.
-**Save file** writes the current source to `output/workbench/files/`. Saved files appear as tabs
+**Save file** writes the current source to `workbench/files/`. Saved files appear as tabs
 when you reopen the workbench.
 
-Each successful run creates a folder under `output/workbench/runs/` and shows its path in the
-editor. The folder contains the exact rule files and JSON mappings under `sources/`, a copy of
-the input `corpus.xmi`, and one numbered XMI output per stage. Keep the XMI files together to
-resolve their evidence links. Use **Open file** on the folder's `run.json`, or use **Download run**
-to export that snapshot from the browser. To rerun a snapshot, its trajectory must be in the
-currently loaded corpus.
+Successful transformations write individual XMI files under `workbench/models/` and show
+the saved path. For example, run `classify.behavior` to create `classify.xmi`, then run
+`repair.behavior` with `from behavioral "classify"`. Running a rule again replaces its named
+output after the transformation succeeds. If you replace an input model, rerun the transformations
+that depend on it so their evidence links match the new input.
 
-Press **Shift+Tab** on a blank line to open the editor popup with editable rule snippets. The
-editor highlights DSL syntax and suggests step types in `select`, `match`, and `ignore`, and
-fields after a dot. Use the arrow keys and Enter or Tab to accept a suggestion. With the popup
-closed, Tab indents the cursor or selected lines. Press Escape then Tab to move focus out.
-Behavioral type and field suggestions use the available input model for the selected trajectory.
+Press **Shift+Tab** on a blank line for rule snippets, or where a rule expects a value for field
+paths such as `action.observation.exitCode`. The editor also suggests step types in `select`,
+`match`, and `ignore`, and fields after a dot. Use the arrow keys and Enter or Tab to accept a
+suggestion. With the popup closed, Tab indents the cursor or selected lines. Press Escape then Tab
+to move focus out.
+Behavioral suggestions use the saved input model and fields declared by its producing rule file.
 Unsaved edits stay in the current tab. The workbench uses the two repository example JSON mappings.
 
 ## Interactive trajectory viewer

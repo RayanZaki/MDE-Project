@@ -27,6 +27,7 @@ trajectory_sampling/data/samples/
 trajectory_sampling/data/models/
 eclipse/models-out/
 /output/
+/workbench/
 /viewer/trajectory-viewer.html
 /viewer/swe-agent-replay.html
 /viewer/openhands-replay.html

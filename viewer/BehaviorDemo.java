@@ -1,7 +1,6 @@
 package mde.trajectory.behavior;
 
 import com.google.gson.Gson;
-import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.sun.net.httpserver.HttpExchange;
@@ -14,13 +13,15 @@ import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
+import mde.trajectory.behavior.behavior.Source;
+import mde.trajectory.behavior.behavior.Transformation;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
@@ -31,11 +32,13 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 public final class BehaviorDemo {
     private static final Gson JSON = new Gson();
     private static final Path EXAMPLES = Path.of("../examples/behavior");
-    private static final Path WORKBENCH = Path.of("output/workbench");
+    private static final Path WORKBENCH = Path.of("workbench");
     private static final Path FILES = Path.of("..").resolve(WORKBENCH).resolve("files");
-    private static final Path RUNS = Path.of("..").resolve(WORKBENCH).resolve("runs");
+    private static final Path MODELS = Path.of("..").resolve(WORKBENCH).resolve("models");
     private static final Set<String> MAPPINGS = Set.of("action-labels.json", "test-outcomes.json");
     private static final Pattern FILE_NAME = Pattern.compile("[a-z0-9_-][a-z0-9_.-]{0,79}\\.behaviou?r",
+            Pattern.CASE_INSENSITIVE);
+    private static final Pattern MODEL_NAME = Pattern.compile("[a-z0-9_-][a-z0-9_.-]{0,99}\\.xmi",
             Pattern.CASE_INSENSITIVE);
     private static final int MAX_REQUEST_BYTES = 128 * 1024;
 
@@ -54,14 +57,13 @@ public final class BehaviorDemo {
         Map<String, Object> inputs = Map.of("runs", runs, "unifiedFields", unifiedFields(unified.eClass()));
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
         String address = "127.0.0.1:" + server.getAddress().getPort();
-        server.createContext("/", exchange -> handle(exchange, corpus, page, defaults, inputs, runs, address));
+        server.createContext("/", exchange -> handle(exchange, corpus, page, defaults, inputs, runs.size(), address));
         server.start();
         System.out.println("Behavior demo: http://" + address + "/");
     }
 
     private static void handle(HttpExchange exchange, Path corpus, byte[] page,
-            Map<String, String> defaults, Map<String, Object> inputs, List<Map<String, String>> trajectories,
-            String address) throws IOException {
+            Map<String, String> defaults, Map<String, Object> inputs, int trajectoryCount, String address) throws IOException {
         try {
             if (!address.equals(exchange.getRequestHeaders().getFirst("Host"))) {
                 respond(exchange, 403, Map.of("error", "Open the demo using http://" + address + "/"));
@@ -77,7 +79,18 @@ public final class BehaviorDemo {
                 respond(exchange, 200, inputs);
             } else if ("/api/files".equals(path) && "GET".equals(method)) {
                 respond(exchange, 200, savedFiles());
-            } else if (("/api/run".equals(path) || "/api/files".equals(path)) && "POST".equals(method)) {
+            } else if ("/api/model".equals(path) && "GET".equals(method)) {
+                try {
+                    String query = exchange.getRequestURI().getQuery();
+                    Path model = savedModel(query != null && query.startsWith("name=") ? query.substring(5) : null);
+                    EObject input = BehaviorRunner.loadBehavioral(model);
+                    Map<String, Object> response = new LinkedHashMap<>(present(input));
+                    response.put("declaredFields", declaredFields(model, display(property(input, "transformation"))));
+                    respond(exchange, 200, response);
+                } catch (Exception failure) {
+                    respond(exchange, 400, Map.of("error", errorMessage(failure)));
+                }
+            } else if (("/api/transform".equals(path) || "/api/files".equals(path)) && "POST".equals(method)) {
                 String origin = exchange.getRequestHeaders().getFirst("Origin");
                 String contentType = exchange.getRequestHeaders().getFirst("Content-Type");
                 if ((origin != null && !origin.equals("http://" + address)) || !"application/json".equals(contentType)) {
@@ -89,24 +102,19 @@ public final class BehaviorDemo {
                     respond(exchange, 413, Map.of("error", "The workbench request exceeds 128 KiB."));
                     return;
                 }
+                boolean sourceSaved = false;
                 try {
                     JsonObject request = JsonParser.parseString(new String(body, StandardCharsets.UTF_8)).getAsJsonObject();
+                    SourceFile source = readSource(request);
+                    String savedPath = saveFile(source);
+                    sourceSaved = true;
                     if ("/api/files".equals(path)) {
-                        respond(exchange, 200, Map.of("path", saveFile(readSource(request))));
+                        respond(exchange, 200, Map.of("path", savedPath));
                         return;
                     }
-                    int trajectory = request.get("trajectory").getAsInt();
-                    if (trajectory < 0 || trajectory >= trajectories.size()) {
-                        throw new IllegalArgumentException("Choose an input trajectory.");
-                    }
-                    JsonArray pipeline = request.getAsJsonArray("pipeline");
-                    if (pipeline.size() < 1 || pipeline.size() > 16) {
-                        throw new IllegalArgumentException("Run between one and sixteen transformations.");
-                    }
-                    respond(exchange, 200, run(corpus, trajectory, trajectories.get(trajectory), pipeline));
+                    respond(exchange, 200, transform(corpus, trajectoryCount, source.name(), request));
                 } catch (Exception failure) {
-                    String message = failure.getMessage();
-                    respond(exchange, 400, Map.of("error", message == null ? "The workbench request failed." : message));
+                    respond(exchange, 400, Map.of("error", errorMessage(failure), "sourceSaved", sourceSaved));
                 }
             } else {
                 respond(exchange, 404, Map.of("error", "Page not found."));
@@ -156,59 +164,70 @@ public final class BehaviorDemo {
         return WORKBENCH.resolve("files").resolve(source.name()).toString();
     }
 
-    private static Map<String, Object> run(Path corpus, int trajectory, Map<String, String> trajectoryDetails,
-            JsonArray pipeline) throws Exception {
-        List<SourceFile> stages = new ArrayList<>();
-        for (var entry : pipeline) stages.add(readSource(entry.getAsJsonObject()));
-        Files.createDirectories(RUNS);
-        Path pending = Files.createTempDirectory(RUNS, ".pending-");
-        String name = pending.getFileName().toString().replace(".pending-", "run-");
-        try {
-            Path sources = Files.createDirectory(pending.resolve("sources"));
-            for (String mapping : MAPPINGS) Files.copy(EXAMPLES.resolve(mapping), sources.resolve(mapping));
-            Path input = Files.copy(corpus, pending.resolve("corpus.xmi"));
-            EObject result = null;
-            for (int index = 0; index < stages.size(); index++) {
-                SourceFile stage = stages.get(index);
-                Path source = sources.resolve(stage.name());
-                Files.writeString(source, stage.text(), java.nio.file.StandardOpenOption.CREATE_NEW);
-                String base = stage.name().substring(0, stage.name().lastIndexOf('.'));
-                Path output = pending.resolve("%02d-%s.xmi".formatted(index + 1, base));
-                Path specification = source;
-                if (!stage.name().endsWith(".behavior")) {
-                    specification = Files.createTempFile(sources, ".parse-", ".behavior");
-                    Files.writeString(specification, stage.text());
-                }
-                try {
-                    result = apply(stage.name(), specification, input, output, index == 0 ? trajectory : null);
-                } finally {
-                    if (!specification.equals(source)) Files.deleteIfExists(specification);
-                }
-                input = output;
-            }
-            var snapshot = Map.of("format", "trajectory-workbench-run-v1", "trajectory", trajectoryDetails,
-                    "pipeline", stages);
-            Files.writeString(pending.resolve("run.json"), JSON.toJson(snapshot));
-            Map<String, Object> response = new LinkedHashMap<>(
-                    new Presentation().result(children(result, "trajectories").get(0)));
-            response.put("savedRun", WORKBENCH.resolve("runs").resolve(name).toString());
-            Files.move(pending, RUNS.resolve(name), StandardCopyOption.ATOMIC_MOVE);
-            return response;
-        } finally {
-            if (Files.exists(pending)) {
-                try (var remaining = Files.walk(pending)) {
-                    for (Path file : remaining.sorted(Comparator.reverseOrder()).toList()) Files.delete(file);
-                }
-            }
+    private static Path savedModel(String name) {
+        String filename = name == null || name.toLowerCase(Locale.ROOT).endsWith(".xmi") ? name : name + ".xmi";
+        if (filename == null || !MODEL_NAME.matcher(filename).matches()) {
+            throw new IllegalArgumentException("Name a saved model, for example: from behavioral \"classify\".");
         }
+        Path model = MODELS.resolve(filename);
+        if (!Files.isRegularFile(model, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IllegalArgumentException("Saved model " + filename + " does not exist.");
+        }
+        return model;
     }
 
-    private static EObject apply(String stage, Path specification, Path input, Path output, Integer trajectory) {
-        try {
-            return BehaviorRunner.transform(specification, input, output, MAPPINGS, trajectory);
-        } catch (Exception failure) {
-            throw new IllegalArgumentException(stage + ": " + failure.getMessage(), failure);
+    private static Map<String, Set<String>> declaredFields(Path model, String transformation) {
+        String filename = model.getFileName().toString();
+        String stem = filename.substring(0, filename.lastIndexOf('.'));
+        String unnumbered = stem.replaceFirst("-[0-9]+$", "");
+        for (Path directory : List.of(FILES, EXAMPLES)) {
+            if (!Files.isDirectory(directory)) continue;
+            try (var files = Files.list(directory)) {
+                var candidates = files.filter(file -> FILE_NAME.matcher(file.getFileName().toString()).matches()
+                        && Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)).sorted().toList();
+                for (String candidate : List.of(stem, unnumbered)) {
+                    for (Path file : candidates) {
+                        String name = file.getFileName().toString();
+                        if (!name.substring(0, name.lastIndexOf('.')).equalsIgnoreCase(candidate)) continue;
+                        Transformation rules = BehaviorRunner.readSpecification(file);
+                        if (transformation.equals(rules.getName())) {
+                            return BehaviorRunner.declaredFields(rules, EXAMPLES, MAPPINGS);
+                        }
+                    }
+                }
+            } catch (Exception ignored) {
+                // The observed XMI fields are still available when the producer cannot be read.
+            }
         }
+        return Map.of();
+    }
+
+    private static Map<String, Object> transform(Path corpus, int trajectoryCount, String name, JsonObject request)
+            throws Exception {
+        Transformation rules = BehaviorRunner.readSpecification(FILES.resolve(name));
+        boolean unified = rules.getSource() == Source.UNIFIED;
+        Path input = unified ? corpus : savedModel(rules.getInputFile());
+        Integer trajectory = unified ? request.get("trajectory").getAsInt() : null;
+        if (trajectory != null && (trajectory < 0 || trajectory >= trajectoryCount)) {
+            throw new IllegalArgumentException("Choose an input trajectory.");
+        }
+
+        String filename = name.substring(0, name.lastIndexOf('.')).toLowerCase(Locale.ROOT) + ".xmi";
+        EObject result = BehaviorRunner.transform(rules, EXAMPLES, input, MODELS.resolve(filename), MAPPINGS, trajectory);
+        Map<String, Object> response = new LinkedHashMap<>(present(result));
+        response.put("filename", filename);
+        response.put("path", WORKBENCH.resolve("models").resolve(filename).toString());
+        return response;
+    }
+
+    private static Map<String, Object> present(EObject corpus) {
+        List<EObject> trajectories = children(corpus, "trajectories");
+        return trajectories.isEmpty() ? Map.of("models", List.of(List.of()), "steps", Map.of())
+                : new Presentation().result(trajectories.get(0));
+    }
+
+    private static String errorMessage(Exception failure) {
+        return failure.getMessage() == null ? "The workbench request failed." : failure.getMessage();
     }
 
     private static void respond(HttpExchange exchange, int status, Map<String, ?> payload) throws IOException {

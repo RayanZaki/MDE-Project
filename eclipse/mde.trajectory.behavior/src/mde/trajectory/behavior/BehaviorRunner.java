@@ -5,9 +5,11 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -49,6 +51,16 @@ public final class BehaviorRunner {
         return corpus;
     }
 
+    static EObject loadBehavioral(Path inputFile) {
+        ResourceSet resources = modelResources();
+        register(resources, "model/behavior.ecore");
+        EObject corpus = resources.getResource(uri(inputFile), true).getContents().get(0);
+        if (!"BehaviorCorpus".equals(corpus.eClass().getName())) {
+            throw new IllegalArgumentException("Expected a behavioral model.");
+        }
+        return corpus;
+    }
+
     private static ResourceSet modelResources() {
         ResourceSet resources = new ResourceSetImpl();
         resources.getResourceFactoryRegistry().getExtensionToFactoryMap().put("ecore", new EcoreResourceFactoryImpl());
@@ -59,18 +71,30 @@ public final class BehaviorRunner {
 
     static EObject transform(Path specFile, Path inputFile, Path outputFile, Set<String> allowedImports,
             Integer trajectoryIndex) throws Exception {
-        URI inputUri = uri(inputFile.toRealPath());
-        requireDifferent(outputFile, inputFile);
+        return transform(readSpecification(specFile), specFile.toAbsolutePath().getParent(), inputFile,
+                outputFile, allowedImports, trajectoryIndex);
+    }
 
-        ResourceSet resources = modelResources();
-        EPackage behavior = register(resources, "model/behavior.ecore");
+    static Transformation readSpecification(Path specFile) {
         new BehaviorStandaloneSetup().createInjectorAndDoEMFRegistration();
+        ResourceSet resources = new ResourceSetImpl();
+        var factories = resources.getResourceFactoryRegistry();
+        factories.getExtensionToFactoryMap().put(uri(specFile).fileExtension(),
+                factories.getFactory(URI.createURI("file.behavior")));
         Resource specification = resources.getResource(uri(specFile), true);
         if (!specification.getErrors().isEmpty() || specification.getContents().isEmpty()) {
             throw new IllegalArgumentException("Invalid specification: " + specification.getErrors());
         }
-        Transformation transform = (Transformation) specification.getContents().get(0);
-        Map<String, LookupTable> mappings = loadMappings(transform, specFile.toAbsolutePath().getParent(), allowedImports);
+        return (Transformation) specification.getContents().get(0);
+    }
+
+    static EObject transform(Transformation transform, Path mappingDirectory, Path inputFile, Path outputFile,
+            Set<String> allowedImports, Integer trajectoryIndex) throws Exception {
+        URI inputUri = uri(inputFile.toRealPath());
+        requireDifferent(outputFile, inputFile);
+        ResourceSet resources = modelResources();
+        EPackage behavior = register(resources, "model/behavior.ecore");
+        Map<String, LookupTable> mappings = loadMappings(transform, mappingDirectory, allowedImports);
         validate(transform, mappings);
         EObject input = resources.getResource(inputUri, true).getContents().get(0);
         String expected = transform.getSource() == Source.UNIFIED ? "Corpus" : "BehaviorCorpus";
@@ -96,9 +120,19 @@ public final class BehaviorRunner {
         }
         Path absoluteOutput = outputFile.toAbsolutePath().normalize();
         Path directory = Files.createDirectories(absoluteOutput.getParent()).toRealPath();
-        Resource output = resources.createResource(uri(directory.resolve(absoluteOutput.getFileName())));
+        Path location = directory.resolve(absoluteOutput.getFileName());
+        Path target = Files.isSymbolicLink(location) ? location.toRealPath() : location;
+        Resource output = resources.createResource(uri(location));
         output.getContents().add(result);
-        output.save(Map.of());
+        Path pending = Files.createTempFile(target.getParent(), ".behavior-", ".tmp");
+        try {
+            try (var stream = Files.newOutputStream(pending)) {
+                output.save(stream, Map.of());
+            }
+            Files.move(pending, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+            Files.deleteIfExists(pending);
+        }
         return result;
     }
 
@@ -277,6 +311,29 @@ public final class BehaviorRunner {
             }
         }
         return mappings;
+    }
+
+    static Map<String, Set<String>> declaredFields(Transformation transform, Path mappingDirectory,
+            Set<String> allowedImports) throws Exception {
+        var mappings = loadMappings(transform, mappingDirectory, allowedImports);
+        Map<String, Set<String>> fields = new LinkedHashMap<>();
+        for (Rule rule : transform.getRules()) {
+            Set<String> kinds = new LinkedHashSet<>();
+            if (rule.getKind() instanceof Literal literal) kinds.add(literal.getValue());
+            if (rule.getKind() instanceof Lookup lookup) {
+                LookupTable table = mappings.get(lookup.getMapping());
+                if (table != null) {
+                    kinds.addAll(table.entries.values());
+                    kinds.add(table.fallback);
+                }
+            }
+            for (String kind : kinds) {
+                if (kind == null || kind.isBlank()) continue;
+                Set<String> names = fields.computeIfAbsent(kind, key -> new LinkedHashSet<>());
+                for (Assignment assignment : rule.getFields()) names.add(assignment.getName());
+            }
+        }
+        return fields;
     }
 
     private static String jsonScalar(JsonElement value) {

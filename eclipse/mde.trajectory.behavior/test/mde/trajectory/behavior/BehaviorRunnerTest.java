@@ -47,6 +47,31 @@ public class BehaviorRunnerTest {
     }
 
     @Test
+    public void replacesOutputAndPreservesItWhenAnInputWouldBeOverwritten() throws Exception {
+        Path input = fixture("test=1");
+        Path rule = output("tag.behavior");
+        Path tagged = output("tag.xmi");
+        String text = "transform Tag from unified { rule tag { match Action as step; emit \"%s\"; } }";
+        Files.writeString(rule, text.formatted("First"));
+        BehaviorRunner.run(rule, input, tagged);
+        assertEquals(List.of("First", "Observation"), kinds(steps(models(), tagged)));
+
+        Files.writeString(rule, text.formatted("Second"));
+        BehaviorRunner.run(rule, input, tagged);
+        ResourceSet resources = models();
+        EObject derived = steps(resources, tagged).get(0);
+        assertEquals("Second", get(derived, "kind"));
+        assertSame(steps(resources, input).get(0), list(derived, "origins").get(0));
+
+        Path downstream = output("downstream.xmi");
+        BehaviorRunner.run(EXAMPLES.resolve("repair.behavior"), tagged, downstream);
+        String saved = Files.readString(tagged);
+        assertThrows(IllegalArgumentException.class,
+                () -> BehaviorRunner.run(EXAMPLES.resolve("repair.behavior"), downstream, tagged));
+        assertEquals(saved, Files.readString(tagged));
+    }
+
+    @Test
     public void matchesOverlapAndOnlySkipsExplicitlyIgnoredElements() throws Exception {
         Path input = fixture("edit,test=1,edit,message,test=1,edit");
         Path actions = output("actions.xmi");
