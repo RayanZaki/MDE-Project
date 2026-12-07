@@ -29,6 +29,7 @@ function renderVisualization(container, artifact, inspect) {
   const palette = ["#6798e2", "#68a66d", "#be87d2", "#d9a36d", "#53b3b3"];
   const color = (group, index) => ({SWE_AGENT: "#316cc0", OPENHANDS: "#478b4a"})[group] ?? palette[index % palette.length];
   const number = new Intl.NumberFormat(undefined, {maximumFractionDigits: 2});
+  const stacked = view.chart === "stacked";
   const percentage = view.aggregation === "share" || view.aggregation === "frequency";
   const valueLabel = value => value == null ? "Unavailable" : number.format(value * (percentage ? 100 : 1)) + (percentage ? "%" : "");
   const category = row => row.category ?? "[" + number.format(row.start) + ", " + number.format(row.end)
@@ -62,7 +63,7 @@ function renderVisualization(container, artifact, inspect) {
 
   function describe(row) {
     const denominator = view.chart === "histogram" ? "valid " + (view.unit === "step" ? "steps" : "trajectories")
-      : view.aggregation === "share" ? "selected steps" : "eligible trajectories";
+      : ["count", "share"].includes(view.aggregation) ? "selected steps" : "eligible trajectories";
     return [category(row) + " · " + groupName(row.group), view.axes.y.label + " " + valueLabel(row.value),
       row.count + " matches · " + row.denominator + " " + denominator];
   }
@@ -113,7 +114,11 @@ function renderVisualization(container, artifact, inspect) {
     const width = Math.max(600, 108 + categories.length * 60);
     const height = 348, left = 79, top = 20, bottom = 276, right = width - 18;
     const span = (right - left) / categories.length;
-    const max = Math.max(0, ...view.rows.map(row => row.value ?? 0));
+    const rows = new Map(view.rows.map(row => [JSON.stringify([key(row), row.group]), row]));
+    const valueFor = (entry, group) => rows.get(JSON.stringify([key(entry), group.name]));
+    const totalFor = (entry, groups) => groups.reduce((sum, group) => sum + (valueFor(entry, group)?.value ?? 0), 0);
+    const max = stacked ? Math.max(...categories.map(entry => totalFor(entry, view.groups)))
+      : Math.max(0, ...view.rows.map(row => row.value ?? 0));
     const unit = percentage ? 0.25 : Math.pow(10, Math.floor(Math.log10(max / 4 || 1)));
     const interval = percentage ? unit : Math.max(view.aggregation === "count" ? 1 : 0,
       Math.ceil((max / 4 || 1) / unit) * unit);
@@ -132,8 +137,8 @@ function renderVisualization(container, artifact, inspect) {
       "text-anchor": "middle", class: "chart-axis"}, view.axes.y.label));
     graphic.append(svg("text", {x: (left + right) / 2, y: height - 9, "text-anchor": "middle", class: "chart-axis"}, view.axes.x.label));
     const visible = view.groups.filter(group => enabled.has(group.name));
-    const barWidth = Math.min(view.chart === "histogram" ? 150 : 80, span * 0.78 / visible.length);
-    const rows = new Map(view.rows.map(row => [JSON.stringify([key(row), row.group]), row]));
+    const columns = stacked ? 1 : visible.length;
+    const barWidth = Math.min(view.chart === "histogram" ? 150 : 80, span * 0.78 / columns);
     categories.forEach((entry, index) => {
       const center = left + span * (index + 0.5);
       const label = category(entry);
@@ -141,13 +146,16 @@ function renderVisualization(container, artifact, inspect) {
         label.length > 20 ? label.slice(0, 18) + "…" : label);
       axis.append(svg("title", {}, label));
       graphic.append(axis);
+      let cumulative = 0;
       visible.forEach((group, offset) => {
-        const row = rows.get(JSON.stringify([key(entry), group.name]));
-        if (!row || row.value == null) return;
-        const x = center + (offset - visible.length / 2) * barWidth + 1;
-        const y = Math.min(bottom - 2, scale(row.value));
-        const mark = svg("rect", {x, y, width: Math.max(1, barWidth - 2), height: bottom - y,
-          rx: 5, fill: color(group.name, view.groups.indexOf(group)), tabindex: "0", role: "button",
+        const row = valueFor(entry, group);
+        if (!row || row.value == null || (stacked && row.value === 0)) return;
+        const x = center + ((stacked ? 0 : offset) - columns / 2) * barWidth + 1;
+        const base = stacked ? scale(cumulative) : bottom;
+        if (stacked) cumulative += row.value;
+        const y = stacked ? scale(cumulative) : Math.min(bottom - 2, scale(row.value));
+        const mark = svg("rect", {x, y, width: Math.max(1, barWidth - 2), height: base - y,
+          rx: stacked ? 0 : 5, fill: color(group.name, view.groups.indexOf(group)), tabindex: "0", role: "button",
           "aria-pressed": "false", "aria-label": describe(row).join(". "), class: "chart-mark"});
         const hint = () => {
           tooltip.replaceChildren(...describe(row).map(line => node("span", line)));
@@ -171,6 +179,10 @@ function renderVisualization(container, artifact, inspect) {
         });
         graphic.append(mark);
       });
+      if (stacked && cumulative > 0) {
+        graphic.append(svg("text", {x: center, y: scale(cumulative) - 6, "text-anchor": "middle",
+          class: "chart-tick", "aria-hidden": "true"}, valueLabel(cumulative)));
+      }
     });
     plot.append(graphic, tooltip);
   }

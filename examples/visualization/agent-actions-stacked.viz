@@ -1,0 +1,6 @@
+visualize StackedAgentActions from behavioral "classify" {
+    stacked *;
+    x := kind;
+    y := count();
+    series := trajectory.agent.family;
+}

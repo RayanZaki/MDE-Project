@@ -202,10 +202,12 @@
     "chartView": {
       "type": "object",
       "required": ["id", "type", "chart", "scope", "unit", "aggregation", "axes", "groups", "rows"],
+      "if": { "properties": { "chart": { "const": "stacked" } } },
+      "then": { "properties": { "aggregation": { "const": "count" } } },
       "properties": {
         "id": { "type": "string", "minLength": 1 },
         "type": { "const": "chart" },
-        "chart": { "enum": ["bar", "histogram"] },
+        "chart": { "enum": ["bar", "stacked", "histogram"] },
         "title": { "type": "string" },
         "scope": { "enum": ["all", "shared", "trajectory"] },
         "unit": { "enum": ["step", "trajectory"] },

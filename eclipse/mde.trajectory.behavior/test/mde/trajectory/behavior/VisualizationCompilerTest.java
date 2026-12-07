@@ -56,6 +56,33 @@ public class VisualizationCompilerTest {
     }
 
     @Test
+    public void stackedBarsPreserveTheCountsAndEvidenceOfEachSeries() throws Exception {
+        Fixture fixture = fixture();
+        String bindings = " Action; x := kind; y := count(); series := trajectory.agent.family; }";
+        Path stacked = spec("stacked.viz", "visualize StackedActions from unified { stacked" + bindings);
+        Path grouped = spec("grouped.viz", "visualize GroupedActions from unified { bar" + bindings);
+        var compiled = VisualizationRunner.compile(stacked, fixture.unified(), null);
+        Chart stack = compiled.chart();
+        Chart bars = VisualizationRunner.compile(grouped, fixture.unified(), null).chart();
+
+        assertEquals("stacked", stack.chartType());
+        assertEquals("shared", stack.scope());
+        assertEquals(12.0, stack.rows().stream().mapToDouble(Row::value).sum(), 0.0);
+        assertEquals(bars.groups(), stack.groups());
+        for (Row segment : stack.rows()) {
+            Row bar = row(bars, segment.group(), segment.category());
+            assertEquals(bar.count(), segment.count());
+            assertEquals(bar.evidence(), segment.evidence());
+        }
+        var document = VisualizationSerializer.document(compiled, tmp.getRoot().toPath().resolve("stack.vir.json"));
+        assertEquals("stacked", document.getAsJsonArray("views").get(0).getAsJsonObject().get("chart").getAsString());
+        assertThrows(IllegalArgumentException.class, () -> VisualizationRunner.compile(stacked, fixture.unified(),
+                new Options(null, null, "share", null)));
+        Path noSeries = spec("no-series.viz", "visualize NoSeries from unified { stacked Action; x := kind; }");
+        assertThrows(IllegalArgumentException.class, () -> VisualizationRunner.compile(noSeries, fixture.unified(), null));
+    }
+
+    @Test
     public void computesMeanMedianAndShareWithEligibleZeroCounts() throws Exception {
         Fixture fixture = fixture();
         Path mean = spec("mean.viz", "visualize MeanActions from unified {"

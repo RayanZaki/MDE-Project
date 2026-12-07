@@ -52,6 +52,11 @@ The workbench uses a local circular layout with curved reciprocal edges and self
 **Transitions** list gives each directed edge's count and outgoing percentage, and selects the
 same evidence as the plot. Dense graphs can have overlapping arrows and labels.
 
+## Stacked bars
+
+Stacked bars show a count for each series within one bar per category. The label above each stack
+shows the visible total. Each segment opens its own evidence.
+
 ## Planned reference views
 
-- **Further charts.** Plan stacked bars, line charts and scatter plots after the core views. Noncanonical numeric fields such as tokens or elapsed time require explicit input data. Keep cumulative values ordered and reset them by trajectory. Validate units and missing values before enabling numeric encodings.
+- **Further charts.** Line and scatter plots require supported numeric fields. Noncanonical numeric fields such as tokens or elapsed time require explicit input data. Keep cumulative values ordered and reset them by trajectory. Validate units and missing values before enabling numeric encodings.

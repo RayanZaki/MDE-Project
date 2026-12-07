@@ -332,7 +332,7 @@ const keywords = {
   ignore: "skip step kinds during matching", where: "set a condition", and: "add a condition",
   matches: "compare against a regular expression", emit: "create an output step",
   lookup: "read a value from a mapping", visualize: "define a visualization",
-  bar: "group values by category", histogram: "bin numeric values", unit: "choose the sample unit",
+  bar: "group values by category", stacked: "stack counts by series", histogram: "bin numeric values", unit: "choose the sample unit",
   sequence: "display one ordered trajectory", overlay: "show exact matched steps from a saved model",
   transitions: "count directed transitions", by: "choose a field for grouping, labels or colors"
 };
@@ -974,7 +974,7 @@ async function previewVisualization(save = false) {
     $("chart-scope").value = view.scope;
     $("chart-aggregation").value = view.aggregation ?? "";
     $("chart-scope-control").hidden = sequence;
-    $("chart-aggregation-control").hidden = view.type !== "chart";
+    $("chart-aggregation-control").hidden = view.type !== "chart" || view.chart === "stacked";
     $("bin-count").hidden = !histogram;
     $("bin-width").hidden = !histogram;
     renderVisualization($("chart-content"), result.document,

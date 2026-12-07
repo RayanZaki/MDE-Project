@@ -153,7 +153,7 @@ example JSON mappings.
 
 ## Visualization compiler
 
-The visualization compiler handles `bar`, `histogram`, `sequence`, and `transitions` declarations and emits the
+The visualization compiler handles `bar`, `stacked`, `histogram`, `sequence`, and `transitions` declarations and emits the
 versioned visualization intermediate representation (VIR). The same Xtext project registers
 `.behavior` and `.viz` files. Run `GenerateBehavior.mwe2` after changing the grammar.
 
@@ -164,6 +164,10 @@ and relative frequency, or switch grouped bars between totals, means, medians, a
 Hover or focus a bar for its values. Select it to inspect contributing steps. **Save file** stores
 the declaration under `workbench/visualizations/`, and **Save VIR JSON** stores the current
 compiled view there with evidence references.
+
+Open `agent-actions-stacked.viz` to see one bar per action kind. Each bar adds the counts from
+the agent series, with the total above it. Toggle agents in the legend or select a segment
+to inspect its contributing evidence. Stacked bars use counts so the segments add to a total.
 
 Open `action-timeline.viz` for a single trajectory's ordered steps. Open `repair-timeline.viz` and
 choose the OpenHands trajectory for `cherrypy__cherrypy-1578` to see passed and failed repair
@@ -187,6 +191,7 @@ From `eclipse/`, compile an example against the unified corpus or a saved behavi
 ```text
 ../examples/visualization/action-kinds.viz ../workbench/corpus.xmi ../output/action-kinds.vir.json
 ../examples/visualization/agent-actions.viz ../workbench/models/classify.xmi ../output/agent-actions.vir.json
+../examples/visualization/agent-actions-stacked.viz ../workbench/models/classify.xmi ../output/agent-actions-stacked.vir.json
 ../examples/visualization/repairs-per-trajectory.viz ../workbench/models/repair.xmi ../output/repairs.vir.json width=0.5
 ../examples/visualization/repair-timeline.viz ../workbench/models/classify.xmi ../output/repair-timeline.vir.json trajectory=chatcmpl-b508c26f5f8b0c340801d6a17d938e39
 ../examples/visualization/action-flow.viz ../workbench/models/classify.xmi ../output/action-flow.vir.json scope=shared

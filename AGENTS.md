@@ -125,7 +125,7 @@ Typical workflow:
 
 The structural unified model records actions and observations. Behavioral transformations support
 JSON lookups, overlapping sequence replacements, ordered match membership, and XMI provenance.
-The workbench previews interactive bars, histograms, ordered timelines with repair overlays, and
+The workbench previews grouped and stacked bars, histograms, ordered timelines with repair overlays, and
 directed transition graphs. It exports evidence-linked VIR JSON with source fingerprints.
 Corpus comparison for the saved research questions is pending.
 

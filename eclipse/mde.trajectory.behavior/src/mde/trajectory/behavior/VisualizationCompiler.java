@@ -47,11 +47,12 @@ public final class VisualizationCompiler {
         if (spec.getGraphKey() != null) {
             throw new IllegalArgumentException("A by field applies to transitions.");
         }
-        if (!Set.of(ChartKind.BAR, ChartKind.HISTOGRAM).contains(spec.getChart()) || !spec.getOverlays().isEmpty()
+        if (!Set.of(ChartKind.BAR, ChartKind.STACKED, ChartKind.HISTOGRAM).contains(spec.getChart()) || !spec.getOverlays().isEmpty()
                 || spec.getLabel() != null || spec.getColor() != null) {
             throw new IllegalArgumentException("Use sequence for timeline labels, colors and overlays.");
         }
         boolean histogram = spec.getChart() == ChartKind.HISTOGRAM;
+        boolean stacked = spec.getChart() == ChartKind.STACKED;
         Map<String, ChartBinding> bindings = new LinkedHashMap<>();
         for (ChartBinding binding : spec.getAxes()) {
             String channel = binding.getChannel();
@@ -80,6 +81,10 @@ public final class VisualizationCompiler {
         }
         String aggregation = options.aggregation() != null ? options.aggregation()
                 : histogram || y == null ? "count" : pathName(y.getPath());
+        if (stacked && (series == null || !"count".equals(aggregation)
+                || y != null && !"count".equals(pathName(y.getPath())))) {
+            throw new IllegalArgumentException("Stacked bars need a series and count() on y.");
+        }
         if (!(histogram ? Set.of("count", "frequency") : Set.of("count", "mean", "median", "share")).contains(aggregation)) {
             throw new IllegalArgumentException("Unsupported aggregation for this chart: " + aggregation);
         }
@@ -96,8 +101,8 @@ public final class VisualizationCompiler {
         if (options.width() != null && (!(options.width() > 0) || !Double.isFinite(options.width()))) {
             throw new IllegalArgumentException("The bin width must be a positive number.");
         }
-        if (!histogram && options.width() != null) {
-            throw new IllegalArgumentException("A bin width only applies to a histogram.");
+        if ((!histogram && options.width() != null) || (stacked && options.bins() != null)) {
+            throw new IllegalArgumentException("Bin settings only apply to a histogram.");
         }
 
         List<Run> runs = new ArrayList<>();
@@ -129,7 +134,7 @@ public final class VisualizationCompiler {
         }
         Chart chart = histogram ? histogram(spec.getName(), x, count, unit, aggregation, scope,
                 options.bins(), options.width(), groups, matches)
-                : bars(spec.getName(), x, aggregation, scope, groups, matches);
+                : bars(spec.getChart().getLiteral(), spec.getName(), x, aggregation, scope, groups, matches);
         requireUniqueIds(chart);
         return chart;
     }
@@ -141,7 +146,7 @@ public final class VisualizationCompiler {
         }
     }
 
-    private static Chart bars(String title, ChartBinding x, String aggregation, String scope,
+    private static Chart bars(String chartType, String title, ChartBinding x, String aggregation, String scope,
             Map<String, List<Run>> groups, Map<Run, List<EObject>> matches) {
         Map<Run, Map<String, List<Evidence>>> counts = new LinkedHashMap<>();
         Map<Run, Integer> missing = new LinkedHashMap<>();
@@ -190,7 +195,7 @@ public final class VisualizationCompiler {
                     case "share" -> total == 0 ? null : (double) count / total;
                     default -> (double) count;
                 };
-                rows.add(new Row(rowId("bar", group, category), group, category, null, null, value,
+                rows.add(new Row(rowId(chartType, group, category), group, category, null, null, value,
                         count, denominator, evidence));
             }
         });
@@ -200,7 +205,7 @@ public final class VisualizationCompiler {
             case "share" -> "Share of selected steps";
             default -> "Steps";
         };
-        return new Chart("1.0", "bar", title, scope, "step", aggregation, pathName(x.getPath()), label, summary, rows);
+        return new Chart("1.0", chartType, title, scope, "step", aggregation, pathName(x.getPath()), label, summary, rows);
     }
 
     private static Chart histogram(String title, ChartBinding x, boolean count, String unit, String aggregation,

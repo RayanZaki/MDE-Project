@@ -82,6 +82,10 @@ and `all` otherwise. Bars default to `count`; an explicit `mean`, `median` or `s
 it. A histogram uses `count` per trajectory or a numeric field per step, with shared bins from
 the pooled values.
 
+`stacked` reuses the categorical bar rows. It requires a series binding and uses additive
+counts, with `count()` as the default y binding when omitted. The renderer adds the visible
+counts within each category and keeps the axis scale stable when a series is hidden.
+
 `SequenceCompiler` uses the chosen trajectory's model order. Node positions retain their
 original indices, and edges connect successive visible nodes. Labels default to the step kind,
 and colors use the step's `outcome` field when available. `label by` and `color by` override

@@ -42,7 +42,7 @@ Visualization:
         | 'label' 'by' label=ChartPath ';' | 'color' 'by' color=ChartPath ';' | overlays+=Overlay)*
     '}';
 
-enum ChartKind: BAR='bar' | HISTOGRAM='histogram' | SEQUENCE='sequence' | TRANSITIONS='transitions';
+enum ChartKind: BAR='bar' | STACKED='stacked' | HISTOGRAM='histogram' | SEQUENCE='sequence' | TRANSITIONS='transitions';
 
 Overlay: 'overlay' selector=Name 'from' 'behavioral' inputFile=STRING '{'
     ('label' 'by' label=ChartPath ';')? ('color' 'by' color=ChartPath ';')?
@@ -52,4 +52,4 @@ ChartBinding: channel=Name ':=' path=ChartPath (aggregate?='(' ')')? ';';
 ChartFilter: path=ChartPath operator=Operator value=STRING;
 ChartPath: parts+=Name ('.' parts+=Name)*;
 
-Name returns ecore::EString: ID | 'sequence' | 'overlay' | 'label' | 'color' | 'by' | 'transitions';
+Name returns ecore::EString: ID | 'sequence' | 'overlay' | 'label' | 'color' | 'by' | 'transitions' | 'stacked';
