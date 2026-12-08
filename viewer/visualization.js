@@ -30,8 +30,9 @@ function seriesColor(group, index) {
 function renderVisualization(container, artifact, inspect, compare = false) {
   const view = artifact.views[0];
   if (view.type === "sequence") {
-    if (compare || artifact.views.length > 1) renderTimelineComparison(container, artifact.views, inspect);
-    else renderTimeline(container, view, inspect);
+    const colors = timelineColors(artifact.views);
+    if (compare || artifact.views.length > 1) renderTimelineComparison(container, artifact.views, inspect, colors);
+    else renderTimeline(container, view, inspect, colors);
     return;
   }
   if (view.type === "graph") {
@@ -290,7 +291,7 @@ function renderModelDiagram(container, steps, ids, selected, inspect, {
   return viewport;
 }
 
-function renderTimelineComparison(container, views, inspect) {
+function renderTimelineComparison(container, views, inspect, colors) {
   container.replaceChildren();
   const columns = views.reduce((longest, view) => Math.max(longest, view.nodes.length), 0);
   const tracks = [];
@@ -302,7 +303,7 @@ function renderTimelineComparison(container, views, inspect) {
     const timeline = element("div");
     lane.append(element("h3", heading, "timeline-comparison-heading"), timeline);
     container.append(lane);
-    const track = renderTimeline(timeline, view, inspect, columns);
+    const track = renderTimeline(timeline, view, inspect, colors, columns);
     if (track) tracks.push(track);
   }
   for (const track of tracks) {
@@ -314,7 +315,7 @@ function renderTimelineComparison(container, views, inspect) {
   }
 }
 
-function renderTimeline(container, view, inspect, columns = view.nodes.length) {
+function renderTimeline(container, view, inspect, colors, columns = view.nodes.length) {
   container.replaceChildren();
   if (!view.nodes.length) {
     container.append(element("p", "No steps matched in this trajectory.", "chart-empty"));
@@ -382,6 +383,7 @@ function renderTimeline(container, view, inspect, columns = view.nodes.length) {
     button.style.gridColumn = (start + 1) + " / " + (end + 2);
     button.style.gridRow = lane + 1;
     button.dataset.tone = timelineTone(group.outcome);
+    if (colors.has(group.outcome)) button.style.setProperty("--tone", colors.get(group.outcome));
     button.setAttribute("aria-pressed", "false");
     button.title = timelineLabel(group);
     button.append(element("span", timelineLabel(group), "timeline-group-label"));
@@ -412,6 +414,7 @@ function renderTimeline(container, view, inspect, columns = view.nodes.length) {
     button.style.gridRow = row;
     button.dataset.side = index % 2 ? "bottom" : "top";
     button.dataset.tone = timelineTone(step.outcome, step.kind);
+    if (colors.has(step.outcome)) button.style.setProperty("--tone", colors.get(step.outcome));
     button.title = step.position + ". " + timelineLabel(step);
     button.setAttribute("aria-label", button.title);
     button.setAttribute("aria-pressed", "false");
@@ -429,6 +432,22 @@ function renderTimeline(container, view, inspect, columns = view.nodes.length) {
 
 function timelineLabel(item) {
   return item.outcome ? item.label + " · " + item.outcome : item.label;
+}
+
+function timelineColors(views) {
+  const values = new Set();
+  for (const view of views) {
+    for (const {outcome} of [...view.nodes, ...view.groups]) {
+      if (outcome?.trim() && outcome.toLowerCase() !== "unknown" && timelineTone(outcome) === "neutral") {
+        values.add(outcome);
+      }
+    }
+  }
+  const lightness = themeColors(70, 36);
+  return new Map([...values].sort().map((value, index) => {
+    const hue = (210 + index * 137.5) % 360;
+    return [value, `hsl(${hue} 58% ${lightness}%)`];
+  }));
 }
 
 function timelineTone(outcome, kind) {

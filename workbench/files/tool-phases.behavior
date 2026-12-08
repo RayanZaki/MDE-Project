@@ -5,13 +5,7 @@
 transform from unified {
     select Action, Observation;
     import phases from "phases.yaml";
-    
-    rule keepObservations {
-        match Observation as obs;
-        emit IBS {
-            content := obs.content;
-        }    
-    }
+   
 
     rule toolPhase {
         match Action as action;
@@ -20,6 +14,13 @@ transform from unified {
             command := action.rawCommand;
             file := action.targetPath;
             outcome := action.observation.exitCode;
+        }
+    }
+
+    rule Action {
+        match Observation as obs;
+        emit "Observation" {
+            content := obs.content;
         }
     }
 }

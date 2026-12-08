@@ -1,10 +1,10 @@
 // One trajectory as a Graphectory-style timeline: the node is the phase, the
-// label is the action that produced it, the colour is the exit code, and the
+// label is the action that produced it, the colour distinguishes the phase, and the
 // overlays mark the inefficiencies detected around the same steps.
 visualize PhaseTimeline from behavioral "phases" {
     sequence *;
     label by command;
-    color by outcome;
+    color by kind;
     overlay Scroll from behavioral "detectors" {
         label by kind;
         color by kind;

@@ -161,7 +161,7 @@ OpenHands run for `iterative__dvc-3729` (the run id begins `chatcmpl-d991`).
 **Say:**
 
 > Aggregates hide individual behaviour, so this view is one run. The marker is the phase, the label
-> is the command, the colour is the exit code where the trace records one, and the overlays are a
+> is the command, the colour identifies the phase, and the overlays are a
 > second model joined by step identity.
 >
 > On this run you can see repeated views and a retry after a failed check. The detector model is

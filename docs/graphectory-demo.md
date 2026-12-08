@@ -54,7 +54,7 @@ Six tasks, one run per agent per task, 440 actions in total, 27 distinct tools.
 | `workbench/visualizations/phase-share.viz` | bars, `share()` | phase mix inside a scaffold |
 | `workbench/visualizations/phase-flow.viz` | transitions | temporal phase graph with edge probabilities |
 | `workbench/visualizations/tool-flow.viz` | transitions | temporal graph over distinct actions |
-| `workbench/visualizations/phase-timeline.viz` | sequence + 5 overlays | one run, labelled by command, coloured by exit code |
+| `workbench/visualizations/phase-timeline.viz` | sequence + 5 overlays | one run, labelled by command, coloured by phase |
 | `workbench/visualizations/inefficiencies.viz` | stacked bars | detector counts per agent scaffold |
 | `workbench/visualizations/failure-backtracks.viz` | stacked bars | edit versus read after a failed check |
 | `workbench/visualizations/failures.viz` | stacked bars | text-detector counts per agent scaffold |
