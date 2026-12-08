@@ -131,7 +131,9 @@ the rule filename for its output and looks up declared step kinds and fields by 
 filename stem.
 **Run transformation** saves the current rule and applies it to every trajectory in the declared input.
 Use **View trajectory**, **View input**, and **View output** to inspect the selected trajectory without
-rerunning the transformation. Click a step and follow **Source steps** to the original evidence.
+rerunning the transformation. Behavioral models show action markers in Read, Edit, Test, and
+Other lanes at their original step positions. Click a marker or unified step and follow **Source
+steps** to the original evidence.
 For command-line transformations, the input XMI comes from the program argument.
 
 **New file** in the Explorer opens a starter transformation with an editable source declaration.
@@ -156,8 +158,15 @@ paths such as `action.observation.exitCode`. The editor also suggests step types
 suggestion. With the popup closed, Tab indents the cursor or selected lines. Press Escape then Tab
 to move focus out.
 Behavioral suggestions use the saved input model and fields declared by its producing rule file.
-Unsaved edits stay in the browser tab when you switch files. The workbench uses the two repository
-example JSON mappings.
+Unsaved edits stay in the browser tab when you switch files.
+
+Use **New mapping** to create a JSON lookup table, or **Open file** to load an existing
+mapping. Edit it and choose **Save file** to put it in `workbench/files/`. In a
+transformation, add `import labels from "my-labels.json";` after the source declaration,
+then use `lookup labels[step.tool]` where `step` is a bound action. Press **Shift+Tab** after
+`from ` on the import line to see mapping filenames. The **Mappings** section includes
+the bundled `action-labels.json` and `test-outcomes.json`. A saved copy with the same
+name takes precedence.
 
 ## Visualization compiler
 
@@ -187,7 +196,12 @@ totals reset at each trajectory. A scatter point requires both numeric axis valu
 The bundled models expose step indices and exit codes. Token counts and elapsed-time series
 require source data with numeric fields for those measurements.
 
-Open `action-timeline.viz` for a single trajectory's ordered steps. Open `repair-timeline.viz` and
+Open `action-timeline.viz` for an ordered sequence. **Compare agents** adds one trajectory
+picker per agent family and stacks the selected timelines. Each lane scrolls horizontally in
+sync, and the export includes every displayed lane. Choose runs for the same task to compare
+them directly. Alignment follows the position within each displayed sequence.
+
+Open `repair-timeline.viz` and
 choose the OpenHands trajectory for `cherrypy__cherrypy-1578` to see passed and failed repair
 overlays. Select a marker or match to inspect it, then use **Open model evidence** to jump to its XMI
 step. An overlay uses a saved behavioral model derived from the timeline input. If a saved model

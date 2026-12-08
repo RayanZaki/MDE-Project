@@ -17,10 +17,11 @@ function seriesColor(group, index) {
 }
 
 // Render resolved VIR. The editor owns source navigation.
-function renderVisualization(container, artifact, inspect) {
+function renderVisualization(container, artifact, inspect, compare = false) {
   const view = artifact.views[0];
   if (view.type === "sequence") {
-    renderTimeline(container, view, inspect);
+    if (compare || artifact.views.length > 1) renderTimelineComparison(container, artifact.views, inspect);
+    else renderTimeline(container, view, inspect);
     return;
   }
   if (view.type === "graph") {
@@ -46,11 +47,16 @@ function renderVisualization(container, artifact, inspect) {
     + (row.end === maxEnd ? "]" : ")");
   const maxEnd = Math.max(...view.rows.map(row => row.end ?? -Infinity));
   const key = row => row.category ?? JSON.stringify([row.start, row.end]);
-  const summary = node("p", null, "chart-summary");
+  const summary = node("div", null, "chart-summary chart-cohorts");
   const quantity = (count, singular, plural = singular + "s") => count + " " + (count === 1 ? singular : plural);
-  summary.textContent = view.groups.map(group => seriesName(group.name) + " · "
-    + quantity(group.trajectories, "trajectory", "trajectories") + " · " + quantity(group.tasks, "task")
-    + (group.missing ? " · " + group.missing + " missing" : "")).join(" / ");
+  view.groups.forEach((group, index) => {
+    const cohort = node("div", null, "chart-cohort");
+    cohort.style.setProperty("--series", seriesColor(group.name, index));
+    const counts = [quantity(group.trajectories, "trajectory", "trajectories"), quantity(group.tasks, "task")];
+    if (group.missing) counts.push(group.missing + " missing");
+    cohort.append(node("strong", seriesName(group.name)), node("span", counts.join(", ")));
+    summary.append(cohort);
+  });
   const plot = node("div", null, "chart-plot");
   const legend = node("div", null, "chart-legend");
   const values = node("details", null, "chart-values");
@@ -135,7 +141,7 @@ function renderVisualization(container, artifact, inspect) {
     const scale = value => bottom - (bottom - top) * value / ceiling;
     const graphic = svg("svg", {viewBox: "0 0 " + width + " " + height, role: "group",
       "aria-label": view.title + " " + view.chart});
-    graphic.style.minWidth = Math.min(width, Math.max(500, categories.length * 53)) + "px";
+    graphic.style.minWidth = Math.min(width, Math.max(410, categories.length * 53)) + "px";
     for (let tick = 0; tick <= Math.round(ceiling / interval); tick++) {
       const value = tick * interval;
       const y = scale(value);
@@ -212,7 +218,87 @@ function renderVisualization(container, artifact, inspect) {
   draw();
 }
 
-function renderTimeline(container, view, inspect) {
+function renderBehaviorDiagram(container, steps, ids, selected, inspect) {
+  const lanes = ["READ", "EDIT", "TEST", "OTHER"];
+  const actions = ids.map((id, index) => {
+    const step = steps[id];
+    const kind = step.kind.toUpperCase();
+    return {id, step, position: index + 1, lane: lanes.includes(kind) ? kind : "OTHER"};
+  }).filter(({step}) => step.kind !== "Message" && step.kind !== "Observation");
+  if (!actions.length) {
+    container.append(element("p", "This trajectory has no action steps.", "empty"));
+    return;
+  }
+
+  const interval = ids.length <= 10 ? 1 : Math.max(5, Math.ceil(ids.length / 100) * 10);
+  const axisEnd = Math.ceil(ids.length / interval) * interval;
+  const viewport = element("div", null, "behavior-viewport");
+  viewport.tabIndex = 0;
+  viewport.setAttribute("role", "region");
+  viewport.setAttribute("aria-label", "Behavioral actions by step");
+  const grid = element("div", null, "behavior-grid");
+  const positions = new Set(actions.map(({lane, position}) => lane + ":" + position));
+  const adjacent = actions.some(({lane, position}) => positions.has(lane + ":" + (position + 1)));
+  grid.style.setProperty("--plot-min", (axisEnd * (adjacent ? 16 : 12) + 24) + "px");
+  const tracks = new Map();
+  for (const lane of lanes) {
+    const label = element("span", lane, "behavior-lane");
+    const track = element("div", null, "behavior-track");
+    tracks.set(lane, track);
+    grid.append(label, track);
+  }
+
+  for (const {id, step, position, lane} of actions) {
+    const tone = timelineTone(step.fields.outcome);
+    const button = element("button", null, "behavior-mark");
+    button.type = "button";
+    button.dataset.lane = lane;
+    button.dataset.tone = tone;
+    button.dataset.step = id;
+    button.style.setProperty("--position", position / axisEnd);
+    button.title = "Step " + position + " · " + stepLabel(step);
+    button.setAttribute("aria-label", button.title);
+    button.setAttribute("aria-pressed", String(id === selected));
+    button.addEventListener("click", () => inspect(id));
+    tracks.get(lane).append(button);
+  }
+
+  const axis = element("div", null, "behavior-axis");
+  for (let position = 0; position <= axisEnd; position += interval) {
+    const tick = element("span", String(position), "behavior-tick");
+    tick.style.setProperty("--position", position / axisEnd);
+    axis.append(tick);
+  }
+  grid.append(element("span", "Step", "behavior-axis-label"), axis);
+  viewport.append(grid);
+  container.append(viewport);
+}
+
+function renderTimelineComparison(container, views, inspect) {
+  container.replaceChildren();
+  const columns = views.reduce((longest, view) => Math.max(longest, view.nodes.length), 0);
+  const tracks = [];
+  for (const view of views) {
+    const heading = [view.agent ? seriesName(view.agent) : "Trajectory", view.task, view.trajectory]
+      .filter(Boolean).join(" · ");
+    const lane = element("section", null, "timeline-comparison-lane");
+    lane.setAttribute("aria-label", heading);
+    const timeline = element("div");
+    lane.append(element("h3", heading, "timeline-comparison-heading"), timeline);
+    container.append(lane);
+    const track = renderTimeline(timeline, view, inspect, columns);
+    if (track) tracks.push(track);
+  }
+  for (const track of tracks) {
+    track.addEventListener("scroll", () => {
+      for (const other of tracks) {
+        if (other.scrollLeft !== track.scrollLeft) other.scrollLeft = track.scrollLeft;
+      }
+    });
+  }
+}
+
+function renderTimeline(container, view, inspect, columns = view.nodes.length) {
   container.replaceChildren();
   if (!view.nodes.length) {
     container.append(element("p", "No steps matched in this trajectory.", "chart-empty"));
@@ -220,7 +306,7 @@ function renderTimeline(container, view, inspect) {
   }
   const viewport = element("div", null, "timeline-viewport");
   const layout = element("div", null, "timeline-layout");
-  layout.style.gridTemplateColumns = "repeat(" + view.nodes.length + ", 124px)";
+  layout.style.gridTemplateColumns = "repeat(" + columns + ", 124px)";
   viewport.append(layout);
   const details = element("section", null, "chart-evidence");
   details.setAttribute("aria-label", "Timeline evidence");
@@ -322,6 +408,7 @@ function renderTimeline(container, view, inspect) {
   container.append(element("p", view.nodes.length + (view.nodes.length === 1 ? " step" : " steps")
     + (view.groups.length ? " · " + view.groups.length + (view.groups.length === 1 ? " match" : " matches") : ""),
     "chart-summary"), viewport, details);
+  return viewport;
 }
 
 function timelineLabel(item) {

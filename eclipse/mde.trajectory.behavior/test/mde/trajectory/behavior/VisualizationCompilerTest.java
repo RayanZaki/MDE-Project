@@ -57,6 +57,25 @@ public class VisualizationCompilerTest {
     }
 
     @Test
+    public void exportsIndependentTimelinesForSelectedTrajectories() throws Exception {
+        Fixture fixture = fixture();
+        Path spec = spec("compare.viz", "visualize Compare from unified { sequence *; }");
+        var compiled = VisualizationRunner.compile(spec, fixture.unified(), null, List.of("swe-t2", "oh-t2"));
+        var views = VisualizationSerializer.document(compiled, tmp.getRoot().toPath().resolve("compare.vir.json"))
+                .getAsJsonArray("views");
+        assertEquals(2, views.size());
+        JsonObject first = views.get(0).getAsJsonObject(), second = views.get(1).getAsJsonObject();
+        assertEquals("SWE_AGENT", first.get("agent").getAsString());
+        assertEquals("OPENHANDS", second.get("agent").getAsString());
+        assertEquals("t2", second.get("task").getAsString());
+        assertFalse(first.get("id").equals(second.get("id")));
+        assertEquals("swe-t2", first.getAsJsonArray("nodes").get(0).getAsJsonObject()
+                .getAsJsonObject("evidence").get("trajectory").getAsString());
+        assertEquals("oh-t2", second.getAsJsonArray("nodes").get(0).getAsJsonObject()
+                .getAsJsonObject("evidence").get("trajectory").getAsString());
+    }
+
+    @Test
     public void lineCountsAndSumsResetPerTrajectory() throws Exception {
         Fixture fixture = fixture();
         Path line = spec("line.viz", "visualize Counts from unified {"

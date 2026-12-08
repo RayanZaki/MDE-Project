@@ -77,6 +77,8 @@
         "type": { "const": "sequence" },
         "scope": { "const": "trajectory" },
         "trajectory": { "type": ["string", "null"] },
+        "agent": { "type": "string" },
+        "task": { "type": "string" },
         "layout": {
           "type": "object",
           "required": ["direction"],

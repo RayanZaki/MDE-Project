@@ -1,7 +1,7 @@
 package mde.trajectory.behavior;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 import mde.trajectory.behavior.behavior.*;
 import org.eclipse.emf.common.util.URI;
@@ -48,8 +49,13 @@ public final class BehaviorRunner {
     }
 
     static EObject transform(Path specFile, Path inputFile, Path outputFile, Set<String> allowedImports) throws Exception {
-        return transform(readSpecification(specFile), specFile.toAbsolutePath().getParent(), inputFile,
-                outputFile, allowedImports);
+        Path directory = specFile.toAbsolutePath().getParent();
+        return transform(readSpecification(specFile), inputFile, outputFile, name -> {
+            if (allowedImports != null && !allowedImports.contains(name)) {
+                throw new IllegalArgumentException("Unavailable demo mapping: " + name);
+            }
+            return directory.resolve(name);
+        });
     }
 
     static EObject loadUnified(Path inputFile) {
@@ -134,13 +140,13 @@ public final class BehaviorRunner {
         return specification.getContents().get(0);
     }
 
-    static EObject transform(Transformation transform, Path mappingDirectory, Path inputFile, Path outputFile,
-            Set<String> allowedImports) throws Exception {
+    static EObject transform(Transformation transform, Path inputFile, Path outputFile,
+            Function<String, Path> resolveMapping) throws Exception {
         URI inputUri = uri(inputFile.toRealPath());
         requireDifferent(outputFile, inputFile);
         ResourceSet resources = modelResources();
         EPackage behavior = register(resources, "model/behavior.ecore");
-        Map<String, LookupTable> mappings = loadMappings(transform, mappingDirectory, allowedImports);
+        Map<String, LookupTable> mappings = loadMappings(transform, resolveMapping);
         validate(transform, mappings);
         EObject input = resources.getResource(inputUri, true).getContents().get(0);
         String expected = transform.getSource() == Source.UNIFIED ? "Corpus" : "BehaviorCorpus";
@@ -333,23 +339,12 @@ public final class BehaviorRunner {
         }
     }
 
-    private static Map<String, LookupTable> loadMappings(Transformation transform, Path specDirectory,
-            Set<String> allowedImports) throws Exception {
+    private static Map<String, LookupTable> loadMappings(Transformation transform,
+            Function<String, Path> resolveMapping) throws IOException {
         Map<String, LookupTable> mappings = new HashMap<>();
         for (Mapping declaration : transform.getMappings()) {
-            if (allowedImports != null && !allowedImports.contains(declaration.getFile())) {
-                throw new IllegalArgumentException("Unavailable demo mapping: " + declaration.getFile());
-            }
-            Path file = specDirectory.resolve(declaration.getFile());
-            JsonObject data = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
-            LookupTable table = new LookupTable(jsonScalar(data.get("default")));
-            for (JsonElement entry : data.getAsJsonArray("entries")) {
-                JsonObject row = entry.getAsJsonObject();
-                List<String> key = new ArrayList<>();
-                for (JsonElement member : row.getAsJsonArray("key")) key.add(jsonScalar(member));
-                if (table.entries.containsKey(key)) throw new IllegalArgumentException("Duplicate mapping key in " + file);
-                table.entries.put(key, jsonScalar(row.get("value")));
-            }
+            Path file = resolveMapping.apply(declaration.getFile());
+            LookupTable table = readMapping(declaration.getFile(), JsonParser.parseString(Files.readString(file)));
             if (mappings.putIfAbsent(declaration.getName(), table) != null) {
                 throw new IllegalArgumentException("Duplicate mapping: " + declaration.getName());
             }
@@ -357,9 +352,43 @@ public final class BehaviorRunner {
         return mappings;
     }
 
+    static void validateMapping(String name, JsonElement data) {
+        readMapping(name, data);
+    }
+
+    private static LookupTable readMapping(String name, JsonElement data) {
+        if (data == null || !data.isJsonObject() || !(data.getAsJsonObject().get("entries")
+                instanceof JsonArray entries)) {
+            throw new IllegalArgumentException(name + " must be a JSON object with an entries array.");
+        }
+        LookupTable table = new LookupTable(mappingScalar(data.getAsJsonObject().get("default"), name + " default"));
+        for (int index = 0; index < entries.size(); index++) {
+            JsonElement entry = entries.get(index);
+            String location = name + " entry " + (index + 1);
+            if (!entry.isJsonObject() || !(entry.getAsJsonObject().get("key") instanceof JsonArray members)) {
+                throw new IllegalArgumentException(location + " must be an object with a key array.");
+            }
+            List<String> key = new ArrayList<>();
+            for (JsonElement member : members) key.add(mappingScalar(member, location + " key"));
+            if (table.entries.containsKey(key)) throw new IllegalArgumentException("Duplicate mapping key in " + location + ".");
+            table.entries.put(key, mappingScalar(entry.getAsJsonObject().get("value"), location + " value"));
+        }
+        return table;
+    }
+
     static Map<String, Set<String>> declaredFields(Transformation transform, Path mappingDirectory,
-            Set<String> allowedImports) throws Exception {
-        var mappings = loadMappings(transform, mappingDirectory, allowedImports);
+            Set<String> allowedImports) throws IOException {
+        return declaredFields(transform, name -> {
+            if (allowedImports != null && !allowedImports.contains(name)) {
+                throw new IllegalArgumentException("Unavailable demo mapping: " + name);
+            }
+            return mappingDirectory.resolve(name);
+        });
+    }
+
+    static Map<String, Set<String>> declaredFields(Transformation transform, Function<String, Path> resolveMapping)
+            throws IOException {
+        var mappings = loadMappings(transform, resolveMapping);
         Map<String, Set<String>> fields = new LinkedHashMap<>();
         for (Rule rule : transform.getRules()) {
             Set<String> kinds = new LinkedHashSet<>();
@@ -380,8 +409,10 @@ public final class BehaviorRunner {
         return fields;
     }
 
-    private static String jsonScalar(JsonElement value) {
-        return value == null || value.isJsonNull() ? null : value.getAsJsonPrimitive().getAsString();
+    private static String mappingScalar(JsonElement value, String location) {
+        if (value == null || value.isJsonNull()) return null;
+        if (value.isJsonPrimitive()) return value.getAsString();
+        throw new IllegalArgumentException(location + " must be a string, number, boolean, or null.");
     }
 
     private static String scalar(Object value) {

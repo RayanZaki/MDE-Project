@@ -29,7 +29,9 @@ import org.eclipse.emf.ecore.EObject;
 public final class VisualizationRunner {
     public record ModelSource(Path path, String role, String root, String fingerprint) {}
     public record Compiled(Path specification, Path input, Visualization declaration, Chart chart,
-            PointChart pointChart, Sequence sequence, Graph graph, List<ModelSource> sources) {}
+            PointChart pointChart, List<Sequence> sequences, Graph graph, List<ModelSource> sources) {
+        public Sequence sequence() { return sequences.isEmpty() ? null : sequences.get(0); }
+    }
 
     private VisualizationRunner() {}
 
@@ -52,6 +54,10 @@ public final class VisualizationRunner {
     }
 
     public static Compiled compile(Path specFile, Path inputFile, Options options) throws Exception {
+        return compile(specFile, inputFile, options, List.of());
+    }
+
+    static Compiled compile(Path specFile, Path inputFile, Options options, List<String> trajectories) throws Exception {
         Path input = inputFile.toRealPath();
         EObject root = BehaviorRunner.readDeclaration(specFile);
         if (!(root instanceof Visualization declaration)) {
@@ -66,30 +72,33 @@ public final class VisualizationRunner {
         Path specDirectory = specFile.toAbsolutePath().normalize().getParent();
         Set<String> declared = declaration.getSource() == Source.BEHAVIORAL
                 ? producerKinds(input, specDirectory) : Set.of();
-        return compileLoaded(declaration, specFile, input, corpus, options, declared,
+        return compileLoaded(declaration, specFile, input, corpus, options, trajectories, declared,
                 name -> cliOverlay(input, name),
                 path -> producerKinds(path, specDirectory));
     }
 
     static Compiled compileLoaded(Visualization declaration, Path specFile, Path inputFile, EObject corpus,
-            Options options, Set<String> declared, Function<String, Path> resolveOverlay,
+            Options options, List<String> trajectories, Set<String> declared, Function<String, Path> resolveOverlay,
             Function<Path, Set<String>> producerKinds) throws IOException {
+        if (!trajectories.isEmpty() && declaration.getChart() != ChartKind.SEQUENCE) {
+            throw new IllegalArgumentException("Multiple trajectories apply to sequence views.");
+        }
         Path input = inputFile.toRealPath();
         Map<Path, ModelSource> sources = new LinkedHashMap<>();
         sources.put(input, source(input, "input", corpus.eClass().getName()));
         if (declaration.getChart() == ChartKind.TRANSITIONS) {
             Graph graph = TransitionCompiler.compile(declaration, corpus, options, declared);
             addDependencies(sources, corpus, graph.dependencies());
-            return new Compiled(specFile, input, declaration, null, null, null, graph, List.copyOf(sources.values()));
+            return new Compiled(specFile, input, declaration, null, null, List.of(), graph, List.copyOf(sources.values()));
         }
         if (declaration.getChart() == ChartKind.LINE || declaration.getChart() == ChartKind.SCATTER) {
             PointChart chart = PointChartCompiler.compile(declaration, corpus, options, declared);
             addDependencies(sources, corpus, chart.dependencies());
-            return new Compiled(specFile, input, declaration, null, chart, null, null, List.copyOf(sources.values()));
+            return new Compiled(specFile, input, declaration, null, chart, List.of(), null, List.copyOf(sources.values()));
         }
         if (declaration.getChart() != ChartKind.SEQUENCE) {
             Chart chart = VisualizationCompiler.compile(declaration, corpus, options, declared);
-            return new Compiled(specFile, input, declaration, chart, null, null, null, List.copyOf(sources.values()));
+            return new Compiled(specFile, input, declaration, chart, null, List.of(), null, List.copyOf(sources.values()));
         }
         List<OverlayInput> overlays = new ArrayList<>();
         for (var spec : declaration.getOverlays()) {
@@ -99,9 +108,18 @@ public final class VisualizationRunner {
             if (!sources.containsKey(path)) sources.put(path, source(path, "overlay", "BehaviorCorpus"));
             overlays.add(new OverlayInput(spec, path, model, producerKinds.apply(path)));
         }
-        Sequence sequence = SequenceCompiler.compile(declaration, corpus, options, declared, overlays);
-        addDependencies(sources, corpus, sequence.dependencies());
-        return new Compiled(specFile, input, declaration, null, null, sequence, null, List.copyOf(sources.values()));
+        List<Sequence> sequences = new ArrayList<>();
+        if (trajectories.isEmpty()) {
+            sequences.add(SequenceCompiler.compile(declaration, corpus, options, declared, overlays));
+        } else {
+            Options settings = options == null ? new Options(null, null, null, null) : options;
+            for (String id : new LinkedHashSet<>(trajectories)) {
+                var selection = new Options(settings.scope(), id, settings.aggregation(), settings.bins(), settings.width());
+                sequences.add(SequenceCompiler.compile(declaration, corpus, selection, declared, overlays));
+            }
+        }
+        for (Sequence sequence : sequences) addDependencies(sources, corpus, sequence.dependencies());
+        return new Compiled(specFile, input, declaration, null, null, List.copyOf(sequences), null, List.copyOf(sources.values()));
     }
 
     private static void addDependencies(Map<Path, ModelSource> sources, EObject corpus, Set<Path> dependencies)

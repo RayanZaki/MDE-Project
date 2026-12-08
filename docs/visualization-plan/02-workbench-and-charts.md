@@ -43,6 +43,7 @@ Keep the current workbench chrome. Use a charcoal plotting surface (`#191919`), 
 ## Timeline and overlay views
 
 - **Timeline.** Use a horizontal rail and distinct markers, with alternating labels and test outcomes attached to their nodes. Display chronological order as recorded sequence position. Keep the rail scrollable inside the viewer and expose all offscreen steps through keyboard navigation.
+- **Agent comparison.** Choose a trajectory independently for each visible agent family. The workbench stacks the horizontal timelines and synchronizes their scroll positions. Columns follow display order within each sequence. Each lane keeps its own evidence and repair overlays.
 - **Repair overlays.** Draw lightly tinted rounded bounds behind the exact members, with a repair label and an explicit outcome. For gaps use distinct member emphasis so context within a span stays readable. Stack overlapping groups in separate lanes and show nested membership through indentation or lanes. A group selects its tagged members and opens its evidence.
 
 ## Transition graphs

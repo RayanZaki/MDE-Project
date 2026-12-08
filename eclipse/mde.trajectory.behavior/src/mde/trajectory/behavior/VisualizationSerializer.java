@@ -56,12 +56,19 @@ public final class VisualizationSerializer {
         document.add("sources", sources);
 
         JsonArray views = new JsonArray();
-        views.add(switch (compiled.declaration().getChart()) {
-            case TRANSITIONS -> graph(compiled.graph(), uri);
-            case SEQUENCE -> sequence(compiled.sequence(), uri, output);
-            case LINE, SCATTER -> pointView(compiled.pointChart(), uri);
-            default -> view(compiled.chart(), uri);
-        });
+        if (!compiled.sequences().isEmpty()) {
+            for (Sequence lane : compiled.sequences()) {
+                JsonObject view = sequence(lane, uri, output);
+                if (compiled.sequences().size() > 1) view.addProperty("id", lane.title() + ":" + lane.trajectory());
+                views.add(view);
+            }
+        } else {
+            views.add(switch (compiled.declaration().getChart()) {
+                case TRANSITIONS -> graph(compiled.graph(), uri);
+                case LINE, SCATTER -> pointView(compiled.pointChart(), uri);
+                default -> view(compiled.chart(), uri);
+            });
+        }
         document.add("views", views);
         return document;
     }
@@ -140,6 +147,8 @@ public final class VisualizationSerializer {
         view.addProperty("type", "sequence");
         view.addProperty("scope", "trajectory");
         view.addProperty("trajectory", sequence.trajectory());
+        if (sequence.agent() != null) view.addProperty("agent", sequence.agent());
+        if (sequence.task() != null) view.addProperty("task", sequence.task());
         JsonObject layout = new JsonObject();
         layout.addProperty("direction", "horizontal");
         view.add("layout", layout);

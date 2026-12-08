@@ -32,7 +32,7 @@ final class SequenceCompiler {
     record Edge(String from, String to) {}
     record Group(String id, String kind, String label, String outcome, List<String> members,
             List<String> children, Path model, Evidence evidence) {}
-    record Sequence(String title, String trajectory, List<Node> nodes, List<Edge> edges,
+    record Sequence(String title, String trajectory, String agent, String task, List<Node> nodes, List<Edge> edges,
             List<Group> groups, Set<Path> dependencies) {}
     private record Candidate(OverlayInput input, String id) {}
     private record Membership(Set<EObject> baseSteps, Set<EObject> descendants) {}
@@ -55,7 +55,7 @@ final class SequenceCompiler {
         for (OverlayInput overlay : overlays) {
             validateSelector(false, overlay.spec().getSelector(), overlay.corpus(), overlay.kinds());
         }
-        if (base == null) return new Sequence(spec.getName(), null, List.of(), List.of(), List.of(), Set.of());
+        if (base == null) return new Sequence(spec.getName(), null, null, null, List.of(), List.of(), List.of(), Set.of());
         EObject trajectory = unified(base);
         String runId = runId(base);
         List<EObject> baseSteps = elements(base, "steps");
@@ -127,7 +127,11 @@ final class SequenceCompiler {
             groups.add(new Group(candidate.id(), kind(step), label == null ? kind(step) : label, outcome,
                     members, children, candidate.input().path(), evidence(runId, step)));
         }
-        return new Sequence(spec.getName(), runId, List.copyOf(visible.values()), edges, groups, dependencies);
+        EObject agent = (EObject) get(trajectory, "agent");
+        EObject task = (EObject) get(trajectory, "task");
+        return new Sequence(spec.getName(), runId, agent == null ? null : text(get(agent, "family")),
+                task == null ? null : text(get(task, "instanceId")),
+                List.copyOf(visible.values()), edges, groups, dependencies);
     }
 
     private static Membership membership(EObject step, EObject base, Set<EObject> candidates,

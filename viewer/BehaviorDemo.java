@@ -1,11 +1,15 @@
 package mde.trajectory.behavior;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonToken;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
+import java.io.StringReader;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
@@ -41,8 +45,10 @@ public final class BehaviorDemo {
     private static final Path FILES = Path.of("..").resolve(WORKBENCH).resolve("files");
     private static final Path MODELS = Path.of("..").resolve(WORKBENCH).resolve("models");
     private static final Path VISUALIZATIONS = Path.of("..").resolve(WORKBENCH).resolve("visualizations");
-    private static final Set<String> MAPPINGS = Set.of("action-labels.json", "test-outcomes.json");
+    private static final Set<String> EXAMPLE_MAPPINGS = Set.of("action-labels.json", "test-outcomes.json");
     private static final Pattern FILE_NAME = Pattern.compile("[a-z0-9_-][a-z0-9_.-]{0,79}\\.behaviou?r",
+            Pattern.CASE_INSENSITIVE);
+    private static final Pattern MAPPING_NAME = Pattern.compile("[a-z0-9_-][a-z0-9_.-]{0,79}\\.json",
             Pattern.CASE_INSENSITIVE);
     private static final Pattern CHART_NAME = Pattern.compile("[a-z0-9_-][a-z0-9_.-]{0,79}\\.viz",
             Pattern.CASE_INSENSITIVE);
@@ -93,6 +99,8 @@ public final class BehaviorDemo {
             } else if ("/api/files".equals(path) && "GET".equals(method)) {
                 Map<String, String> files = new LinkedHashMap<>();
                 addFiles(files, FILES, FILE_NAME);
+                for (String name : EXAMPLE_MAPPINGS) files.put(name, Files.readString(mappingFile(name)));
+                addFiles(files, FILES, MAPPING_NAME);
                 addFiles(files, CHART_EXAMPLES, CHART_NAME);
                 addFiles(files, VISUALIZATIONS, CHART_NAME);
                 respond(exchange, 200, files);
@@ -105,6 +113,7 @@ public final class BehaviorDemo {
                 respond(exchange, 200, Map.of("corpus", corpus.getFileName().toString(), "models", models,
                         "deletableModels", deletableModels, "exports", savedNames(VISUALIZATIONS, EXPORT_NAME),
                         "savedRules", savedNames(FILES, FILE_NAME), "savedVisualizations", savedNames(VISUALIZATIONS, CHART_NAME),
+                        "savedMappings", savedNames(FILES, MAPPING_NAME), "exampleMappings", EXAMPLE_MAPPINGS,
                         "exampleVisualizations", savedNames(CHART_EXAMPLES, CHART_NAME)));
             } else if ("/api/model".equals(path) && "GET".equals(method)) {
                 try {
@@ -146,9 +155,10 @@ public final class BehaviorDemo {
                         respond(exchange, 200, visualize(corpus, source, request));
                         return;
                     }
-                    if ("/api/transform".equals(path) && CHART_NAME.matcher(source.name()).matches()) {
-                        throw new IllegalArgumentException("Use Preview visualization for a .viz file.");
+                    if ("/api/transform".equals(path) && !FILE_NAME.matcher(source.name()).matches()) {
+                        throw new IllegalArgumentException("Open a .behavior file to run a transformation.");
                     }
+                    if (MAPPING_NAME.matcher(source.name()).matches()) validateMapping(source);
                     String savedPath = saveFile(source);
                     sourceSaved = true;
                     if ("/api/files".equals(path)) {
@@ -184,15 +194,40 @@ public final class BehaviorDemo {
         var name = file.get("name");
         var text = file.get("text");
         if (name == null || !name.isJsonPrimitive() || !name.getAsJsonPrimitive().isString()
-                || !(FILE_NAME.matcher(name.getAsString()).matches() || CHART_NAME.matcher(name.getAsString()).matches())
+                || !(FILE_NAME.matcher(name.getAsString()).matches() || CHART_NAME.matcher(name.getAsString()).matches()
+                        || MAPPING_NAME.matcher(name.getAsString()).matches())
                 || text == null || !text.isJsonPrimitive() || !text.getAsJsonPrimitive().isString()) {
-            throw new IllegalArgumentException("Expected a .behavior or .viz file name and its source text.");
+            throw new IllegalArgumentException("Expected a .behavior, .viz, or mapping .json file name and its source text.");
         }
         return new SourceFile(name.getAsString(), text.getAsString());
     }
 
+    private static Path mappingFile(String name) {
+        if (!MAPPING_NAME.matcher(name).matches()) {
+            throw new IllegalArgumentException("Use a mapping filename ending in .json without a directory path.");
+        }
+        Path saved = FILES.resolve(name);
+        if (Files.isDirectory(FILES.getParent(), LinkOption.NOFOLLOW_LINKS)
+                && Files.isDirectory(FILES, LinkOption.NOFOLLOW_LINKS)
+                && Files.isRegularFile(saved, LinkOption.NOFOLLOW_LINKS)) return saved;
+        if (EXAMPLE_MAPPINGS.contains(name)) return EXAMPLES.resolve(name);
+        throw new IllegalArgumentException("Mapping " + name + " was not found. Save it in the workbench first.");
+    }
+
+    private static void validateMapping(SourceFile source) {
+        JsonElement data;
+        try (var reader = new JsonReader(new StringReader(source.text()))) {
+            data = JSON.getAdapter(JsonElement.class).read(reader);
+            if (reader.peek() != JsonToken.END_DOCUMENT) throw new IllegalArgumentException("Trailing content.");
+        } catch (IOException | RuntimeException failure) {
+            throw new IllegalArgumentException("Invalid JSON in " + source.name() + ": " + errorMessage(failure), failure);
+        }
+        BehaviorRunner.validateMapping(source.name(), data);
+    }
+
     private static void addFiles(Map<String, String> saved, Path directory, Pattern pattern) throws IOException {
-        if (!Files.isDirectory(directory)) return;
+        if (!Files.isDirectory(directory.getParent(), LinkOption.NOFOLLOW_LINKS)
+                || !Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) return;
         try (var files = Files.list(directory)) {
             for (Path file : files.sorted().toList()) {
                 String name = file.getFileName().toString();
@@ -222,10 +257,11 @@ public final class BehaviorDemo {
         Pattern pattern;
         switch (kind) {
             case "rule" -> { directory = FILES; pattern = FILE_NAME; }
+            case "mapping" -> { directory = FILES; pattern = MAPPING_NAME; }
             case "visualization" -> { directory = VISUALIZATIONS; pattern = CHART_NAME; }
             case "model" -> { directory = MODELS; pattern = MODEL_NAME; }
             case "export" -> { directory = VISUALIZATIONS; pattern = EXPORT_NAME; }
-            default -> throw new IllegalArgumentException("Choose a rule, visualization, or saved output.");
+            default -> throw new IllegalArgumentException("Choose a rule, mapping, visualization, or saved output.");
         }
         if (!pattern.matcher(name).matches()) throw new IllegalArgumentException("Invalid workbench filename.");
         Path file = directory.resolve(name);
@@ -239,6 +275,8 @@ public final class BehaviorDemo {
         String example = null;
         if (kind.equals("rule") && (name.equals("classify.behavior") || name.equals("repair.behavior"))) {
             example = defaults.get(name.substring(0, name.lastIndexOf('.')));
+        } else if (kind.equals("mapping") && EXAMPLE_MAPPINGS.contains(name)) {
+            example = Files.readString(EXAMPLES.resolve(name));
         } else if (kind.equals("visualization")) {
             Path bundled = CHART_EXAMPLES.resolve(name);
             if (Files.isRegularFile(bundled, LinkOption.NOFOLLOW_LINKS)) example = Files.readString(bundled);
@@ -254,6 +292,10 @@ public final class BehaviorDemo {
         String folder = CHART_NAME.matcher(source.name()).matches() ? "visualizations" : "files";
         Path directory = folder.equals("files") ? FILES : VISUALIZATIONS;
         Files.createDirectories(directory);
+        if (!Files.isDirectory(directory.getParent(), LinkOption.NOFOLLOW_LINKS)
+                || !Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IllegalArgumentException("The workbench folder must be a local directory.");
+        }
         Path pending = Files.createTempFile(directory, ".pending-", ".tmp");
         try {
             Files.writeString(pending, source.text());
@@ -291,7 +333,7 @@ public final class BehaviorDemo {
                         String name = file.getFileName().toString();
                         if (!name.substring(0, name.lastIndexOf('.')).equalsIgnoreCase(candidate)) continue;
                         Transformation rules = BehaviorRunner.readSpecification(file);
-                        return BehaviorRunner.declaredFields(rules, EXAMPLES, MAPPINGS);
+                        return BehaviorRunner.declaredFields(rules, BehaviorDemo::mappingFile);
                     }
                 } catch (Exception ignored) {
                     // Observed XMI fields still work if the corresponding rule file is unavailable.
@@ -305,7 +347,7 @@ public final class BehaviorDemo {
         Transformation rules = BehaviorRunner.readSpecification(FILES.resolve(name));
         Path input = rules.getSource() == Source.UNIFIED ? corpus : savedModel(rules.getInputFile());
         String filename = name.substring(0, name.lastIndexOf('.')).toLowerCase(Locale.ROOT) + ".xmi";
-        EObject result = BehaviorRunner.transform(rules, EXAMPLES, input, MODELS.resolve(filename), MAPPINGS);
+        EObject result = BehaviorRunner.transform(rules, input, MODELS.resolve(filename), BehaviorDemo::mappingFile);
         return Map.of("filename", filename, "path", WORKBENCH.resolve("models").resolve(filename).toString(),
                 "trajectoryCount", children(result, "trajectories").size());
     }
@@ -330,7 +372,8 @@ public final class BehaviorDemo {
         Options options = new Options(option(request, "scope"), option(request, "trajectory"),
                 option(request, "aggregation"), bins == null ? null : Integer.valueOf(bins),
                 width == null ? null : Double.valueOf(width));
-        var compiled = VisualizationRunner.compileLoaded(declaration, specification, input, model, options, kinds,
+        var compiled = VisualizationRunner.compileLoaded(declaration, specification, input, model, options,
+                timelineTrajectories(request), kinds,
                 BehaviorDemo::savedModel, path -> declaredFields(path).keySet());
         String filename = source.name().substring(0, source.name().length() - 4) + ".vir.json";
         Path artifact = VISUALIZATIONS.resolve(filename);
@@ -343,6 +386,22 @@ public final class BehaviorDemo {
 
     private static String option(JsonObject request, String name) {
         return request.has(name) && !request.get(name).isJsonNull() ? request.get(name).getAsString() : null;
+    }
+
+    private static List<String> timelineTrajectories(JsonObject request) {
+        if (!request.has("trajectories")) return List.of();
+        var selection = request.get("trajectories");
+        if (!selection.isJsonArray() || selection.getAsJsonArray().isEmpty()) {
+            throw new IllegalArgumentException("Select at least one agent trajectory.");
+        }
+        List<String> ids = new ArrayList<>();
+        for (var entry : selection.getAsJsonArray()) {
+            if (!entry.isJsonPrimitive() || !entry.getAsJsonPrimitive().isString() || entry.getAsString().isBlank()) {
+                throw new IllegalArgumentException("Each selected trajectory must have a run ID.");
+            }
+            ids.add(entry.getAsString());
+        }
+        return ids;
     }
 
     private static Map<String, Object> present(EObject corpus, String runId) {
