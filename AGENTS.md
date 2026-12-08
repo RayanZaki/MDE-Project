@@ -32,6 +32,7 @@ When starting fresh, read in order:
   - `docs/behavior-model-design.md` — initial behavioral metamodel and model-building DSL semantics
   - `docs/visualization-plan/` — staged plan for the declarative visualization extension
   - `docs/graphectory-demo.md` — Graphectory reproduction, its results, and the DSL gaps it exposes
+  - `docs/tool-demo-walkthrough.md` — five-minute walkthrough of the workbench and DSLs
 - `eclipse/` — EMF metamodels and raw-to-unified transformation
   - `mde.trajectory.behavior/` — Xtext behavioral DSL, visualization compiler, runners, and tests
   - `model/behavior.ecore` — behavioral sequence metamodel
@@ -41,12 +42,12 @@ When starting fresh, read in order:
 - `viewer/` — workbench server, launchers, and generated offline HTML exports (exports are ignored by Git)
   - `viewer/templates/` — HTML sources for the workbench, trajectory viewer, and replays
 - `output/` — generated corpora and models (ignored by Git)
-- `workbench/` — the default unified `corpus.xmi`, saved rules in `files/`, behavioral XMI in `models/`, and saved visualization files in `visualizations/`
+- `workbench/` — the demo corpus, saved rules in `files/`, behavioral XMI in `models/`, saved visualization files in `visualizations/`, and `demo.txt` (the Explorer allowlist)
 - `trajectory_sampling/` — Python sampler and data for the trajectory corpus
   - `sample_trajectories.py` — downloads/parses two Hugging Face datasets: `nebius/SWE-agent-trajectories` (SWE-agent) and `nebius/SWE-rebench-openhands-trajectories` (OpenHands)
   - `requirements.txt` — `huggingface_hub`, `pyarrow`, `pandas`
   - `data/samples_tiny/` — portable sample set (`manifest.csv`, `openhands/`, `swe_agent/`), kept in Git
-- `archive/` — older exploratory notes
+- `archive/` — older exploratory notes and the non-demo workbench artifacts in `archive/workbench-non-demo/`
 
 ## Commands
 
@@ -56,6 +57,7 @@ install the YAML parser for Eclipse. Run `GenerateBehavior.mwe2` in the
 `BehaviorRunner` invocations in the README. Run `BehaviorRunnerTest` as JUnit from `eclipse/`.
 For the interactive demo, run `npm run demo` from the repository root and open
 `http://127.0.0.1:8765/`. The prerequisites and optional arguments are in the README.
+The Explorer is limited by `workbench/demo.txt`; remove it to list every saved and example file.
 
 Graphectory demo: run `npm run graphectory` from the repository root to rebuild the five
 behavioral models in `workbench/models/` and compile the views into `output/graphectory/`.

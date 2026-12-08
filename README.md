@@ -13,6 +13,7 @@ The project compares trajectories from multiple coding agents on the same tasks 
   - `docs/MDE Project Plan Coding Agent Trajectory DSL.md` — project plan
   - `docs/scope-note.md` — short project scope and non-goals
   - `docs/graphectory-demo.md` — Graphectory reproduction demo, results, and DSL gaps
+  - `docs/tool-demo-walkthrough.md` — five-minute walkthrough of the workbench and DSLs
 - `eclipse/` — Eclipse workspace for the modeling toolchain
 - `examples/behavior/` — runnable behavioral transformations and YAML mappings
 - `examples/visualization/` — small `.viz` declarations for charts, timelines, and transition graphs
@@ -21,7 +22,7 @@ The project compares trajectories from multiple coding agents on the same tasks 
   - `viewer/templates/` — editable HTML for the workbench, trajectory viewer, and replays
   - `viewer/run-graphectory.mjs` — runs the Graphectory phase, detector, and chart pipeline
 - `output/` — generated corpora and models (ignored by Git)
-- `workbench/` — the default unified corpus, saved rules, mappings, and behavioral models
+- `workbench/` — the demo corpus, `demo.txt` Explorer profile, saved rules, mappings, and behavioral models
 - `trajectory_sampling/` — dataset sampling, source data handling, and small fixtures
   - `trajectory_sampling/data/samples_tiny/` — kept in Git as the portable sample set
   - `trajectory_sampling/data/samples/` — ignored; contains full generated sample rows
@@ -149,6 +150,9 @@ Choose a trajectory, then switch between **Unified** and the models that produce
 previewed. The version tabs stay anchored to the open file, so selecting another tab does not
 shrink the set: you can move backwards and forwards through that file's lineage. Every saved model
 remains reachable by opening its producing rule. The footer shows the step and rewrite counts.
+The Explorer is filtered by `workbench/demo.txt`, which lists only the demo artifacts. Remove that
+file to return to the unfiltered listing, including the bundled examples. The files moved out of the
+demo workbench are in `archive/workbench-non-demo/`.
 The model viewer creates one lane per step kind present in the
 selected trajectory and places markers at their original step positions. Click a marker to open
 its fields and source evidence in the left drawer. Close it with **Close**, Escape, or a click
@@ -169,8 +173,8 @@ use **File → Delete VIR export** to remove its saved export. Deleting a saved 
 example reveals the original. Recreate or replace a deleted model before running rules that use it.
 
 Successful transformations write individual XMI files under `workbench/models/` and show
-the saved path. For example, run `classify.behavior` to create `classify.xmi`, then run
-`repair.behavior` with `from behavioral "classify"`. Rerunning a rule replaces its output after
+the saved path. For example, run `tool-phases.behavior` to create `tool-phases.xmi`, then run
+`command-phases.behavior` with `from behavioral "tool-phases"`. Rerunning a rule replaces its output after
 the transformation succeeds. Existing XMI with a legacy transformation name still loads in the
 workbench and CLI. If you replace an input model, rerun the transformations that depend on it
 so their evidence links match the new input.
@@ -189,8 +193,8 @@ preview. Choose **Save file** to put the mapping in `workbench/files/`. In a
 transformation, add `import labels from "my-labels.yaml";` after the source declaration,
 then use `lookup labels[step.tool]` where `step` is a bound action. Press **Shift+Tab** after
 `from ` on the import line to see mapping filenames. The **Mappings** section includes
-the bundled `action-labels.yaml` and `test-outcomes.yaml`. A saved copy with the same
-name takes precedence.
+the bundled `action-labels.yaml` and `test-outcomes.yaml` when the demo profile is removed. A
+saved copy with the same name takes precedence.
 
 ## Visualization compiler
 
@@ -230,11 +234,11 @@ Open `repair-timeline.viz` and
 choose the OpenHands trajectory for `cherrypy__cherrypy-1578` to see passed and failed repair
 overlays. Select a marker or match to inspect it, then use **Open model evidence** to jump to its XMI
 step. An overlay uses a saved behavioral model derived from the timeline input. If a saved model
-predates match membership, rerun its producing transformation. For the bundled example, open
-`repair.behavior` and select **Run transformation**, or run `BehaviorRunner` from `eclipse/`:
+predates match membership, rerun its producing transformation. For the archived example, run
+`BehaviorRunner` from `eclipse/`:
 
 ```text
-../workbench/files/repair.behavior ../workbench/models/classify.xmi ../workbench/models/repair.xmi
+../archive/workbench-non-demo/files/repair.behavior ../archive/workbench-non-demo/models/classify.xmi ../archive/workbench-non-demo/models/repair.xmi
 ```
 
 Open `action-flow.viz` for a directed graph of behavioral step kinds. Choose all trajectories,
@@ -247,13 +251,13 @@ From `eclipse/`, compile an example against the unified corpus or a saved behavi
 
 ```text
 ../examples/visualization/action-kinds.viz ../workbench/corpus.xmi ../output/action-kinds.vir.json
-../examples/visualization/agent-actions.viz ../workbench/models/classify.xmi ../output/agent-actions.vir.json
-../examples/visualization/agent-actions-stacked.viz ../workbench/models/classify.xmi ../output/agent-actions-stacked.vir.json
+../examples/visualization/agent-actions.viz ../archive/workbench-non-demo/models/classify.xmi ../output/agent-actions.vir.json
+../examples/visualization/agent-actions-stacked.viz ../archive/workbench-non-demo/models/classify.xmi ../output/agent-actions-stacked.vir.json
 ../examples/visualization/file-actions-line.viz ../workbench/corpus.xmi ../output/file-actions-line.vir.json
 ../examples/visualization/exit-codes-scatter.viz ../workbench/corpus.xmi ../output/exit-codes-scatter.vir.json
-../examples/visualization/repairs-per-trajectory.viz ../workbench/models/repair.xmi ../output/repairs.vir.json width=0.5
-../examples/visualization/repair-timeline.viz ../workbench/models/classify.xmi ../output/repair-timeline.vir.json trajectory=chatcmpl-b508c26f5f8b0c340801d6a17d938e39
-../examples/visualization/action-flow.viz ../workbench/models/classify.xmi ../output/action-flow.vir.json scope=shared
+../examples/visualization/repairs-per-trajectory.viz ../archive/workbench-non-demo/models/repair.xmi ../output/repairs.vir.json width=0.5
+../examples/visualization/repair-timeline.viz ../archive/workbench-non-demo/models/classify.xmi ../output/repair-timeline.vir.json trajectory=chatcmpl-b508c26f5f8b0c340801d6a17d938e39
+../examples/visualization/action-flow.viz ../archive/workbench-non-demo/models/classify.xmi ../output/action-flow.vir.json scope=shared
 ```
 
 Optional `key=value` arguments follow the output path: `scope` (`all`, `shared`, `trajectory`),
@@ -287,6 +291,7 @@ npm run graphectory
 
 This writes the behavioral models to `workbench/models/` and the compiled views to
 `output/graphectory/`; preview them with `npm run demo`. The demo does not change the DSL engine.
+For a five-minute live script, see `docs/tool-demo-walkthrough.md`.
 
 ## Interactive trajectory viewer
 

@@ -39,6 +39,7 @@ public final class BehaviorDemo {
     private static final Path EXAMPLES = Path.of("../examples/behavior");
     private static final Path CHART_EXAMPLES = Path.of("../examples/visualization");
     private static final Path WORKBENCH = Path.of("workbench");
+    private static final Path DEMO_PROFILE = Path.of("../workbench/demo.txt");
     private static final Path FILES = Path.of("..").resolve(WORKBENCH).resolve("files");
     private static final Path MODELS = Path.of("..").resolve(WORKBENCH).resolve("models");
     private static final Path VISUALIZATIONS = Path.of("..").resolve(WORKBENCH).resolve("visualizations");
@@ -66,18 +67,20 @@ public final class BehaviorDemo {
         Map<String, String> defaults = Map.of(
                 "classify", Files.readString(EXAMPLES.resolve("classify.behavior")),
                 "repair", Files.readString(EXAMPLES.resolve("repair.behavior")));
+        DemoProfile profile = demoProfile();
         EObject unified = BehaviorRunner.loadUnified(corpus);
         List<JsonObject> runs = children(unified, "trajectories").stream().map(BehaviorDemo::describe).toList();
         Map<String, Object> inputs = Map.of("runs", runs, "unifiedFields", unifiedFields(unified.eClass()));
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
         String address = "127.0.0.1:" + server.getAddress().getPort();
-        server.createContext("/", exchange -> handle(exchange, corpus, page, defaults, inputs, address));
+        server.createContext("/", exchange -> handle(exchange, corpus, page, defaults, profile, inputs, address));
         server.start();
         System.out.println("Behavior demo: http://" + address + "/");
     }
 
     private static void handle(HttpExchange exchange, Path corpus, byte[] page,
-            Map<String, String> defaults, Map<String, Object> inputs, String address) throws IOException {
+            Map<String, String> defaults, DemoProfile profile, Map<String, Object> inputs, String address)
+            throws IOException {
         try {
             if (!address.equals(exchange.getRequestHeaders().getFirst("Host"))) {
                 respond(exchange, 403, Map.of("error", "Open the demo using http://" + address + "/"));
@@ -91,29 +94,60 @@ public final class BehaviorDemo {
                 send(exchange, 200, "text/javascript; charset=utf-8",
                         Files.readAllBytes(Path.of("../viewer/visualization.js")));
             } else if ("/api/examples".equals(path) && "GET".equals(method)) {
-                respond(exchange, 200, defaults);
+                respond(exchange, 200, profile == null ? defaults : Map.of());
             } else if ("/api/trajectories".equals(path) && "GET".equals(method)) {
                 respond(exchange, 200, inputs);
             } else if ("/api/files".equals(path) && "GET".equals(method)) {
                 Map<String, String> files = new LinkedHashMap<>();
-                addFiles(files, FILES, FILE_NAME);
-                for (String name : EXAMPLE_MAPPINGS) files.put(name, Files.readString(mappingFile(name)));
-                addFiles(files, FILES, MAPPING_NAME);
-                addFiles(files, CHART_EXAMPLES, CHART_NAME);
-                addFiles(files, VISUALIZATIONS, CHART_NAME);
+                if (profile == null) {
+                    addFiles(files, FILES, FILE_NAME);
+                    for (String name : EXAMPLE_MAPPINGS) files.put(name, Files.readString(mappingFile(name)));
+                    addFiles(files, FILES, MAPPING_NAME);
+                    addFiles(files, CHART_EXAMPLES, CHART_NAME);
+                    addFiles(files, VISUALIZATIONS, CHART_NAME);
+                } else {
+                    addListed(files, FILES, profile.rules(), FILE_NAME);
+                    addListed(files, FILES, profile.mappings(), MAPPING_NAME);
+                    addListed(files, VISUALIZATIONS, profile.visualizations(), CHART_NAME);
+                }
                 respond(exchange, 200, files);
             } else if ("/api/models".equals(path) && "GET".equals(method)) {
-                List<String> models = savedNames(MODELS, MODEL_NAME);
+                List<String> models = profile == null
+                        ? savedNames(MODELS, MODEL_NAME)
+                        : listedNames(MODELS, profile.models(), MODEL_NAME);
+                List<String> exports = profile == null
+                        ? savedNames(VISUALIZATIONS, EXPORT_NAME)
+                        : listedNames(VISUALIZATIONS, profile.exports(), EXPORT_NAME);
+                List<String> rules = profile == null
+                        ? savedNames(FILES, FILE_NAME)
+                        : listedNames(FILES, profile.rules(), FILE_NAME);
+                List<String> visualizations = profile == null
+                        ? savedNames(VISUALIZATIONS, CHART_NAME)
+                        : listedNames(VISUALIZATIONS, profile.visualizations(), CHART_NAME);
+                List<String> mappings = profile == null
+                        ? savedNames(FILES, MAPPING_NAME)
+                        : listedNames(FILES, profile.mappings(), MAPPING_NAME);
                 List<String> deletableModels = new ArrayList<>();
                 for (String name : models) {
                     if (!Files.isSameFile(corpus, MODELS.resolve(name))) deletableModels.add(name);
                 }
-                respond(exchange, 200, Map.of("corpus", corpus.getFileName().toString(), "models", models,
-                        "modelParents", savedModelParents(models),
-                        "deletableModels", deletableModels, "exports", savedNames(VISUALIZATIONS, EXPORT_NAME),
-                        "savedRules", savedNames(FILES, FILE_NAME), "savedVisualizations", savedNames(VISUALIZATIONS, CHART_NAME),
-                        "savedMappings", savedNames(FILES, MAPPING_NAME), "exampleMappings", EXAMPLE_MAPPINGS,
-                        "exampleVisualizations", savedNames(CHART_EXAMPLES, CHART_NAME)));
+                Map<String, Object> artifacts = new LinkedHashMap<>();
+                artifacts.put("corpus", corpus.getFileName().toString());
+                artifacts.put("models", models);
+                artifacts.put("modelParents", savedModelParents(models));
+                artifacts.put("deletableModels", deletableModels);
+                artifacts.put("exports", exports);
+                artifacts.put("savedRules", rules);
+                artifacts.put("savedVisualizations", visualizations);
+                artifacts.put("savedMappings", mappings);
+                artifacts.put("exampleMappings", profile == null ? EXAMPLE_MAPPINGS : Set.of());
+                artifacts.put("exampleVisualizations",
+                        profile == null ? savedNames(CHART_EXAMPLES, CHART_NAME) : List.of());
+                if (profile != null) {
+                    artifacts.put("demo", true);
+                    artifacts.put("startFile", profile.startFile());
+                }
+                respond(exchange, 200, artifacts);
             } else if ("/api/model".equals(path) && "GET".equals(method)) {
                 try {
                     String name = queryParameter(exchange, "name");
@@ -211,6 +245,73 @@ public final class BehaviorDemo {
                 && Files.isRegularFile(saved, LinkOption.NOFOLLOW_LINKS)) return saved;
         if (EXAMPLE_MAPPINGS.contains(name)) return EXAMPLES.resolve(name);
         throw new IllegalArgumentException("Mapping " + name + " was not found. Save it in the workbench first.");
+    }
+
+    private record DemoProfile(Set<String> rules, Set<String> mappings, Set<String> visualizations,
+            Set<String> models, Set<String> exports, String startFile) {}
+
+    private static DemoProfile demoProfile() throws IOException {
+        if (!Files.isRegularFile(DEMO_PROFILE, LinkOption.NOFOLLOW_LINKS)) return null;
+        Set<String> rules = new LinkedHashSet<>();
+        Set<String> mappings = new LinkedHashSet<>();
+        Set<String> visualizations = new LinkedHashSet<>();
+        Set<String> models = new LinkedHashSet<>();
+        Set<String> exports = new LinkedHashSet<>();
+        String start = null;
+        for (String raw : Files.readAllLines(DEMO_PROFILE)) {
+            String line = raw.strip();
+            if (line.isEmpty() || line.startsWith("#")) continue;
+            if (line.startsWith("open:")) {
+                start = Path.of(line.substring("open:".length()).strip()).getFileName().toString();
+                continue;
+            }
+            Path entry = Path.of(line);
+            if (entry.isAbsolute() || entry.getNameCount() != 2) {
+                throw new IllegalArgumentException("Demo profile paths must be workbench/<folder>/<file>: " + line);
+            }
+            String folder = entry.getName(0).toString();
+            String name = entry.getFileName().toString();
+            switch (folder) {
+                case "files" -> {
+                    if (FILE_NAME.matcher(name).matches()) rules.add(name);
+                    else if (MAPPING_NAME.matcher(name).matches()) mappings.add(name);
+                    else throw new IllegalArgumentException("Unsupported demo rule or mapping: " + line);
+                }
+                case "models" -> {
+                    if (!MODEL_NAME.matcher(name).matches()) throw new IllegalArgumentException("Invalid demo model: " + line);
+                    models.add(name);
+                }
+                case "visualizations" -> {
+                    if (CHART_NAME.matcher(name).matches()) visualizations.add(name);
+                    else if (EXPORT_NAME.matcher(name).matches()) exports.add(name);
+                    else throw new IllegalArgumentException("Invalid demo visualization: " + line);
+                }
+                default -> throw new IllegalArgumentException("Unknown demo folder: " + line);
+            }
+        }
+        if (start == null && !rules.isEmpty()) start = rules.iterator().next();
+        if (start == null || !rules.contains(start)) {
+            throw new IllegalArgumentException("Demo profile must open a listed .behavior file.");
+        }
+        return new DemoProfile(rules, mappings, visualizations, models, exports, start);
+    }
+
+    private static void addListed(Map<String, String> saved, Path directory, Set<String> names, Pattern pattern)
+            throws IOException {
+        if (!Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) return;
+        for (String name : names) {
+            if (!pattern.matcher(name).matches()) continue;
+            Path file = directory.resolve(name);
+            if (Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) saved.put(name, Files.readString(file));
+        }
+    }
+
+    private static List<String> listedNames(Path directory, Set<String> names, Pattern pattern) throws IOException {
+        if (!Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) return List.of();
+        return names.stream()
+                .filter(name -> pattern.matcher(name).matches())
+                .filter(name -> Files.isRegularFile(directory.resolve(name), LinkOption.NOFOLLOW_LINKS))
+                .sorted().toList();
     }
 
     private static void addFiles(Map<String, String> saved, Path directory, Pattern pattern) throws IOException {

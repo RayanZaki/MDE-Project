@@ -585,6 +585,8 @@ let trajectories = [];
 const trajectoriesByAgent = new Map();
 let unifiedFields = {};
 let currentFile = "classify.behavior";
+let startFile = "classify.behavior";
+let demoProfile = false;
 let visualizationRequest = 0;
 const newFiles = {
   rule: {title: "New transformation", extension: ".behavior", placeholder: "localization.behavior"},
@@ -1100,7 +1102,7 @@ async function deleteFile(event) {
       }
       delete editorPositions[name];
       if (name === currentFile) {
-        setFile(result.example === undefined ? "classify.behavior" : name);
+        setFile(result.example === undefined ? startFile : name);
         delete editorPositions[name];
       }
     }
@@ -1958,9 +1960,15 @@ Promise.all([request("/api/examples"), request("/api/trajectories"), request("/a
     for (const run of runs) group.append(new Option(run.task + " · " + run.runId, run.runId));
     picker.append(group);
   }
-  const files = {"classify.behavior": examples.classify, "repair.behavior": examples.repair, ...savedFiles};
-  for (const name of ["classify.behavior", "repair.behavior", ...artifacts.exampleMappings, ...artifacts.exampleVisualizations]) {
-    bundledSources.add(name);
+  demoProfile = Boolean(artifacts.demo);
+  startFile = artifacts.startFile ?? startFile;
+  const files = demoProfile
+    ? {...savedFiles}
+    : {"classify.behavior": examples.classify, "repair.behavior": examples.repair, ...savedFiles};
+  if (!demoProfile) {
+    for (const name of ["classify.behavior", "repair.behavior", ...artifacts.exampleMappings, ...artifacts.exampleVisualizations]) {
+      bundledSources.add(name);
+    }
   }
   for (const name of [...artifacts.savedRules, ...artifacts.savedMappings, ...artifacts.savedVisualizations]) {
     savedSources.add(name);
@@ -1972,7 +1980,7 @@ Promise.all([request("/api/examples"), request("/api/trajectories"), request("/a
   for (const name of artifacts.exports) savedExports.add(name);
   renderExplorer();
   initialized = true;
-  setFile("classify.behavior");
+  setFile(startFile);
   editor.disabled = false;
   for (const id of ["reset", "new-file", "new-mapping", "new-visualization", "open-file", "save-file"]) $(id).disabled = false;
   if (!trajectories.length) feedback("The current corpus has no trajectories.");
