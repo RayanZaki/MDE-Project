@@ -6,37 +6,40 @@
 // phases.behavior.
 transform from behavioral "tool-phases" {
 
-    // Validation: run the test suite, a test script, or a reproduction script.
+    // Verify: run the test suite, a test script, or a reproduction script.
     rule validationCommand {
         match Unclassified as action;
         where action.command matches "(cd [^;&]+&&[ ]*)?((python3?[ ]+-m[ ]+)?(pytest|unittest)(?![ ]+--(version|help)([ ]|$))|python3?[ ]+[^ ]+[.]py)([ ].*)?";
-        emit "V" {
+        emit "Verify" {
             tool := action.tool;
+            observation := action.observation;
             command := action.command;
             file := action.file;
             outcome := action.outcome;
         }
     }
 
-    // Patching: write to the workspace from the shell.
+    // Patch: write to the workspace from the shell.
     rule patchCommand {
         match Unclassified as action;
         where action.command matches "(cd [^;&]+&&[ ]*)?(rm|mkdir|mv|cp|tee|patch|sed[ ]+-i|git[ ]+apply)([ ].*)?";
-        emit "P" {
+        emit "Patch" {
             tool := action.tool;
+            obesrvation := action.observation;
             command := action.command;
             file := action.file;
             outcome := action.outcome;
         }
     }
 
-    // Localization: inspect or search from the shell.
+    // Localize: inspect or search from the shell.
     rule inspectCommand {
         match Unclassified as action;
         where action.command matches "(cd [^;&]+&&[ ]*)?(ls|cat|head|tail|grep|rg|find|sed[ ]+-n|awk|wc|pwd|tree|git[ ]+(diff|log|status|show|blame))([ ].*)?";
-        emit "L" {
+        emit "Localize" {
             tool := action.tool;
             command := action.command;
+            obesrvation := action.observation;
             file := action.file;
             outcome := action.outcome;
         }

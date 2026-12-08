@@ -6,7 +6,7 @@ transform from behavioral "command-phases" {
 
     rule generalPhase {
         match Unclassified as action;
-        emit "G" {
+        emit "General" {
             tool := action.tool;
             command := action.command;
             file := action.file;

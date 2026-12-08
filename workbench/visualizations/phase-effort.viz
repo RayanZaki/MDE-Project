@@ -6,5 +6,5 @@ visualize PhaseEffort from behavioral "phases" {
     x := kind;
     y := mean();
     series := trajectory.agent.family;
-    where kind matches "[LPVG]";
+    where kind matches "(Localize|Patch|Verify|General)";
 }

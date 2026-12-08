@@ -155,6 +155,8 @@ remains reachable by opening its producing rule. The footer shows the step and r
 The Explorer is filtered by `workbench/demo.txt`, which lists only the demo artifacts. Remove that
 file to return to the unfiltered listing, including the bundled examples. The files moved out of the
 demo workbench are in `archive/workbench-non-demo/`.
+Use **Dark mode** in the header to switch the whole workbench to a dark theme; the choice is saved
+in the browser. The workbench starts in light mode on a first visit.
 The model viewer creates one lane per step kind present in the
 selected trajectory and places markers at their original step positions. Click a marker to open
 its fields and source evidence in the left drawer. Close it with **Close**, Escape, or a click
@@ -280,10 +282,11 @@ remaining chart and integration work.
 
 `docs/graphectory-demo.md` applies the behavioral DSL and the visualization compiler to the
 process-centric analyses of Liu et al., *Process-Centric Analysis of Agentic Software Systems*
-(OOPSLA 2026). It maps actions to L/P/V/G phases through `workbench/files/phases.yaml`, adds
-sequence and observation-text inefficiency detectors, and compiles phase, effort, flow, timeline,
-and detector views. It also records where the paper's analyses exceed the current DSLs, most
-importantly context-sensitive phase mapping, structural edges, and per-trajectory graph metrics.
+(OOPSLA 2026). It maps actions to the Localize, Patch, Verify, and General phases through
+`workbench/files/phases.yaml`, adds sequence and observation-text inefficiency detectors, and
+compiles phase, effort, flow, timeline, and detector views. It also records where the paper's
+analyses exceed the current DSLs, most importantly context-sensitive phase mapping, structural
+edges, and per-trajectory graph metrics.
 
 Run the whole pipeline with:
 

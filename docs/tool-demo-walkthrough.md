@@ -64,13 +64,13 @@ Do not spend time touring the UI here.
 **Point at:**
 
 - `default: Unclassified`
-- the tool-name entries and their `L` / `P` / `V` / `G` values
+- the tool-name entries and their `Localize` / `Patch` / `Verify` / `General` values
 - the comments explaining why the context-sensitive rows are absent
 
 **Say:**
 
-> This is the only place the phase vocabulary lives. `open` is Localization, `edit` is Patching,
-> `python` is Validation, `think` is General. If we disagree with the table, we edit YAML and rerun;
+> This is the only place the phase vocabulary lives. `open` is Localize, `edit` is Patch,
+> `python` is Verify, `think` is General. If we disagree with the table, we edit YAML and rerun;
 > we do not change the DSL engine.
 >
 > The one limit is deliberate: command-pattern phases need regex rules, not this lookup, because a
@@ -102,11 +102,11 @@ emit lookup phases[action.tool] { ... }
 
 **Say:**
 
-> Stage two uses anchored command patterns to refine those cases: test commands become Validation,
-> workspace writes become Patching, inspection commands become Localization. Stage three claims what
+> Stage two uses anchored command patterns to refine those cases: test commands become Verify,
+> workspace writes become Patch, inspection commands become Localize. Stage three claims what
 > is left for General.
 >
-> The final model has all 440 actions: 196 Localization, 90 Patching, 111 Validation, 43 General.
+> The final model has all 440 actions: 196 Localize, 90 Patch, 111 Verify, 43 General.
 > The chain is explicit, and every stage remains inspectable.
 
 ## 1:45–2:20 — Click one step and show traceability
@@ -145,9 +145,9 @@ Close the drawer with Escape.
 > The same model also supports a temporal transition graph: four phase nodes and 16 distinct edges
 > over 428 adjacent transitions.
 >
-> The dominant behaviours are visible without custom code: 78 percent of moves out of Localization
-> stay in Localization, and 62 percent of moves out of Patching go to Validation. That is the
-> L → P → V hand-off the paper looks for.
+> The dominant behaviours are visible without custom code: 78 percent of moves out of Localize
+> stay in Localize, and 62 percent of moves out of Patch go to Verify. That is the
+> Localize → Patch → Verify hand-off the paper looks for.
 >
 > This is a reusable view type, not a one-off script.
 

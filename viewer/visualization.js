@@ -11,9 +11,19 @@ function seriesName(group) {
   return {SWE_AGENT: "SWE-agent", OPENHANDS: "OpenHands"}[group] ?? group;
 }
 
+function themeColors(dark, light) {
+  return document.documentElement.dataset.theme === "dark" ? dark : light;
+}
+
 function seriesColor(group, index) {
-  const palette = ["#6798e2", "#68a66d", "#be87d2", "#d9a36d", "#53b3b3"];
-  return {SWE_AGENT: "#316cc0", OPENHANDS: "#478b4a"}[group] ?? palette[index % palette.length];
+  const palette = themeColors(
+    ["#6798e2", "#68a66d", "#be87d2", "#d9a36d", "#53b3b3"],
+    ["#2f6fd0", "#2f8a5b", "#8a4fb0", "#b06a2c", "#2f8a8f"]
+  );
+  return themeColors(
+    {SWE_AGENT: "#316cc0", OPENHANDS: "#478b4a"},
+    {SWE_AGENT: "#2f6fd0", OPENHANDS: "#2f8a5b"}
+  )[group] ?? palette[index % palette.length];
 }
 
 // Render resolved VIR. The editor owns source navigation.
@@ -240,7 +250,10 @@ function renderModelDiagram(container, steps, ids, selected, inspect, {
   }
   grid.style.setProperty("--plot-min", (axisEnd * stepWidth + 24) + "px");
   const tracks = new Map();
-  const colors = ["#8095b1", "#3985ff", "#67b8bf", "#a966ff", "#e6ae65", "#d58bbc", "#a1b985"];
+  const colors = themeColors(
+    ["#8095b1", "#3985ff", "#67b8bf", "#a966ff", "#e6ae65", "#d58bbc", "#a1b985"],
+    ["#6f829b", "#2f6fd0", "#2f8a8f", "#7b4fc0", "#b06a2c", "#b0527a", "#6f8d3f"]
+  );
   for (const [index, kind] of kinds.entries()) {
     const label = element("span", kind || "(empty kind)", "behavior-lane");
     const track = element("div", null, "behavior-track");
@@ -450,7 +463,7 @@ function renderTransitionGraph(container, view, inspect) {
   const graphic = svg("svg", {viewBox: "0 0 720 500", role: "group", "aria-label": "Directed transition graph"});
   const arrow = svg("marker", {id: "transition-arrow", viewBox: "0 0 10 10", refX: 10, refY: 5,
     markerWidth: 10, markerHeight: 10, markerUnits: "userSpaceOnUse", orient: "auto"});
-  arrow.append(svg("path", {d: "M 0 0 L 10 5 L 0 10 Z", fill: "#aab9cd"}));
+  arrow.append(svg("path", {d: "M 0 0 L 10 5 L 0 10 Z", fill: themeColors("#aab9cd", "#7d8ea6")}));
   const defs = svg("defs", {});
   defs.append(arrow);
   graphic.append(defs);
@@ -465,9 +478,14 @@ function renderTransitionGraph(container, view, inspect) {
   const positions = new Map();
   const maximum = view.nodes.reduce((max, node) => Math.max(max, node.count), 1);
   const largestEdge = view.edges.reduce((max, edge) => Math.max(max, edge.count), 1);
-  const colors = {SEARCH: "#91a6c2", READ: "#92b2c7", EDIT: "#7cacfa",
-    TEST: "#ba9cf3", SUBMIT: "#76c89c"};
-  const secondary = ["#e2ae75", "#88b8a9", "#d490ae", "#a8b9de"];
+  const colors = themeColors(
+    {SEARCH: "#91a6c2", READ: "#92b2c7", EDIT: "#7cacfa", TEST: "#ba9cf3", SUBMIT: "#76c89c"},
+    {SEARCH: "#5f7591", READ: "#4f7f96", EDIT: "#2f6fd0", TEST: "#7b4fc0", SUBMIT: "#2f8a5b"}
+  );
+  const secondary = themeColors(
+    ["#e2ae75", "#88b8a9", "#d490ae", "#a8b9de"],
+    ["#b06a2c", "#3f8a78", "#b0527a", "#5d6fa8"]
+  );
   const total = view.nodes.length;
   // Leave room outside the ring for self-loops, even as the set of categories grows.
   const scale = Math.max(1, total / 12);

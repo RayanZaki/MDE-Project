@@ -1,10 +1,11 @@
 # Graphectory phase mapping for the unified action vocabulary.
 #
 # Phases follow Liu et al., "Process-Centric Analysis of Agentic Software Systems"
-# (OOPSLA 2026): L = Localization, P = Patching, V = Validation, G = General.
-# The authors' consensus table maps editor commands; the keys below are the
-# unified Action.tool values that this corpus actually contains, so the file is
-# the trace-vocabulary adaptation of that table, not a copy of it.
+# (OOPSLA 2026), which names the four phases Localization, Patching, Validation
+# and General. This workbench uses the readable labels Localize, Patch, Verify
+# and General. The authors' consensus table maps editor commands; the keys below
+# are the unified Action.tool values that this corpus actually contains, so the
+# file is the trace-vocabulary adaptation of that table, not a copy of it.
 #
 # Every entry has exactly one key: the tool name. Actions whose phase depends on
 # the command text (OpenHands funnels everything through execute_bash) keep the
@@ -12,11 +13,11 @@
 #
 # The authors' context-sensitive rows are intentionally absent because the DSL
 # has no trajectory-global state:
-#   edit/create/insert/sed/touch/redirection on a test file, before patching -> L
-#   the same commands on a test file, after patching                  -> V
-#   navigation on a test file, before patching                        -> L
-#   navigation on a test file, after patching                         -> V
-#   python/pytest before patching -> L, after patching -> V
+#   edit/create/insert/sed/touch/redirection on a test file, before patching -> Localize
+#   the same commands on a test file, after patching                       -> Verify
+#   navigation on a test file, before patching                             -> Localize
+#   navigation on a test file, after patching                              -> Verify
+#   python/pytest before patching -> Localize, after patching -> Verify
 # A rule can approximate the test-file predicate with `matches` on the command
 # or target path, but it cannot condition on earlier steps. Encoding the rows
 # needs trajectory-global state ("has a patch already happened?"), which no rule
@@ -24,38 +25,38 @@
 default: Unclassified
 
 entries:
-  # --- Localization: read or search the workspace, change nothing -----------
-  open: L                  # SWE-agent: show a file or directory
-  "open.gitignore": L      # SWE-agent: a tool name that kept its argument (docs/graphectory-demo.md)
-  goto: L                  # SWE-agent: move the viewport to a line
-  scroll_up: L             # SWE-agent: move the viewport
-  scroll_down: L
-  search_dir: L
-  search_file: L
-  find_file: L
-  ls: L
-  grep: L
-  str_replace_editor.view: L
+  # --- Localize: read or search the workspace, change nothing ---------------
+  open: Localize                  # SWE-agent: show a file or directory
+  "open.gitignore": Localize      # SWE-agent: a tool name that kept its argument (docs/graphectory-demo.md)
+  goto: Localize                  # SWE-agent: move the viewport to a line
+  scroll_up: Localize             # SWE-agent: move the viewport
+  scroll_down: Localize
+  search_dir: Localize
+  search_file: Localize
+  find_file: Localize
+  ls: Localize
+  grep: Localize
+  str_replace_editor.view: Localize
 
-  # --- Patching: change the workspace ---------------------------------------
-  edit: P                  # SWE-agent: line-ranged replacement
-  create: P                # SWE-agent: write a new file
-  rm: P                    # SWE-agent: delete a file
-  dvc: P                   # SWE-agent: dvc add/run writes stage files into the repo
-  str_replace_editor.create: P
-  str_replace_editor.str_replace: P
-  str_replace_editor.insert: P
-  str_replace_editor.undo_edit: P
+  # --- Patch: change the workspace ------------------------------------------
+  edit: Patch                     # SWE-agent: line-ranged replacement
+  create: Patch                   # SWE-agent: write a new file
+  rm: Patch                       # SWE-agent: delete a file
+  dvc: Patch                      # SWE-agent: dvc add/run writes stage files into the repo
+  str_replace_editor.create: Patch
+  str_replace_editor.str_replace: Patch
+  str_replace_editor.insert: Patch
+  str_replace_editor.undo_edit: Patch
 
-  # --- Validation: execute the project to check its state -------------------
-  python: V                # SWE-agent: every python call in this corpus runs a script
-  igseq: V                 # SWE-agent: runs the project's own CLI
-  bash: V                  # SWE-agent: the two bash calls run the dvc pipeline
+  # --- Verify: execute the project to check its state -----------------------
+  python: Verify                  # SWE-agent: every python call in this corpus runs a script
+  igseq: Verify                   # SWE-agent: runs the project's own CLI
+  bash: Verify                    # SWE-agent: the two bash calls run the dvc pipeline
 
   # --- General: neither reads, writes, nor checks ---------------------------
-  think: G
-  submit: G
-  finish: G
-  task_tracker: G
-  pip: G                   # dependency setup is not a code change or a check
-  cd: G
+  think: General
+  submit: General
+  finish: General
+  task_tracker: General
+  pip: General                    # dependency setup is not a code change or a check
+  cd: General

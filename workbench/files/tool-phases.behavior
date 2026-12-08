@@ -3,8 +3,15 @@
 // ("Unclassified"), which command-phases.behavior refines from the command text
 // and phases.behavior finally claims for the General phase.
 transform from unified {
-    select Action;
+    select Action, Observation;
     import phases from "phases.yaml";
+    
+    rule keepObservations {
+        match Observation as obs;
+        emit IBS {
+            content := obs.content;
+        }    
+    }
 
     rule toolPhase {
         match Action as action;

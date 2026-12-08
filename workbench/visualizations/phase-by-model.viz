@@ -4,5 +4,5 @@ visualize PhaseByModel from behavioral "phases" {
     x := kind;
     y := count();
     series := trajectory.agent.modelName;
-    where kind matches "[LPVG]";
+    where kind matches "(Localize|Patch|Verify|General)";
 }

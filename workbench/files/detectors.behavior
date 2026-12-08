@@ -5,7 +5,7 @@ transform from behavioral "phases" {
 
     // Scroll: the agent moves the viewport instead of opening another region.
     rule scroll {
-        match L as view;
+        match Localize as view;
         where view.tool matches "(scroll_up|scroll_down|goto)";
         emit "Scroll" {
             tool := view.tool;
@@ -17,8 +17,8 @@ transform from behavioral "phases" {
     // Only OpenHands reports the target file, so this detector is blind for
     // SWE-agent views that carry no path.
     rule repeatedView {
-        match L as first -> L as second;
-        ignore G;
+        match Localize as first -> Localize as second;
+        ignore General;
         where first.file == second.file;
         emit "RepeatedView" {
             file := first.file;
@@ -28,7 +28,7 @@ transform from behavioral "phases" {
 
     // A validation step that failed, whatever the exit code was.
     rule failedValidation {
-        match V as check;
+        match Verify as check;
         where check.outcome matches "[1-9][0-9]*";
         emit "FailedValidation" {
             command := check.command;
@@ -39,8 +39,8 @@ transform from behavioral "phases" {
     // UnresolvedRetry: the same check is run again, still failing, and nothing
     // was patched in between.
     rule unresolvedRetry {
-        match V as first -> V as second;
-        ignore L, G;
+        match Verify as first -> Verify as second;
+        ignore Localize, General;
         where first.command == second.command and first.outcome matches "[1-9][0-9]*";
         emit "UnresolvedRetry" {
             command := first.command;
@@ -50,7 +50,7 @@ transform from behavioral "phases" {
 
     // BacktrackAfterFailure: a failed check is followed directly by an edit.
     rule backtrackAfterFailure {
-        match V as check -> P as patch;
+        match Verify as check -> Patch as patch;
         where check.outcome matches "[1-9][0-9]*";
         emit "BacktrackAfterFailure" {
             command := check.command;
@@ -61,7 +61,7 @@ transform from behavioral "phases" {
     // RetreatAfterFailure: a failed check sends the agent back to reading
     // instead of editing, the other half of "backtracks after failure".
     rule retreatAfterFailure {
-        match V as check -> L as look;
+        match Verify as check -> Localize as look;
         where check.outcome matches "[1-9][0-9]*";
         emit "RetreatAfterFailure" {
             command := check.command;

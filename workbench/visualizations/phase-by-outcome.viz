@@ -6,5 +6,5 @@ visualize PhaseByOutcome from behavioral "phases" {
     x := kind;
     y := count();
     series := trajectory.outcome.resolved;
-    where kind matches "[LPVG]";
+    where kind matches "(Localize|Patch|Verify|General)";
 }
