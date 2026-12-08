@@ -1,0 +1,10 @@
+// Observation-text detectors: edit failures and out-of-range reads.
+// StrNotFound and AmbiguousTarget are declared but have zero hits in this
+// corpus, so the compiler omits their rows.
+visualize FailureDetectors from behavioral "failures" {
+    stacked *;
+    x := kind;
+    y := count();
+    series := trajectory.agent.family;
+    where kind matches "(StrNotFound|AmbiguousTarget|InvalidRange|ToolError)";
+}

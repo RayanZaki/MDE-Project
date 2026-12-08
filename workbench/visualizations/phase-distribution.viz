@@ -1,0 +1,8 @@
+// Graphectory phase distribution per agent scaffold (paper: phase distribution).
+visualize PhaseDistribution from behavioral "phases" {
+    stacked *;
+    x := kind;
+    y := count();
+    series := trajectory.agent.family;
+    where kind matches "[LPVG]";
+}

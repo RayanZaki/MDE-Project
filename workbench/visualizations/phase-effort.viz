@@ -1,0 +1,10 @@
+// Steps per phase per trajectory (the paper's time per phase, measured in steps
+// because these traces carry no timestamps). Summing the four bars gives the
+// average trajectory length.
+visualize PhaseEffort from behavioral "phases" {
+    bar *;
+    x := kind;
+    y := mean();
+    series := trajectory.agent.family;
+    where kind matches "[LPVG]";
+}

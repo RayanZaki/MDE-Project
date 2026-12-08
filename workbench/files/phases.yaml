@@ -1,0 +1,59 @@
+# Graphectory phase mapping for the unified action vocabulary.
+#
+# Phases follow Liu et al., "Process-Centric Analysis of Agentic Software Systems"
+# (OOPSLA 2026): L = Localization, P = Patching, V = Validation, G = General.
+# The authors' consensus table maps editor commands; the keys below are the
+# unified Action.tool values that this corpus actually contains, so the file is
+# the trace-vocabulary adaptation of that table, not a copy of it.
+#
+# Every entry has exactly one key: the tool name. Actions whose phase depends on
+# the command text (OpenHands funnels everything through execute_bash) keep the
+# default marker and are refined in command-phases.behavior.
+#
+# The authors' context-sensitive rows are intentionally absent because the DSL
+# has no trajectory-global state:
+#   edit/create/insert/sed/touch/redirection on a test file, before patching -> L
+#   the same commands on a test file, after patching                  -> V
+#   navigation on a test file, before patching                        -> L
+#   navigation on a test file, after patching                         -> V
+#   python/pytest before patching -> L, after patching -> V
+# Encoding them needs "has a patch happened?" and "is this a test file?", which
+# no rule can ask. See docs/graphectory-demo.md section 7.
+default: Unclassified
+
+entries:
+  # --- Localization: read or search the workspace, change nothing -----------
+  open: L                  # SWE-agent: show a file or directory
+  "open.gitignore": L      # SWE-agent: a tool name that kept its argument (docs/graphectory-demo.md)
+  goto: L                  # SWE-agent: move the viewport to a line
+  scroll_up: L             # SWE-agent: move the viewport
+  scroll_down: L
+  search_dir: L
+  search_file: L
+  find_file: L
+  ls: L
+  grep: L
+  str_replace_editor.view: L
+
+  # --- Patching: change the workspace ---------------------------------------
+  edit: P                  # SWE-agent: line-ranged replacement
+  create: P                # SWE-agent: write a new file
+  rm: P                    # SWE-agent: delete a file
+  dvc: P                   # SWE-agent: dvc add/run writes stage files into the repo
+  str_replace_editor.create: P
+  str_replace_editor.str_replace: P
+  str_replace_editor.insert: P
+  str_replace_editor.undo_edit: P
+
+  # --- Validation: execute the project to check its state -------------------
+  python: V                # SWE-agent: every python call in this corpus runs a script
+  igseq: V                 # SWE-agent: runs the project's own CLI
+  bash: V                  # SWE-agent: the two bash calls run the dvc pipeline
+
+  # --- General: neither reads, writes, nor checks ---------------------------
+  think: G
+  submit: G
+  finish: G
+  task_tracker: G
+  pip: G                   # dependency setup is not a code change or a check
+  cd: G

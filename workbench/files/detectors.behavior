@@ -1,0 +1,71 @@
+// Graphectory inefficiency detectors that the DSL can express, plus the failure
+// events the strategy analysis needs. Read the phases produced by the three
+// phase stages; every rule below is one anti-pattern from the paper.
+transform from behavioral "phases" {
+
+    // Scroll: the agent moves the viewport instead of opening another region.
+    rule scroll {
+        match L as view;
+        where view.tool matches "(scroll_up|scroll_down|goto)";
+        emit "Scroll" {
+            tool := view.tool;
+            command := view.command;
+        }
+    }
+
+    // RepeatedView: the same file is opened again before anything changes it.
+    // Only OpenHands reports the target file, so this detector is blind for
+    // SWE-agent views that carry no path.
+    rule repeatedView {
+        match L as first -> L as second;
+        ignore G;
+        where first.file == second.file;
+        emit "RepeatedView" {
+            file := first.file;
+            command := second.command;
+        }
+    }
+
+    // A validation step that failed, whatever the exit code was.
+    rule failedValidation {
+        match V as check;
+        where check.outcome matches "[1-9][0-9]*";
+        emit "FailedValidation" {
+            command := check.command;
+            outcome := check.outcome;
+        }
+    }
+
+    // UnresolvedRetry: the same check is run again, still failing, and nothing
+    // was patched in between.
+    rule unresolvedRetry {
+        match V as first -> V as second;
+        ignore L, G;
+        where first.command == second.command and first.outcome matches "[1-9][0-9]*";
+        emit "UnresolvedRetry" {
+            command := first.command;
+            outcome := second.outcome;
+        }
+    }
+
+    // BacktrackAfterFailure: a failed check is followed directly by an edit.
+    rule backtrackAfterFailure {
+        match V as check -> P as patch;
+        where check.outcome matches "[1-9][0-9]*";
+        emit "BacktrackAfterFailure" {
+            command := check.command;
+            file := patch.file;
+        }
+    }
+
+    // RetreatAfterFailure: a failed check sends the agent back to reading
+    // instead of editing, the other half of "backtracks after failure".
+    rule retreatAfterFailure {
+        match V as check -> L as look;
+        where check.outcome matches "[1-9][0-9]*";
+        emit "RetreatAfterFailure" {
+            command := check.command;
+            file := look.file;
+        }
+    }
+}

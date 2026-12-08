@@ -12,14 +12,16 @@ The project compares trajectories from multiple coding agents on the same tasks 
   - `docs/IFT 6253 - Aut 2026.html` — course page
   - `docs/MDE Project Plan Coding Agent Trajectory DSL.md` — project plan
   - `docs/scope-note.md` — short project scope and non-goals
+  - `docs/graphectory-demo.md` — Graphectory reproduction demo, results, and DSL gaps
 - `eclipse/` — Eclipse workspace for the modeling toolchain
 - `examples/behavior/` — runnable behavioral transformations and YAML mappings
 - `examples/visualization/` — small `.viz` declarations for charts, timelines, and transition graphs
 - `eclipse/model/visualization.schema.json` — versioned JSON contract for compiled views
 - `viewer/` — workbench server, launchers, and generated offline HTML exports
   - `viewer/templates/` — editable HTML for the workbench, trajectory viewer, and replays
+  - `viewer/run-graphectory.mjs` — runs the Graphectory phase, detector, and chart pipeline
 - `output/` — generated corpora and models (ignored by Git)
-- `workbench/` — the default unified corpus, saved rules, and behavioral models
+- `workbench/` — the default unified corpus, saved rules, mappings, and behavioral models
 - `trajectory_sampling/` — dataset sampling, source data handling, and small fixtures
   - `trajectory_sampling/data/samples_tiny/` — kept in Git as the portable sample set
   - `trajectory_sampling/data/samples/` — ignored; contains full generated sample rows
@@ -143,8 +145,10 @@ The behavioral source reads `classify.xmi`. The `.xmi` suffix is optional. The w
 the rule filename for its output and looks up declared step kinds and fields by the saved model's
 filename stem.
 **Run transformation** saves the current rule and applies it to every trajectory in the declared input.
-Choose a trajectory, then switch between **Unified** and any saved model tab. The tabs include
-separate branches and chained transformations. The footer shows the step and rewrite counts.
+Choose a trajectory, then switch between **Unified** and the models that produced the one being
+previewed. The version tabs stay anchored to the open file, so selecting another tab does not
+shrink the set: you can move backwards and forwards through that file's lineage. Every saved model
+remains reachable by opening its producing rule. The footer shows the step and rewrite counts.
 The model viewer creates one lane per step kind present in the
 selected trajectory and places markers at their original step positions. Click a marker to open
 its fields and source evidence in the left drawer. Close it with **Close**, Escape, or a click
@@ -265,6 +269,24 @@ a changed source model makes the artifact stale. The JSON shape is defined by
 `VisualizationCompilerTest`, `SequenceCompilerTest`, and `TransitionCompilerTest` with JUnit
 from `eclipse/`. See the [visualization plan](docs/visualization-plan/README.md) for the
 remaining chart and integration work.
+
+## Graphectory reproduction demo
+
+`docs/graphectory-demo.md` applies the behavioral DSL and the visualization compiler to the
+process-centric analyses of Liu et al., *Process-Centric Analysis of Agentic Software Systems*
+(OOPSLA 2026). It maps actions to L/P/V/G phases through `workbench/files/phases.yaml`, adds
+sequence and observation-text inefficiency detectors, and compiles phase, effort, flow, timeline,
+and detector views. It also records where the paper's analyses exceed the current DSLs, most
+importantly context-sensitive phase mapping, structural edges, and per-trajectory graph metrics.
+
+Run the whole pipeline with:
+
+```bash
+npm run graphectory
+```
+
+This writes the behavioral models to `workbench/models/` and the compiled views to
+`output/graphectory/`; preview them with `npm run demo`. The demo does not change the DSL engine.
 
 ## Interactive trajectory viewer
 

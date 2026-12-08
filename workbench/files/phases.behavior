@@ -1,0 +1,16 @@
+// Stage 3 of the Graphectory reproduction: finish the partition. The DSL cannot
+// express "none of the patterns above", so stage 2 leaves the actions it could
+// not classify at the mapping default and this rule claims exactly those for the
+// General phase.
+transform from behavioral "command-phases" {
+
+    rule generalPhase {
+        match Unclassified as action;
+        emit "G" {
+            tool := action.tool;
+            command := action.command;
+            file := action.file;
+            outcome := action.outcome;
+        }
+    }
+}

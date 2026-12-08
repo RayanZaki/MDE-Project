@@ -576,6 +576,7 @@ const drafts = Object.create(null);
 const baselines = Object.create(null);
 const editorPositions = Object.create(null);
 const savedModels = new Set();
+const modelParents = new Map();
 const savedSources = new Set();
 const savedExports = new Set();
 const bundledSources = new Set();
@@ -1080,6 +1081,7 @@ async function deleteFile(event) {
     }) : {};
     if (kind === "model") {
       savedModels.delete(name);
+      modelParents.delete(name);
       visualizationRequest++;
       $("chart-content").replaceChildren();
       $("chart-export").disabled = true;
@@ -1116,9 +1118,33 @@ async function deleteFile(event) {
   }
 }
 
+function modelLineage(model) {
+  if (model === "unified" || model === "visualization") return ["unified"];
+  const lineage = [];
+  const seen = new Set();
+  for (let name = model; name !== "unified" && savedModels.has(name) && !seen.has(name); name = modelParents.get(name)) {
+    lineage.unshift(name);
+    seen.add(name);
+  }
+  return ["unified", ...lineage];
+}
+
+function visualizationInputModel() {
+  const source = sourceInput(editor.value);
+  if (source.model !== "behavioral" || !source.file) return "unified";
+  const name = /\.xmi$/i.test(source.file) ? source.file : source.file + ".xmi";
+  return savedModels.has(name) ? name : "unified";
+}
+
+function versionAnchorModel() {
+  if (isVisualization(currentFile) || modelView === "visualization") return visualizationInputModel();
+  if (isMapping(currentFile)) return "unified";
+  return defaultPreview();
+}
+
 function renderVersionTabs() {
   const bar = $("model-versions");
-  const versions = ["unified", ...[...savedModels].sort()];
+  const versions = modelLineage(versionAnchorModel());
   if (versions.length === bar.childElementCount && versions.every((name, index) => bar.children[index].dataset.model === name)) {
     return;
   }
@@ -1264,6 +1290,7 @@ function runHeading(run) {
 }
 
 function renderModel() {
+  renderVersionTabs();
   const chart = modelView === "visualization";
   $("chart-panel").hidden = !chart;
   $("trajectory-picker").hidden = chart && !$("timeline-mode").hidden && $("compare-timelines").checked;
@@ -1940,6 +1967,7 @@ Promise.all([request("/api/examples"), request("/api/trajectories"), request("/a
   }
   for (const [name, text] of Object.entries(files)) addFile(name, text);
   corpusName = artifacts.corpus;
+  for (const [name, parent] of Object.entries(artifacts.modelParents ?? {})) modelParents.set(name, parent);
   for (const name of artifacts.deletableModels) savedModels.add(name);
   for (const name of artifacts.exports) savedExports.add(name);
   renderExplorer();

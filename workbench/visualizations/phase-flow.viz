@@ -1,0 +1,4 @@
+// Graphectory temporal graph over phases: node visits and edge probabilities.
+visualize PhaseFlow from behavioral "phases" {
+    transitions * by kind;
+}

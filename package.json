@@ -2,6 +2,7 @@
   "name": "mde-trajectory-workbench",
   "private": true,
   "scripts": {
-    "demo": "node viewer/run-demo.mjs"
+    "demo": "node viewer/run-demo.mjs",
+    "graphectory": "node viewer/run-graphectory.mjs"
   }
 }

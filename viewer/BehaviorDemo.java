@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import mde.trajectory.behavior.VisualizationCompiler.Options;
 import mde.trajectory.behavior.behavior.Source;
@@ -50,6 +51,7 @@ public final class BehaviorDemo {
             Pattern.CASE_INSENSITIVE);
     private static final Pattern MODEL_NAME = Pattern.compile("[a-z0-9_-][a-z0-9_.-]{0,99}\\.xmi",
             Pattern.CASE_INSENSITIVE);
+    private static final Pattern MODEL_ORIGIN = Pattern.compile("<origin href=\"([^\"#]+)#");
     private static final Pattern EXPORT_NAME = Pattern.compile("[a-z0-9_-][a-z0-9_.-]{0,79}\\.vir\\.json",
             Pattern.CASE_INSENSITIVE);
     private static final int MAX_REQUEST_BYTES = 128 * 1024;
@@ -107,6 +109,7 @@ public final class BehaviorDemo {
                     if (!Files.isSameFile(corpus, MODELS.resolve(name))) deletableModels.add(name);
                 }
                 respond(exchange, 200, Map.of("corpus", corpus.getFileName().toString(), "models", models,
+                        "modelParents", savedModelParents(models),
                         "deletableModels", deletableModels, "exports", savedNames(VISUALIZATIONS, EXPORT_NAME),
                         "savedRules", savedNames(FILES, FILE_NAME), "savedVisualizations", savedNames(VISUALIZATIONS, CHART_NAME),
                         "savedMappings", savedNames(FILES, MAPPING_NAME), "exampleMappings", EXAMPLE_MAPPINGS,
@@ -231,6 +234,20 @@ public final class BehaviorDemo {
                     .filter(name -> pattern.matcher(name).matches())
                     .sorted().toList();
         }
+    }
+
+    /** Immediate model parent per saved model, read from the XMI's first origin reference. */
+    private static Map<String, String> savedModelParents(List<String> models) {
+        Map<String, String> parents = new LinkedHashMap<>();
+        for (String name : models) {
+            try {
+                Matcher origin = MODEL_ORIGIN.matcher(Files.readString(MODELS.resolve(name)));
+                if (origin.find()) parents.put(name, origin.group(1));
+            } catch (IOException ignored) {
+                // A model that cannot be read is already unreachable from the preview.
+            }
+        }
+        return parents;
     }
 
     private static Map<String, Object> deleteFile(Path corpus, Map<String, String> defaults, JsonObject request)

@@ -1,0 +1,8 @@
+// How the work splits across phases inside each agent scaffold.
+visualize PhaseShare from behavioral "phases" {
+    bar *;
+    x := kind;
+    y := share();
+    series := trajectory.agent.family;
+    where kind matches "[LPVG]";
+}

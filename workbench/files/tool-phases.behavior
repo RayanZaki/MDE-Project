@@ -1,0 +1,18 @@
+// Stage 1 of the Graphectory reproduction: attach a phase to every action from
+// the tool name alone. Unmapped tools keep the mapping file's default marker
+// ("Unclassified"), which command-phases.behavior refines from the command text
+// and phases.behavior finally claims for the General phase.
+transform from unified {
+    select Action;
+    import phases from "phases.yaml";
+
+    rule toolPhase {
+        match Action as action;
+        emit lookup phases[action.tool] {
+            tool := action.tool;
+            command := action.rawCommand;
+            file := action.targetPath;
+            outcome := action.observation.exitCode;
+        }
+    }
+}

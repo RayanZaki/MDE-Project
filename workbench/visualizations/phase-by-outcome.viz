@@ -1,0 +1,10 @@
+// Phase distribution of resolved versus unresolved runs. Compile with scope=all:
+// resolution is a per-trajectory fact, so the shared-task default would drop the
+// runs that disagree with their partner.
+visualize PhaseByOutcome from behavioral "phases" {
+    stacked *;
+    x := kind;
+    y := count();
+    series := trajectory.outcome.resolved;
+    where kind matches "[LPVG]";
+}

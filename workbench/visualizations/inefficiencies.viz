@@ -1,0 +1,8 @@
+// Sequence-based inefficiency detectors, one series per agent scaffold.
+visualize Inefficiencies from behavioral "detectors" {
+    stacked *;
+    x := kind;
+    y := count();
+    series := trajectory.agent.family;
+    where kind matches "(Scroll|RepeatedView|UnresolvedRetry|BacktrackAfterFailure)";
+}

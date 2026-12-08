@@ -31,6 +31,7 @@ When starting fresh, read in order:
   - `docs/research-questions.md` — main empirical questions and their overlap with prior work
   - `docs/behavior-model-design.md` — initial behavioral metamodel and model-building DSL semantics
   - `docs/visualization-plan/` — staged plan for the declarative visualization extension
+  - `docs/graphectory-demo.md` — Graphectory reproduction, its results, and the DSL gaps it exposes
 - `eclipse/` — EMF metamodels and raw-to-unified transformation
   - `mde.trajectory.behavior/` — Xtext behavioral DSL, visualization compiler, runners, and tests
   - `model/behavior.ecore` — behavioral sequence metamodel
@@ -55,6 +56,10 @@ install the YAML parser for Eclipse. Run `GenerateBehavior.mwe2` in the
 `BehaviorRunner` invocations in the README. Run `BehaviorRunnerTest` as JUnit from `eclipse/`.
 For the interactive demo, run `npm run demo` from the repository root and open
 `http://127.0.0.1:8765/`. The prerequisites and optional arguments are in the README.
+
+Graphectory demo: run `npm run graphectory` from the repository root to rebuild the five
+behavioral models in `workbench/models/` and compile the views into `output/graphectory/`.
+The pipeline and its artifacts are described in `docs/graphectory-demo.md`.
 
 Visualization compiler: from `eclipse/`, run `VisualizationRunner` with a `.viz`
 declaration, an input XMI, an output `.vir.json`, and optional `scope=`, `trajectory=`,
@@ -128,6 +133,8 @@ The structural unified model records actions and observations. Behavioral transf
 YAML lookups, overlapping sequence replacements, ordered match membership, and XMI provenance.
 The workbench previews grouped and stacked bars, histograms, line and scatter plots, timelines with
 repair overlays, and directed transition graphs. It exports evidence-linked VIR JSON with source fingerprints.
+The Graphectory reproduction demo covers phase mapping, transition, effort, timeline, and
+inefficiency views; its remaining gaps are listed in `docs/graphectory-demo.md`.
 Corpus comparison for the saved research questions is pending.
 
 ## Maintaining this file

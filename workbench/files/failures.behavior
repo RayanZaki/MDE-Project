@@ -1,0 +1,51 @@
+// Graphectory inefficiency detectors that need the observation text. They read
+// the unified corpus directly because the phase model keeps no tool output, and
+// they annotate edit/view failures that the sequence-based detectors cannot see.
+transform from unified {
+    select Action;
+
+    // StrNotFound: the editor could not find the text it was asked to replace.
+    rule stringNotFound {
+        match Action as action;
+        where action.observation.content matches "(?s).*(did not appear verbatim|No replacement was performed).*";
+        emit "StrNotFound" {
+            tool := action.tool;
+            command := action.rawCommand;
+            file := action.targetPath;
+        }
+    }
+
+    // AmbiguousTarget: the replacement text occurs more than once.
+    rule ambiguousTarget {
+        match Action as action;
+        where action.observation.content matches "(?s).*Multiple occurrences of old_str.*";
+        emit "AmbiguousTarget" {
+            tool := action.tool;
+            command := action.rawCommand;
+            file := action.targetPath;
+        }
+    }
+
+    // InvalidRange: a read asked for a line range past the end of the file, the
+    // closest this corpus gets to the paper's OverlyDeepZoom.
+    rule invalidRange {
+        match Action as action;
+        where action.observation.content matches "(?s)ERROR:.*Invalid .view_range. parameter.*";
+        emit "InvalidRange" {
+            tool := action.tool;
+            command := action.rawCommand;
+            file := action.targetPath;
+        }
+    }
+
+    // ToolError: the tool itself reported a failure in its output.
+    rule toolError {
+        match Action as action;
+        where action.observation.content matches "(?s).*(Traceback|command not found|No such file or directory|ERROR:).*";
+        emit "ToolError" {
+            tool := action.tool;
+            command := action.rawCommand;
+            file := action.targetPath;
+        }
+    }
+}

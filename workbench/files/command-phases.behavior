@@ -1,0 +1,44 @@
+// Stage 2 of the Graphectory reproduction: classify the actions that stage 1
+// left at the mapping default ("Action") by the command they run. Almost all of
+// them are OpenHands execute_bash calls, whose tool name says nothing about the
+// phase. Each rule is anchored on the first command word, so at most one rule
+// claims an action; whatever matches nothing keeps the marker and is finished by
+// phases.behavior.
+transform from behavioral "tool-phases" {
+
+    // Validation: run the test suite, a test script, or a reproduction script.
+    rule validationCommand {
+        match Unclassified as action;
+        where action.command matches "(cd [^;&]+&&[ ]*)?((python3?[ ]+-m[ ]+)?(pytest|unittest)(?![ ]+--(version|help)([ ]|$))|python3?[ ]+[^ ]+[.]py)([ ].*)?";
+        emit "V" {
+            tool := action.tool;
+            command := action.command;
+            file := action.file;
+            outcome := action.outcome;
+        }
+    }
+
+    // Patching: write to the workspace from the shell.
+    rule patchCommand {
+        match Unclassified as action;
+        where action.command matches "(cd [^;&]+&&[ ]*)?(rm|mkdir|mv|cp|tee|patch|sed[ ]+-i|git[ ]+apply)([ ].*)?";
+        emit "P" {
+            tool := action.tool;
+            command := action.command;
+            file := action.file;
+            outcome := action.outcome;
+        }
+    }
+
+    // Localization: inspect or search from the shell.
+    rule inspectCommand {
+        match Unclassified as action;
+        where action.command matches "(cd [^;&]+&&[ ]*)?(ls|cat|head|tail|grep|rg|find|sed[ ]+-n|awk|wc|pwd|tree|git[ ]+(diff|log|status|show|blame))([ ].*)?";
+        emit "L" {
+            tool := action.tool;
+            command := action.command;
+            file := action.file;
+            outcome := action.outcome;
+        }
+    }
+}
