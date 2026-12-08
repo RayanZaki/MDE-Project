@@ -141,11 +141,13 @@ the repository root and an optional port, for example `npm run demo -- workbench
 Open [the local workbench](http://127.0.0.1:8765/) while the application is running.
 Use **Explorer** to toggle the sidebar and select source files. Open saved XMI models from
 the preview tabs. Drag the corpus entry or a model tab into the editor to set the rule's input.
-Start a rule file with `transform from unified {` or `transform from behavioral "classify" {`.
-The behavioral source reads `classify.xmi`. The `.xmi` suffix is optional. The workbench uses
+Start a rule file with `transform from unified {` or `transform from behavioral "tool-phases" {`.
+The behavioral source reads `tool-phases.xmi`. The `.xmi` suffix is optional. The workbench uses
 the rule filename for its output and looks up declared step kinds and fields by the saved model's
 filename stem.
 **Run transformation** saves the current rule and applies it to every trajectory in the declared input.
+Click `corpus.xmi` in the Explorer to see the whole corpus grouped by task, with each run's agent,
+model, action count, and outcome; select a run to open its unified steps.
 Choose a trajectory, then switch between **Unified** and the models that produced the one being
 previewed. The version tabs stay anchored to the open file, so selecting another tab does not
 shrink the set: you can move backwards and forwards through that file's lineage. Every saved model

@@ -207,9 +207,11 @@ confounded with length, so these are descriptions, not tests.
 Each item is a limit of the current grammar or evaluator, not of the data.
 
 1. **Trajectory-global state → no context-sensitive phases.** A rule matches a
-   step window; nothing can ask "has a patch already happened", "is this a test
-   file", or "how many actions have I seen". This is the paper's central mapping
-   requirement and the largest gap in this reproduction.
+   step window; nothing can ask "has a patch already happened" or "how many
+   actions have I seen". The test-file part of the paper's rule can be
+   approximated with `matches` on the command or target path, but the before/after
+   condition cannot. This is the paper's central mapping requirement and the
+   largest gap in this reproduction.
 2. **`FieldPath` cannot traverse to-many references.** `action.arguments` is a
    list of `Argument{name,value}`, so `old_str`/`new_str` and `view_range` are
    unreachable. That blocks NoEffectEdit, real Scroll/ZoomOut detection on

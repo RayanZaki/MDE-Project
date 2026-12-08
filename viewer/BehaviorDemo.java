@@ -599,10 +599,15 @@ public final class BehaviorDemo {
         EObject task = (EObject) property(trajectory, "task");
         EObject agent = (EObject) property(trajectory, "agent");
         EObject outcome = (EObject) property(trajectory, "outcome");
+        List<EObject> steps = children(trajectory, "steps");
         JsonObject run = new JsonObject();
         run.addProperty("task", display(property(task, "instanceId")));
         run.addProperty("runId", display(property(trajectory, "runId")));
         run.addProperty("agent", display(property(agent, "family")));
+        run.addProperty("model", display(property(agent, "modelName")));
+        run.addProperty("steps", steps.size());
+        run.addProperty("actions", steps.stream()
+                .filter(step -> "Action".equals(step.eClass().getName())).count());
         if (property(outcome, "resolved") instanceof Boolean resolved) {
             run.addProperty("resolved", resolved);
         }

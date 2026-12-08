@@ -203,6 +203,31 @@ select { width: 100%; padding: 6px 9px; border: 1px solid var(--line); border-ra
 }
 .model-stats:empty { display: none; }
 .sequence { flex: 1; min-height: 0; padding: 14px 16px; overflow: auto; }
+.corpus-view { display: grid; align-content: start; gap: 16px; }
+.corpus-overview-header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px; }
+.corpus-overview-header h2 { font-size: 20px; line-height: 1.2; }
+.corpus-overview-header p { color: var(--muted); font-size: 13px; }
+.corpus-kicker { color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.corpus-summary { display: flex; flex-wrap: wrap; gap: 7px; }
+.corpus-stat { padding: 4px 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--muted); font-size: 12px; }
+.corpus-stat strong { color: var(--ink); }
+.corpus-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; }
+.corpus-task { border: 1px solid var(--line); border-radius: 8px; background: var(--paper); overflow: hidden; }
+.corpus-task > header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.corpus-task h3 { font-size: 13px; overflow-wrap: anywhere; }
+.corpus-task > header span { flex: none; color: var(--muted); font-size: 12px; }
+.corpus-runs { display: grid; gap: 6px; padding: 7px; }
+.corpus-run {
+  display: grid; gap: 3px; width: 100%; padding: 8px 9px; border: 1px solid var(--line);
+  border-radius: 6px; background: var(--surface); color: var(--ink); text-align: left;
+}
+.corpus-run:hover { border-color: var(--accent); background: var(--selected); }
+.corpus-run-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.corpus-run-top strong { font-size: 13px; }
+.corpus-run-model { overflow: hidden; color: var(--muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.corpus-run-stats { color: var(--muted); font-size: 12px; }
+.corpus-run .run-outcome { flex: none; padding: 0 6px; font-size: 11px; }
+.corpus-hint { color: var(--muted); font-size: 12px; }
 .origin { background: var(--paper); border: 1px solid var(--line); border-radius: 5px; padding: 3px 7px; color: var(--ink); text-align: left; overflow-wrap: anywhere; }
 .origin:hover { background: var(--selected); border-color: var(--accent); }
 .detail { flex: 1; min-height: 0; padding: 13px 16px; overflow: auto; overscroll-behavior: contain; }
@@ -606,6 +631,7 @@ let pendingWrites = 0;
 let deletion;
 let data;
 let modelView = "unified";
+let corpusOverview = false;
 let selected;
 let selectedRun;
 let evidenceTrigger;
@@ -1063,7 +1089,7 @@ function renderExplorer() {
       return saved || !bundledSources.has(name) ? withDelete(entry, kind, name, saved) : entry;
     }));
   }
-  $("explorer-corpus").replaceChildren(explorerEntry("corpus", corpusName, () => void loadModels("unified")));
+  $("explorer-corpus").replaceChildren(explorerEntry("corpus", corpusName, () => showCorpus()));
   renderVersionTabs();
   updateExplorerSelection();
 }
@@ -1250,6 +1276,7 @@ async function loadModels(view = modelView) {
     return;
   }
   const trajectory = $("trajectory").value;
+  corpusOverview = false;
   inputModel = undefined;
   previewModel = undefined;
   previewError = undefined;
@@ -1280,15 +1307,93 @@ function stepLabel(step) {
   return step.fields.outcome ? step.kind + "(" + step.fields.outcome + ")" : step.kind;
 }
 
-function runHeading(run) {
+function outcomeBadge(run) {
   const agent = seriesName(run.agent);
   const result = run.resolved == null ? "unknown" : run.resolved ? "succeeded" : "failed";
   const badge = element("span", result === "unknown" ? "Task result unknown" : "Task " + result, "run-outcome");
   badge.dataset.result = result;
   badge.title = "Benchmark result for " + agent;
+  return badge;
+}
+
+function runHeading(run) {
   const heading = element("div", null, "behavior-run-heading");
-  heading.append(element("h3", agent), badge);
+  heading.append(element("h3", seriesName(run.agent)), outcomeBadge(run));
   return heading;
+}
+
+function showCorpus() {
+  corpusOverview = true;
+  showModel("unified");
+}
+
+function openUnifiedRun(runId) {
+  $("trajectory").value = runId;
+  void loadModels("unified");
+}
+
+function renderCorpusOverview() {
+  const sequence = $("sequence");
+  sequence.classList.remove("behavior-diagram");
+  sequence.classList.add("corpus-view");
+  sequence.replaceChildren();
+  data = undefined;
+  $("stats").textContent = "";
+
+  const runs = trajectories.slice().sort((left, right) =>
+    left.task.localeCompare(right.task) || seriesName(left.agent).localeCompare(seriesName(right.agent)));
+  if (!runs.length) {
+    sequence.append(element("p", "The corpus contains no trajectories.", "empty"));
+    return;
+  }
+  const tasks = [...new Set(runs.map(run => run.task))];
+  const actions = runs.reduce((sum, run) => sum + (run.actions ?? 0), 0);
+  const resolved = runs.filter(run => run.resolved === true).length;
+
+  const header = element("header", null, "corpus-overview-header");
+  const title = element("div");
+  title.append(element("p", "Unified corpus", "corpus-kicker"));
+  header.append(title, element("p", "Select a run to open its unified trajectory.", "corpus-hint"));
+
+  const summary = element("div", null, "corpus-summary");
+  for (const [label, value] of [
+    ["Trajectories", runs.length],
+    ["Tasks", tasks.length],
+    ["Actions", actions],
+    ["Resolved", resolved + " / " + runs.length]
+  ]) {
+    const stat = element("span", null, "corpus-stat");
+    stat.append(element("strong", String(value)), " " + label);
+    summary.append(stat);
+  }
+
+  const grid = element("div", null, "corpus-grid");
+  for (const task of tasks) {
+    const taskRuns = runs.filter(run => run.task === task);
+    const section = element("section", null, "corpus-task");
+    const sectionHeader = element("header");
+    sectionHeader.append(element("h3", task), element("span", taskRuns.length + " runs"));
+    const list = element("div", null, "corpus-runs");
+    for (const run of taskRuns) {
+      const button = element("button", null, "corpus-run");
+      button.type = "button";
+      button.title = run.runId;
+      button.setAttribute("aria-label",
+        "Open " + seriesName(run.agent) + " run for " + run.task + ", " + run.actions + " actions");
+      const top = element("div", null, "corpus-run-top");
+      top.append(element("strong", seriesName(run.agent)), outcomeBadge(run));
+      button.append(
+        top,
+        element("span", run.model || "model unavailable", "corpus-run-model"),
+        element("span", run.actions + " actions · " + run.steps + " steps", "corpus-run-stats")
+      );
+      button.addEventListener("click", () => openUnifiedRun(run.runId));
+      list.append(button);
+    }
+    section.append(sectionHeader, list);
+    grid.append(section);
+  }
+  sequence.append(header, summary, grid);
 }
 
 function renderModel() {
@@ -1310,12 +1415,21 @@ function renderModel() {
   }
   $("model-comparison-control").hidden = true;
   $("comparison-run-picker").hidden = true;
-  if (chart) return;
+  if (chart) {
+    corpusOverview = false;
+    return;
+  }
+  if (corpusOverview) {
+    $("trajectory-picker").hidden = true;
+    renderCorpusOverview();
+    return;
+  }
   data = previewModel;
   const stage = data ? data.models.length - 1 : -1;
   const ids = data?.models[stage] ?? [];
   const sequence = $("sequence");
   const diagram = stage >= 0;
+  sequence.classList.remove("corpus-view");
   sequence.classList.toggle("behavior-diagram", diagram);
   sequence.replaceChildren();
   const rewritten = ids.filter(id => data.steps[id].rule).length;

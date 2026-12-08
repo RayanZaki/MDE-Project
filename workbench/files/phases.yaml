@@ -17,8 +17,10 @@
 #   navigation on a test file, before patching                        -> L
 #   navigation on a test file, after patching                         -> V
 #   python/pytest before patching -> L, after patching -> V
-# Encoding them needs "has a patch happened?" and "is this a test file?", which
-# no rule can ask. See docs/graphectory-demo.md section 7.
+# A rule can approximate the test-file predicate with `matches` on the command
+# or target path, but it cannot condition on earlier steps. Encoding the rows
+# needs trajectory-global state ("has a patch already happened?"), which no rule
+# can ask. See docs/graphectory-demo.md section 7.
 default: Unclassified
 
 entries:
