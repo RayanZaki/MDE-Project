@@ -30,7 +30,17 @@ button:disabled { cursor: wait; opacity: .6; }
 .masthead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 14px; color: #edf2fa; background: var(--chrome); border-bottom: 1px solid var(--code-line); }
 h1, h2, h3, p { margin: 0; }
 h1 { font-size: 15px; font-weight: 650; }
-.masthead-start { display: flex; align-items: center; gap: 12px; }
+.masthead-start { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.file-nav { position: relative; }
+#file-menu[aria-expanded=true] { color: #edf2fa; background: #303e56; }
+.file-menu-items {
+  position: absolute; z-index: 5; inset: calc(100% + 4px) auto auto 0; min-width: 182px;
+  display: grid; padding: 4px; border: 1px solid var(--code-line); border-radius: 6px;
+  background: var(--chrome); box-shadow: 0 7px 18px #0a121d66;
+}
+.file-menu-items button { text-align: left; padding: 5px 10px; white-space: nowrap; }
+.file-menu-items button:disabled { cursor: default; }
+.file-menu-items button + hr { margin: 4px 5px; border: 0; border-top: 1px solid var(--code-line); }
 .masthead .quiet, .explorer .quiet { color: var(--code-muted); }
 .masthead .quiet:hover, .explorer .quiet:hover { color: #edf2fa; background: #303e56; }
 .workspace { display: grid; grid-template-columns: clamp(168px, 16vw, 235px) minmax(0, 1fr); min-height: 0; }
@@ -45,6 +55,7 @@ h1 { font-size: 15px; font-weight: 650; }
   min-width: 0;
   min-height: 0;
 }
+.work-area.mapping-editor { grid-template-columns: minmax(0, 1fr); }
 .splitter {
   display: grid; place-items: center; cursor: col-resize; touch-action: none;
   background: var(--code-line); position: relative;
@@ -57,7 +68,6 @@ h1 { font-size: 15px; font-weight: 650; }
 .work-area[data-resizing], .work-area[data-resizing] * { cursor: col-resize; user-select: none; }
 .explorer { min-width: 0; overflow: auto; color: #edf2fa; background: var(--chrome); border-right: 1px solid var(--code-line); }
 .explorer h2 { font-size: 13px; padding: 10px 12px 4px; }
-.explorer-actions { display: flex; flex-wrap: wrap; padding: 0 5px 5px; border-bottom: 1px solid var(--code-line); }
 .explorer details { padding: 4px 0; }
 .explorer summary { cursor: pointer; padding: 4px 12px; font-size: 13px; font-weight: 650; }
 .explorer summary:focus-visible, .explorer-entry:focus-visible { outline-offset: -2px; }
@@ -71,7 +81,7 @@ h1 { font-size: 15px; font-weight: 650; }
   content: ""; width: 9px; height: 12px; flex: none; border: 1px solid #96e2d1;
   border-radius: 1px; background: linear-gradient(#96e2d1, #96e2d1) center 4px / 5px 1px no-repeat;
 }
-.explorer-entry[data-kind="model"]::before, .explorer-entry[data-kind="corpus"]::before {
+.explorer-entry[data-kind="corpus"]::before {
   width: 11px; height: 9px; border-color: #9ecbff; background: none; box-shadow: 0 2px #9ecbff;
 }
 .explorer-entry[draggable="true"] { cursor: grab; }
@@ -81,12 +91,9 @@ h1 { font-size: 15px; font-weight: 650; }
 .explorer-row .explorer-entry { min-width: 0; }
 .explorer-delete { margin-right: 5px; padding: 2px 6px; border: 0; border-radius: 4px; color: #b4c1d6; background: transparent; font-size: 17px; line-height: 1; }
 .explorer-delete:hover, .explorer-delete:focus-visible { color: #ffd1ce; background: #54353d; }
-.explorer-export { cursor: default; }
-.explorer-export:hover { background: transparent; }
-.explorer-empty { color: var(--code-muted); font-size: 12px; padding: 3px 10px 3px 27px; }
 .panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--surface); }
 .editor-panel { background: var(--code); }
-.model-panel {
+.model-panel, #step-evidence {
   color-scheme: dark;
   --paper: #202c3e;
   --surface: #1b2637;
@@ -99,7 +106,7 @@ h1 { font-size: 15px; font-weight: 650; }
   color: var(--ink);
   background: var(--surface);
 }
-.model-panel :focus-visible { outline-color: var(--accent); outline-offset: -2px; }
+.model-panel :focus-visible, #step-evidence :focus-visible { outline-color: var(--accent); outline-offset: -2px; }
 .viewer-nav {
   display: flex; flex-wrap: wrap; align-items: stretch; gap: 2px;
   padding: 0 12px; background: var(--paper); border-bottom: 1px solid var(--line);
@@ -108,23 +115,43 @@ h1 { font-size: 15px; font-weight: 650; }
   border: 0; border-bottom: 2px solid transparent; padding: 10px 8px 8px;
   background: transparent; color: var(--muted); font-size: 13px;
 }
+.model-versions {
+  display: flex; flex: 1 1 0; min-width: 0; gap: 2px; overflow-x: auto;
+}
+.model-versions button { flex: none; white-space: nowrap; }
+.viewer-nav .preview-size { margin-inline-start: auto; }
+body:has(#model-panel[data-fullscreen]) { overflow: hidden; }
+body:has(#model-panel[data-fullscreen]) :is(.masthead, .explorer, .editor-panel, .splitter) { visibility: hidden; }
+#model-panel[data-fullscreen] { position: fixed; inset: 0; z-index: 10; }
 .viewer-nav button:hover { color: var(--ink); background: var(--surface); }
 .viewer-nav button[aria-pressed="true"] { border-bottom-color: var(--accent); color: var(--ink); font-weight: 650; }
 .viewer-context { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
-.viewer-context:has(.viewer-file[hidden]):has(.picker[hidden]) { display: none; }
-.viewer-file { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
-.viewer-file h2 { font-size: 14px; overflow-wrap: anywhere; }
-.viewer-file .meta:empty { display: none; }
+.viewer-context:has(#trajectory-picker[hidden]) { display: none; }
+.run-outcome {
+  display: inline-block; padding: 1px 7px; border: 1px solid var(--line); border-radius: 5px;
+  color: var(--muted); background: var(--paper); font-size: 12px; font-weight: 650;
+}
+.run-outcome[data-result=succeeded] { color: #b1edc8; border-color: #35664e; background: #18372d; }
+.run-outcome[data-result=failed] { color: #ffb9b9; border-color: #7a4653; background: #402730; }
 .quiet { border: 0; border-radius: 4px; padding: 4px 8px; background: transparent; color: var(--muted); font-size: 13px; }
 .quiet:hover { color: var(--ink); background: var(--paper); }
 .file-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 8px 7px 13px; background: var(--chrome); border-bottom: 1px solid var(--code-line); }
 .file-bar h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #edf2fa; font-size: 13px; font-weight: 650; }
-.file-controls { display: flex; flex: none; gap: 4px; }
-.file-bar button:focus-visible { outline-offset: -2px; }
-.file-bar .quiet { color: var(--code-muted); }
-.file-bar .quiet:hover { background: #303e56; color: #edf2fa; }
 dialog { width: min(360px, calc(100% - 28px)); padding: 18px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
 dialog::backdrop { background: #18213199; }
+#step-evidence {
+  position: fixed; inset: 0 auto 0 0; margin: 0; padding: 0; width: min(480px, 92vw);
+  max-width: none; height: 100dvh; max-height: none; border: 0; border-right: 1px solid var(--line);
+  border-radius: 0; box-shadow: 12px 0 32px #0005; overflow: hidden;
+}
+#step-evidence[open] { display: flex; flex-direction: column; }
+#step-evidence::backdrop { background: #111318a6; backdrop-filter: grayscale(1); }
+body:has(#step-evidence[open]) { overflow: hidden; }
+.evidence-header {
+  display: flex; flex: none; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 11px 16px; background: var(--paper); border-bottom: 1px solid var(--line);
+}
+.evidence-header h2 { font-size: 14px; }
 dialog form, dialog label { display: grid; gap: 8px; }
 dialog form { gap: 14px; }
 dialog input { font: inherit; padding: 6px 9px; border: 1px solid var(--line); border-radius: 4px; }
@@ -148,6 +175,7 @@ dialog .danger:hover { background: #842329; }
 .syntax-comment { color: #9ab5a8; }
 .syntax-operator { color: #d8b8fa; }
 .syntax-type { color: #9ecbff; }
+.syntax-number { color: #cbb2fa; }
 .completion { position: absolute; z-index: 2; width: min(280px, calc(100% - 16px)); max-height: 168px; overflow: auto; margin: 0; padding: 4px; list-style: none; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); box-shadow: 0 5px 15px #0a28284d; }
 .completion li { cursor: pointer; padding: 4px 8px; border-radius: 4px; font-size: 13px; }
 .completion li[aria-selected="true"], .completion li:hover { background: var(--selected); }
@@ -158,19 +186,26 @@ dialog .danger:hover { background: #842329; }
   #editor-highlight { display: none; }
 }
 textarea:focus-visible { outline-offset: -4px; }
-.feedback { padding: 5px 12px; font-size: 12px; overflow-wrap: anywhere; white-space: pre-wrap; color: var(--code-muted); max-height: 100px; overflow: auto; }
-#feedback { border-top: 1px solid var(--code-line); background: var(--chrome); }
-#feedback.error { color: #ffccc1; background: #512b2b; }
+.notification {
+  position: fixed; z-index: 12; inset: auto 14px 14px auto; display: flex; align-items: flex-start; gap: 10px;
+  width: max-content; max-width: min(410px, calc(100vw - 28px)); padding: 9px 11px; border: 1px solid var(--code-line);
+  border-radius: 7px; color: #eaf0fa; background: var(--chrome); box-shadow: 0 5px 14px #0a121d66;
+}
+.notification.error { color: #ffddd6; border-color: #815457; background: #512f33; }
+#feedback { max-height: min(32dvh, 160px); overflow: auto; overflow-wrap: anywhere; white-space: pre-wrap; font-size: 13px; }
+#dismiss-feedback { flex: none; color: inherit; padding: 0 4px; }
 .picker { width: 100%; display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
 select { width: 100%; padding: 6px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
-.model-body { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
-.sequence { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 7px 5px; padding: 14px 16px; overflow: auto; }
-.step, .origin { background: var(--paper); border: 1px solid var(--line); border-radius: 5px; padding: 3px 7px; color: var(--ink); text-align: left; overflow-wrap: anywhere; }
-.step { font: 12px/1.55 ui-monospace, monospace; }
-.step[data-derived="true"] { border-color: #8ba6d8; }
-.step[aria-pressed="true"], .origin:hover { background: var(--selected); border-color: var(--accent); }
-.arrow { color: var(--muted); font-size: 12px; }
-.detail { border-top: 1px solid var(--line); padding: 13px 16px; overflow: auto; }
+.model-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.model-stats {
+  flex: none; padding: 4px 14px; border-top: 1px solid var(--line);
+  color: var(--muted); font-size: 12px;
+}
+.model-stats:empty { display: none; }
+.sequence { flex: 1; min-height: 0; padding: 14px 16px; overflow: auto; }
+.origin { background: var(--paper); border: 1px solid var(--line); border-radius: 5px; padding: 3px 7px; color: var(--ink); text-align: left; overflow-wrap: anywhere; }
+.origin:hover { background: var(--selected); border-color: var(--accent); }
+.detail { flex: 1; min-height: 0; padding: 13px 16px; overflow: auto; overscroll-behavior: contain; }
 .detail h3 { font-size: 15px; }
 .detail p { margin-block: 5px; }
 .detail small { color: var(--muted); overflow-wrap: anywhere; }
@@ -270,16 +305,25 @@ dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .graph-node circle { fill: #252932; stroke: var(--node); stroke-width: 2; }
 .graph-node .graph-node-count { fill: var(--node); font-size: 12px; }
 .graph-muted { opacity: .25; }
-.graph-node:hover, .graph-node:focus, .graph-edge:hover, .graph-edge:focus { opacity: 1; outline: none; }
-.graph-node:hover circle, .graph-node:focus circle, .graph-node[aria-pressed=true] circle { stroke: #fff; stroke-width: 3; }
-.graph-edge:hover .graph-line, .graph-edge:focus .graph-line, .graph-edge[aria-pressed=true] .graph-line { stroke: #f2f2f5; }
+.graph-node:hover, .graph-node:focus-visible, .graph-edge:hover, .graph-edge:focus-visible { opacity: 1; outline: none; }
+.graph-node:hover circle, .graph-node:focus-visible circle, .graph-node[aria-pressed=true] circle { stroke: #fff; stroke-width: 3; }
+.graph-edge:hover .graph-line, .graph-edge:focus-visible .graph-line, .graph-edge[aria-pressed=true] .graph-line { stroke: #f2f2f5; }
 .graph-evidence-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: baseline; }
 .graph-index { margin-top: 10px; padding: 8px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
 .graph-index ul { list-style: none; padding: 0; }
 .sequence.behavior-diagram { --diagram-background: #111927; display: block; background: var(--diagram-background); }
+.model-comparison-toggle {
+  display: flex; align-items: center; width: fit-content; gap: 6px; color: var(--muted); font-size: 13px;
+}
+.model-comparison-toggle input { margin: 0; accent-color: var(--accent); }
+.behavior-comparison { display: grid; gap: 12px; }
+.behavior-comparison .behavior-track { --track-height: clamp(30px, 4vh, 42px); }
+.behavior-comparison section { min-width: 0; }
+.behavior-run-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; margin-bottom: 7px; }
+.behavior-run-heading h3 { font-size: 13px; }
 .behavior-viewport { max-width: 100%; overflow-x: auto; }
 .behavior-grid {
-  display: grid; grid-template-columns: clamp(54px, 8vw, 90px) minmax(var(--plot-min), 1fr);
+  display: grid; grid-template-columns: clamp(70px, 9vw, 128px) minmax(var(--plot-min), 1fr);
   gap: 9px 8px; width: 100%; padding-bottom: 10px;
 }
 .behavior-lane, .behavior-axis-label {
@@ -287,19 +331,16 @@ dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
   border-radius: 8px; background: #172233; box-shadow: 5px 0 var(--diagram-background);
   color: var(--ink); font-size: 12px; font-weight: 750;
 }
-.behavior-track { position: relative; height: clamp(36px, 4vw, 50px); border-radius: 9px; background: #172233; }
+.behavior-lane { padding: 4px 7px; text-align: center; overflow-wrap: anywhere; }
+.behavior-track { position: relative; min-height: var(--track-height, clamp(36px, 4vw, 50px)); border-radius: 9px; background: #172233; }
 .behavior-mark, .behavior-tick { position: absolute; left: calc(12px + (100% - 24px) * var(--position)); translate: -50% 0; }
 .behavior-mark {
   display: grid; place-items: center; top: 0; bottom: 0; width: 16px; padding: 0; border: 0; background: transparent;
-  --marker: #7b8ca5;
 }
-.behavior-mark[data-lane=READ] { --marker: #3985ff; }
-.behavior-mark[data-lane=EDIT] { --marker: #a966ff; }
-.behavior-mark[data-lane=TEST] { --marker: #ebbe67; }
 .behavior-mark[data-tone=passed] { --marker: #29d768; }
 .behavior-mark[data-tone=failed] { --marker: #ff5964; }
 .behavior-mark::before { content: ""; width: 14px; height: 55%; border-radius: 4px; background: var(--marker); }
-.behavior-mark[data-lane=TEST]::before { height: 14px; border-radius: 50%; }
+.behavior-mark:is([data-tone=passed], [data-tone=failed])::before { height: 14px; border-radius: 50%; }
 .behavior-mark:hover::before, .behavior-mark[aria-pressed=true]::before { outline: 1px solid var(--ink); outline-offset: 2px; }
 .behavior-axis { position: relative; height: 30px; margin-top: 3px; border-top: 1px solid #728199; }
 .behavior-axis-label, .behavior-tick { color: var(--muted); font-size: 11px; font-weight: 500; }
@@ -314,13 +355,27 @@ dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
   .explorer { max-height: 32svh; border-right: 0; border-bottom: 1px solid var(--code-line); }
   .editor-panel { min-height: 65svh; }
   .model-panel { min-height: 75svh; }
-  .model-body { grid-template-rows: minmax(170px, 34svh) minmax(170px, 34svh); }
 }
 </style>
 </head>
 <body>
 <header class="masthead">
   <div class="masthead-start">
+    <div class="file-nav">
+      <button id="file-menu" class="quiet" type="button" aria-expanded="false" aria-controls="file-actions">File</button>
+      <div id="file-actions" class="file-menu-items" role="group" aria-label="File actions" hidden>
+        <button id="new-file" class="quiet" type="button" disabled>New file</button>
+        <button id="new-mapping" class="quiet" type="button" disabled>New mapping</button>
+        <button id="new-visualization" class="quiet" type="button" disabled>New visualization</button>
+        <button id="open-file" class="quiet" type="button" disabled>Open file…</button>
+        <hr>
+        <button id="save-file" class="quiet" type="button" disabled>Save file</button>
+        <button id="reset" class="quiet" type="button" disabled>Reset file</button>
+        <hr id="delete-preview-divider" hidden>
+        <button id="delete-preview-file" class="quiet" type="button" hidden></button>
+      </div>
+      <input id="file-picker" type="file" accept=".behavior,.behaviour,.viz,.yaml,.yml" hidden>
+    </div>
     <h1>Trajectory workbench</h1>
     <button id="toggle-explorer" class="quiet" aria-controls="explorer" aria-expanded="true">Explorer</button>
   </div>
@@ -329,27 +384,15 @@ dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 <main class="workspace">
   <aside id="explorer" class="explorer" aria-labelledby="explorer-heading">
     <h2 id="explorer-heading">Files and models</h2>
-    <div class="explorer-actions">
-      <button id="new-file" class="quiet" disabled>New file</button>
-      <button id="new-mapping" class="quiet" disabled>New mapping</button>
-      <button id="new-visualization" class="quiet" disabled>New visualization</button>
-      <button id="open-file" class="quiet" disabled>Open file</button>
-      <input id="file-picker" type="file" accept=".behavior,.behaviour,.viz,.json" hidden>
-    </div>
     <details open><summary>Rules</summary><div id="explorer-files"></div></details>
     <details open><summary>Mappings</summary><div id="explorer-mappings"></div></details>
     <details open><summary>Corpus</summary><div id="explorer-corpus"></div></details>
-    <details open><summary>Outputs</summary><div id="explorer-models"></div></details>
     <details open><summary>Visualizations</summary><div id="explorer-visualizations"></div></details>
   </aside>
   <div id="work-area" class="work-area">
     <section id="editor-panel" class="panel editor-panel" aria-label="Source editor">
       <div class="file-bar">
         <h2 id="active-file"></h2>
-        <div class="file-controls" role="group" aria-label="File actions">
-          <button id="save-file" class="quiet" disabled>Save file</button>
-          <button id="reset" class="quiet" disabled>Reset file</button>
-        </div>
       </div>
       <div class="editor-wrap">
         <pre id="editor-highlight" class="editor-layer" aria-hidden="true"></pre>
@@ -360,30 +403,31 @@ dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
         <pre id="editor-lines" class="editor-layer" aria-hidden="true"></pre>
         <ul id="editor-completions" class="completion" role="listbox" aria-label="DSL suggestions" hidden></ul>
       </div>
-      <p id="editor-help" class="feedback">Shift+Tab for rules and fields · Type . for nested fields · Tab to indent or accept · Escape then Tab to leave</p>
-      <p id="feedback" class="feedback" role="status">Loading the example rules…</p>
+      <p id="editor-help" hidden>Shift+Tab for rules and fields · Type . for nested fields · Tab to indent or accept · Escape then Tab to leave</p>
     </section>
     <div id="editor-divider" class="splitter" role="separator" tabindex="0"
       aria-label="Editor width" aria-orientation="vertical" aria-controls="editor-panel"
       aria-valuenow="55" title="Drag to resize. Double-click to reset."></div>
-    <section class="panel model-panel" aria-label="Preview">
-      <nav class="viewer-nav" aria-label="Preview views">
-        <button data-model="input" aria-pressed="false">Input</button>
-        <button data-model="output" aria-pressed="true">Output</button>
+    <section id="model-panel" class="panel model-panel" aria-label="Preview">
+      <nav id="preview-nav" class="viewer-nav" aria-label="Preview views">
+        <div id="model-versions" class="model-versions" role="group" aria-label="Model versions"></div>
         <button data-model="visualization" aria-pressed="false" hidden>Visualization</button>
+        <button id="preview-size" class="preview-size" type="button" aria-controls="model-panel">Full screen</button>
       </nav>
       <div class="viewer-context">
-        <div id="viewer-file" class="viewer-file">
-          <h2 id="model-heading">Model viewer</h2>
-          <span id="stats" class="meta"></span>
+        <div id="trajectory-picker" class="picker">
+          <select id="trajectory" aria-label="Trajectory" disabled></select>
         </div>
-        <label id="trajectory-picker" class="picker">Trajectory
-          <select id="trajectory" disabled></select>
+        <label id="model-comparison-control" class="model-comparison-toggle" hidden>
+          <input id="compare-models" type="checkbox" aria-controls="sequence"> Compare agents
+        </label>
+        <label id="comparison-run-picker" class="picker" hidden>Other agent run
+          <select id="comparison-run"></select>
         </label>
       </div>
       <div class="model-body">
         <div id="sequence" class="sequence" aria-label="Ordered steps"></div>
-        <section id="detail" class="detail" aria-label="Step evidence" tabindex="-1"></section>
+        <p id="stats" class="model-stats"></p>
       </div>
       <section id="chart-panel" class="chart-panel" aria-label="Visualization" hidden>
         <div class="chart-controls">
@@ -403,6 +447,17 @@ dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
     </section>
   </div>
 </main>
+<div id="notification" class="notification" hidden>
+  <p id="feedback" role="status"></p>
+  <button id="dismiss-feedback" class="quiet" type="button" aria-label="Dismiss notification">×</button>
+</div>
+<dialog id="step-evidence" aria-labelledby="evidence-heading">
+  <header class="evidence-header">
+    <h2 id="evidence-heading">Step evidence</h2>
+    <button id="close-evidence" class="quiet" type="button" autofocus>Close</button>
+  </header>
+  <div id="detail" class="detail"></div>
+</dialog>
 <dialog id="new-file-dialog" aria-labelledby="new-file-heading">
   <form id="new-file-form">
     <h2 id="new-file-heading">New transformation</h2>
@@ -521,7 +576,6 @@ const drafts = Object.create(null);
 const baselines = Object.create(null);
 const editorPositions = Object.create(null);
 const savedModels = new Set();
-const deletableModels = new Set();
 const savedSources = new Set();
 const savedExports = new Set();
 const bundledSources = new Set();
@@ -533,25 +587,25 @@ let currentFile = "classify.behavior";
 let visualizationRequest = 0;
 const newFiles = {
   rule: {title: "New transformation", extension: ".behavior", placeholder: "localization.behavior"},
-  mapping: {title: "New mapping", extension: ".json", placeholder: "tool-labels.json"},
+  mapping: {title: "New mapping", extension: ".yaml", placeholder: "tool-labels.yaml"},
   visualization: {title: "New visualization", extension: ".viz", placeholder: "actions.viz"}
 };
 let newFileKind = "rule";
 let corpusName = "corpus.xmi";
-let viewedOutput;
-let viewCorpus = false;
-let corpusPreview;
 let draggedInput;
 let inputModel;
-let outputModel;
-let inputError;
+let previewModel;
+let previewError;
+let previewLoading = false;
 let modelLoad = 0;
 let initialized = false;
 let pendingWrites = 0;
 let deletion;
 let data;
-let modelView = "output";
+let modelView = "unified";
 let selected;
+let selectedRun;
+let evidenceTrigger;
 let history = [];
 const highlight = $("editor-highlight");
 const lineNumbers = $("editor-lines");
@@ -563,9 +617,9 @@ const ruleSnippets = [
 ];
 const keywords = {
   transform: "define a transformation", from: "choose the source", unified: "unified input",
-  behavioral: "behavioral input", select: "choose step kinds", import: "load a JSON mapping",
+  behavioral: "behavioral input", select: "choose step kinds", import: "load a lookup mapping",
   rule: "define a named rule", match: "describe a pattern", as: "give a step a local name",
-  ignore: "skip step kinds during matching", where: "set a condition", and: "add a condition",
+  ignore: "omit these step kinds between matched steps when the rule emits", where: "set a condition", and: "add a condition",
   matches: "compare against a regular expression", emit: "create an output step",
   lookup: "read a value from a mapping", visualize: "define a visualization",
   bar: "group values by category", stacked: "stack counts by series", histogram: "bin numeric values", unit: "choose the sample unit",
@@ -619,16 +673,30 @@ function typePositions(code) {
   return positions;
 }
 
+const yamlTokenPattern = /(?<comment>(?<!\S)#[^\r\n]*)|(?<quoted>"(?:\\.|[^"\\\r\n])*"?|'(?:''|[^'\r\n])*'?)|(?<punctuation>[\[\]{},]|[?:](?=$|\s|[\[\]{},])|(?<=["']):)|(?<plain>(?=\S)(?:(?![ \t]#|[?:](?=$|\s|[\[\]{},]))[^\r\n[\]{},])+)/g;
+const yamlKeyEnd = /^[ \t]*:(?=$|\s|[\[\]{},])/;
+const yamlNumber = /^[+-]?(?:0x[\da-f]+|0o[0-7]+|(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|\.(?:inf|nan))$/i;
+
+function yamlTokenStyle(source, token, index, groups) {
+  if (groups.comment) return "comment";
+  if (groups.punctuation) return "operator";
+  const rest = source.slice(index + token.length);
+  if (yamlKeyEnd.test(rest) || (groups.quoted && rest.startsWith(":"))) return "type";
+  if (groups.quoted) return "string";
+  if (/^(?:~|null|true|false)$/i.test(token)) return "keyword";
+  return yamlNumber.test(token) ? "number" : "string";
+}
+
 function refreshHighlight() {
   const source = editor.value;
   const mapping = isMapping(currentFile);
   const content = document.createDocumentFragment();
   const types = mapping ? new Set() : typePositions(codeOnly(source));
   let cursor = 0;
-  for (const {0: token, index} of source.matchAll(tokenPattern)) {
+  for (const {0: raw, index, groups} of source.matchAll(mapping ? yamlTokenPattern : tokenPattern)) {
+    const token = mapping ? raw.trimEnd() : raw;
     content.append(source.slice(cursor, index));
-    const style = mapping
-      ? (token.startsWith('"') ? "string" : /^(true|false|null)$/.test(token) ? "keyword" : "")
+    const style = mapping ? yamlTokenStyle(source, token, index, groups)
       : tokenStyle(token) || (types.has(index) ? "type" : "");
     content.append(style ? element("span", token, "syntax-" + style) : token);
     cursor = index + token.length;
@@ -839,12 +907,14 @@ function indentEditor() {
   const {value, selectionStart, selectionEnd} = editor;
   const lineStart = value.slice(0, selectionStart).lastIndexOf("\n") + 1;
   const selection = value.slice(lineStart, selectionEnd);
+  const width = isMapping(currentFile) ? 2 : 4;
+  const indent = " ".repeat(width);
   if (selectionStart !== selectionEnd && value.slice(selectionStart, selectionEnd).includes("\n")) {
-    const indented = selection.replace(/^(?=[\s\S])/gm, "    ");
+    const indented = selection.replace(/^(?=[\s\S])/gm, indent);
     editor.setRangeText(indented, lineStart, selectionEnd, "select");
   } else {
-    const column = value.slice(lineStart, selectionStart).replaceAll("\t", "    ").length;
-    editor.setRangeText(" ".repeat(4 - column % 4), selectionStart, selectionEnd, "end");
+    const column = value.slice(lineStart, selectionStart).replaceAll("\t", indent).length;
+    editor.setRangeText(" ".repeat(width - column % width), selectionStart, selectionEnd, "end");
   }
   editor.dispatchEvent(new Event("input"));
 }
@@ -900,10 +970,24 @@ async function request(path, options) {
   return payload;
 }
 
-function feedback(text, error = false) {
-  $("feedback").textContent = text;
-  $("feedback").classList.toggle("error", error);
+let feedbackTimeout;
+
+function dismissFeedback() {
+  clearTimeout(feedbackTimeout);
+  $("notification").hidden = true;
+  $("feedback").textContent = "";
 }
+
+function feedback(text, error = false, pending = false) {
+  clearTimeout(feedbackTimeout);
+  const notification = $("notification");
+  notification.classList.toggle("error", error);
+  notification.hidden = false;
+  $("feedback").textContent = text;
+  if (!error && !pending) feedbackTimeout = setTimeout(dismissFeedback, 4500);
+}
+
+$("dismiss-feedback").addEventListener("click", dismissFeedback);
 
 function explorerEntry(kind, name, open) {
   const button = element("button", null, "explorer-entry");
@@ -911,28 +995,49 @@ function explorerEntry(kind, name, open) {
   button.dataset.kind = kind;
   button.dataset.name = name;
   button.append(element("span", name));
-  const model = kind === "model" || kind === "corpus";
-  button.title = model ? name + " · Drag into the editor to use as input" : name;
+  button.title = name;
   button.addEventListener("click", () => {
     if (!editor.readOnly) open();
   });
-  if (model) {
-    button.draggable = true;
-    button.addEventListener("dragstart", event => {
-      if (editor.readOnly) {
-        event.preventDefault();
-        return;
-      }
-      draggedInput = {kind, name};
-      event.dataTransfer.effectAllowed = "copy";
-      event.dataTransfer.setData("text/plain", name);
-    });
-    button.addEventListener("dragend", () => {
-      draggedInput = undefined;
-      delete editorWrap.dataset.dropTarget;
-    });
-  }
+  if (kind === "corpus") enableModelDrag(button, kind, name);
   return button;
+}
+
+function enableModelDrag(button, kind, name) {
+  button.title = name + " · Drag into the editor to use as input";
+  button.draggable = true;
+  button.addEventListener("dragstart", event => {
+    if (editor.readOnly) {
+      event.preventDefault();
+      return;
+    }
+    draggedInput = {kind, name};
+    event.dataTransfer.effectAllowed = "copy";
+    event.dataTransfer.setData("text/plain", name);
+  });
+  button.addEventListener("dragend", () => {
+    draggedInput = undefined;
+    delete editorWrap.dataset.dropTarget;
+  });
+}
+
+function requestDelete(kind, name, saved) {
+  if (editor.readOnly || pendingWrites) {
+    feedback("Wait for the current save or transformation to finish.", true);
+    return;
+  }
+  deletion = {kind, name, saved};
+  $("delete-file-heading").textContent = (saved ? "Delete " : "Discard ") + name + "?";
+  $("confirm-delete").textContent = saved ? "Delete" : "Discard";
+  $("delete-file-error").hidden = true;
+  let message = saved ? "Remove this file from the workbench." : "Discard this unsaved file.";
+  if (kind === "model") message = "Views and rules that reference this model will need it recreated or replaced.";
+  else if (saved && bundledSources.has(name)) message = "The bundled example will reappear after you delete the saved copy.";
+  if (saved && drafts[name] !== undefined && drafts[name] !== baselines[name]) {
+    message += " Unsaved edits to this file will be discarded.";
+  }
+  $("delete-file-details").textContent = message;
+  $("delete-file-dialog").showModal();
 }
 
 function withDelete(entry, kind, name, saved) {
@@ -941,24 +1046,7 @@ function withDelete(entry, kind, name, saved) {
   action.type = "button";
   action.title = (saved ? "Delete " : "Discard ") + name;
   action.setAttribute("aria-label", action.title);
-  action.addEventListener("click", () => {
-    if (editor.readOnly || pendingWrites) {
-      feedback("Wait for the current save or transformation to finish.", true);
-      return;
-    }
-    deletion = {kind, name, saved};
-    $("delete-file-heading").textContent = (saved ? "Delete " : "Discard ") + name + "?";
-    $("confirm-delete").textContent = saved ? "Delete" : "Discard";
-    $("delete-file-error").hidden = true;
-    let message = saved ? "Remove this file from the workbench." : "Discard this unsaved file.";
-    if (kind === "model") message = "Views and rules that reference this model will need it recreated or replaced.";
-    else if (saved && bundledSources.has(name)) message = "The bundled example will reappear after you delete the saved copy.";
-    if (saved && drafts[name] !== undefined && drafts[name] !== baselines[name]) {
-      message += " Unsaved edits to this file will be discarded.";
-    }
-    $("delete-file-details").textContent = message;
-    $("delete-file-dialog").showModal();
-  });
+  action.addEventListener("click", () => requestDelete(kind, name, saved));
   row.append(entry, action);
   return row;
 }
@@ -972,30 +1060,12 @@ function renderExplorer() {
       return saved || !bundledSources.has(name) ? withDelete(entry, kind, name, saved) : entry;
     }));
   }
-  $("explorer-corpus").replaceChildren(explorerEntry("corpus", corpusName, () => {
-    viewCorpus = true;
-    void loadModels("input");
-  }));
-  const models = [...savedModels].sort().map(name => {
-    const entry = explorerEntry("model", name, () => {
-      viewedOutput = name;
-      viewCorpus = false;
-      void loadModels("output");
-    });
-    return deletableModels.has(name) ? withDelete(entry, "model", name, true) : entry;
-  });
-  const exports = [...savedExports].sort().map(name => {
-    const entry = element("div", null, "explorer-entry explorer-export");
-    entry.title = name;
-    entry.append(element("span", name));
-    return withDelete(entry, "export", name, true);
-  });
-  $("explorer-models").replaceChildren(...models, ...exports);
-  if (!models.length && !exports.length) $("explorer-models").append(element("p", "No saved outputs", "explorer-empty"));
+  $("explorer-corpus").replaceChildren(explorerEntry("corpus", corpusName, () => void loadModels("unified")));
+  renderVersionTabs();
   updateExplorerSelection();
 }
 
-async function deleteExplorerFile(event) {
+async function deleteFile(event) {
   event.preventDefault();
   const confirm = $("confirm-delete");
   if (confirm.disabled || !deletion) return;
@@ -1010,12 +1080,10 @@ async function deleteExplorerFile(event) {
     }) : {};
     if (kind === "model") {
       savedModels.delete(name);
-      deletableModels.delete(name);
-      if (viewedOutput === name) viewedOutput = undefined;
       visualizationRequest++;
       $("chart-content").replaceChildren();
       $("chart-export").disabled = true;
-      await loadModels();
+      await loadModels(modelView === name ? defaultPreview() : modelView);
     } else if (kind === "export") {
       savedExports.delete(name);
     } else {
@@ -1036,7 +1104,8 @@ async function deleteExplorerFile(event) {
     }
     dialog.close();
     renderExplorer();
-    $("explorer").querySelector('.explorer-entry[aria-current="true"]')?.focus();
+    if (kind === "model" || kind === "export") $("file-menu").focus();
+    else $("explorer").querySelector('.explorer-entry[aria-current="true"]')?.focus();
     feedback(saved ? "Deleted " + result.path + "." : "Discarded " + name + ".");
   } catch (error) {
     $("delete-file-error").textContent = error.message;
@@ -1047,12 +1116,27 @@ async function deleteExplorerFile(event) {
   }
 }
 
+function renderVersionTabs() {
+  const bar = $("model-versions");
+  const versions = ["unified", ...[...savedModels].sort()];
+  if (versions.length === bar.childElementCount && versions.every((name, index) => bar.children[index].dataset.model === name)) {
+    return;
+  }
+  bar.replaceChildren(...versions.map(name => {
+    const unified = name === "unified";
+    const button = element("button", unified ? "Unified" : name);
+    button.type = "button";
+    button.dataset.model = name;
+    enableModelDrag(button, unified ? "corpus" : "model", unified ? corpusName : name);
+    button.setAttribute("aria-pressed", String(name === modelView));
+    return button;
+  }));
+}
+
 function updateExplorerSelection() {
   for (const entry of document.querySelectorAll(".explorer-entry[data-kind]")) {
     const {kind, name} = entry.dataset;
-    const current = kind === "corpus" ? viewCorpus && modelView === "input"
-      : kind === "model" ? modelView === "output" && viewedOutput === name
-      : name === currentFile && !(viewCorpus && modelView === "input") && !(viewedOutput && modelView === "output");
+    const current = kind === "corpus" ? !isMapping(currentFile) && modelView === "unified" : name === currentFile;
     if (current) entry.setAttribute("aria-current", "true");
     else entry.removeAttribute("aria-current");
   }
@@ -1075,8 +1159,11 @@ function setFile(file) {
     };
   }
   currentFile = file;
-  viewedOutput = undefined;
-  viewCorpus = false;
+  const mapping = isMapping(file);
+  if (mapping) setPreviewFullscreen(false);
+  $("model-panel").hidden = mapping;
+  divider.hidden = mapping;
+  workArea.classList.toggle("mapping-editor", mapping);
   editor.value = drafts[file] ?? "";
   const position = editorPositions[file];
   editor.setSelectionRange(position?.start ?? 0, position?.end ?? 0);
@@ -1085,7 +1172,7 @@ function setFile(file) {
   editor.setAttribute("aria-label", file + " source");
   $("active-file").textContent = file;
   $("active-file").title = file;
-  $("editor-help").textContent = isMapping(file)
+  $("editor-help").textContent = mapping
     ? 'Save this mapping, then use import labels from "' + file + '"; in a rule.'
     : "Shift+Tab for rules and fields · Type . for nested fields · Tab to indent or accept · Escape then Tab to leave";
   closeCompletion();
@@ -1100,7 +1187,7 @@ function setFile(file) {
   $("bin-count").hidden = true;
   $("bin-width").hidden = true;
   const chart = isVisualization(file);
-  void loadModels(chart ? "visualization" : "output");
+  void loadModels(chart ? "visualization" : defaultPreview());
   if (chart) void previewVisualization();
 }
 
@@ -1114,36 +1201,66 @@ function updateInputControls() {
   $("run").disabled = !initialized || editor.readOnly || isMapping(currentFile) || (!chart && !source.model);
 }
 
+function behavioralInputVersion(source) {
+  if (source.model !== "behavioral" || !source.file) return;
+  return /\.xmi$/i.test(source.file) ? source.file : source.file + ".xmi";
+}
+
+function defaultPreview() {
+  const output = currentFile.replace(/\.behaviou?r$/i, "").toLowerCase() + ".xmi";
+  if (fileKind(currentFile) === "rule" && savedModels.has(output)) return output;
+  const input = behavioralInputVersion(sourceInput(editor.value));
+  return savedModels.has(input) ? input : "unified";
+}
+
 async function loadModels(view = modelView) {
   const requestId = ++modelLoad;
+  if (isMapping(currentFile)) {
+    $("step-evidence").close();
+    updateInputControls();
+    updateExplorerSelection();
+    return;
+  }
+  const trajectory = $("trajectory").value;
   inputModel = undefined;
-  outputModel = undefined;
-  corpusPreview = undefined;
-  inputError = undefined;
+  previewModel = undefined;
+  previewError = undefined;
+  previewLoading = Boolean(trajectory && view !== "visualization");
   updateInputControls();
   showModel(view);
-  const trajectory = $("trajectory").value;
   if (!trajectory) return;
-  const source = sourceInput(editor.value);
-  const readModel = name => request("/api/model?" + new URLSearchParams(
-    name === undefined ? {trajectory} : {trajectory, name}));
-  const input = source.model === "unified" ? readModel()
-    : source.model === "behavioral" && source.file ? readModel(source.file) : undefined;
-  const filename = viewedOutput ?? currentFile.replace(/\.behaviou?r$/i, "").toLowerCase() + ".xmi";
-  const [readInput, readOutput, readCorpus] = await Promise.allSettled([
-    input, fileKind(currentFile) === "rule" || viewedOutput ? readModel(filename) : undefined,
-    viewCorpus ? (source.model === "unified" ? input : readModel()) : undefined
+  const readModel = name => {
+    const query = new URLSearchParams({trajectory});
+    if (name !== "unified") query.set("name", name);
+    return request("/api/model?" + query);
+  };
+  const source = behavioralInputVersion(sourceInput(editor.value));
+  const preview = previewLoading ? readModel(view) : undefined;
+  const [readPreview, readInput] = await Promise.allSettled([
+    preview, source ? (source === view ? preview : readModel(source)) : undefined
   ]);
   if (requestId !== modelLoad) return;
+  previewLoading = false;
+  if (readPreview.status === "fulfilled") previewModel = readPreview.value;
+  else previewError = readPreview.reason.message;
   if (readInput.status === "fulfilled") inputModel = readInput.value;
-  else inputError = readInput.reason.message;
-  if (readOutput.status === "fulfilled") outputModel = readOutput.value;
-  if (readCorpus.status === "fulfilled") corpusPreview = readCorpus.value;
   showModel(modelView);
+  if (modelView === view) return previewModel;
 }
 
 function stepLabel(step) {
   return step.fields.outcome ? step.kind + "(" + step.fields.outcome + ")" : step.kind;
+}
+
+function runHeading(run) {
+  const agent = seriesName(run.agent);
+  const result = run.resolved == null ? "unknown" : run.resolved ? "succeeded" : "failed";
+  const badge = element("span", result === "unknown" ? "Task result unknown" : "Task " + result, "run-outcome");
+  badge.dataset.result = result;
+  badge.title = "Benchmark result for " + agent;
+  const heading = element("div", null, "behavior-run-heading");
+  heading.append(element("h3", agent), badge);
+  return heading;
 }
 
 function renderModel() {
@@ -1151,93 +1268,155 @@ function renderModel() {
   $("chart-panel").hidden = !chart;
   $("trajectory-picker").hidden = chart && !$("timeline-mode").hidden && $("compare-timelines").checked;
   document.querySelector(".model-body").hidden = chart;
+  const bar = $("model-versions");
   for (const tab of document.querySelectorAll("[data-model]")) {
-    tab.setAttribute("aria-pressed", String(tab.dataset.model === modelView));
+    const active = tab.dataset.model === modelView;
+    tab.setAttribute("aria-pressed", String(active));
+    if (active && bar.contains(tab)) {
+      const visible = bar.getBoundingClientRect();
+      const bounds = tab.getBoundingClientRect();
+      if (bounds.left < visible.left) bar.scrollLeft += bounds.left - visible.left;
+      else if (bounds.right > visible.right) bar.scrollLeft += bounds.right - visible.right;
+    }
   }
-  $("viewer-file").hidden = chart;
+  $("model-comparison-control").hidden = true;
+  $("comparison-run-picker").hidden = true;
   if (chart) return;
-  const input = modelView === "input";
-  const source = sourceInput(editor.value);
-  const unifiedInput = input && (viewCorpus || source.model === "unified");
-  data = input ? (viewCorpus ? corpusPreview : inputModel) : outputModel;
+  data = previewModel;
   const stage = data ? data.models.length - 1 : -1;
   const ids = data?.models[stage] ?? [];
   const sequence = $("sequence");
-  const diagram = !unifiedInput && ids.length > 0;
+  const diagram = stage >= 0;
   sequence.classList.toggle("behavior-diagram", diagram);
   sequence.replaceChildren();
-  $("model-heading").textContent = input ? (unifiedInput ? corpusName : source.file ?? "Behavioral input")
-    : outputModel?.filename ?? viewedOutput ?? "Output model";
-  const derived = ids.filter(id => data.steps[id].rule).length;
-  $("stats").textContent = stage >= 0 ? ids.length + " steps" + (stage ? " · " + derived + " rewritten" : "") : "";
-  if (!ids.length) {
-    let message = isMapping(currentFile) ? "Open a rule to use this mapping in a transformation."
-      : "Run this transformation to see its model.";
-    if (data) message = stage < 0 ? "The selected trajectory is absent from this model." : "This trajectory has no steps.";
-    else if (input) message = inputError ?? (unifiedInput ? "Choose a trajectory to view."
-      : 'Name a saved model, for example: from behavioral "classify".');
+  const rewritten = ids.filter(id => data.steps[id].rule).length;
+  const count = ids.length + (ids.length === 1 ? " step" : " steps");
+  $("stats").textContent = diagram ? count + (stage > 0 ? " · " + rewritten + " rewritten" : "") : "";
+  const primary = trajectories.find(run => run.runId === $("trajectory").value);
+  let comparing = false;
+  if (diagram) {
+    const canCompare = primary && trajectoriesByAgent.size > 1;
+    $("model-comparison-control").hidden = !canCompare;
+    if (canCompare && $("compare-models").checked) comparing = renderComparedModel(sequence, primary, data, ids);
+    else renderModelDiagram(sequence, data.steps, ids, selected, id => inspectModelStep(id));
+  } else {
+    const message = previewError ?? (previewLoading ? "Loading model…"
+      : data ? "The selected trajectory is absent from this model." : "Choose a trajectory to view.");
     sequence.append(element("p", message, "empty"));
   }
-  if (diagram) {
-    renderBehaviorDiagram(sequence, data.steps, ids, selected, selectModelStep);
-    sequence.scrollTop = 0;
-    renderDetail(selected);
-    return;
-  }
-  for (const [index, id] of ids.entries()) {
-    if (index) {
-      const arrow = element("span", "→", "arrow");
-      arrow.setAttribute("aria-hidden", "true");
-      sequence.append(arrow);
-    }
-    const step = data.steps[id];
-    const label = stage === 0 && step.fields.tool ? step.fields.tool : stepLabel(step);
-    const button = element("button", label, "step");
-    button.dataset.step = id;
-    button.dataset.derived = String(Boolean(step.rule));
-    button.setAttribute("aria-label", "Step " + (index + 1) + " · " + label);
-    button.setAttribute("aria-pressed", String(id === selected));
-    button.addEventListener("click", () => selectModelStep(id));
-    sequence.append(button);
-  }
+  if (primary && !comparing) sequence.prepend(runHeading(primary));
   sequence.scrollTop = 0;
-  renderDetail(selected);
 }
 
-function selectModelStep(id) {
+function renderComparedModel(container, primary, model, ids) {
+  const peers = trajectories.filter(run => run.task === primary.task && run.agent !== primary.agent);
+  const picker = $("comparison-run");
+  const previous = picker.value;
+  picker.replaceChildren(...peers.map(run => new Option(seriesName(run.agent) + " · " + run.runId, run.runId)));
+  if (peers.some(run => run.runId === previous)) picker.value = previous;
+  $("comparison-run-picker").hidden = peers.length < 2;
+  const peer = peers.find(run => run.runId === picker.value);
+  if (!peer) {
+    container.append(element("p", "No run from another agent is available for this task.", "empty"));
+    renderModelDiagram(container, model.steps, ids, selected, id => inspectModelStep(id));
+    return false;
+  }
+
+  const comparison = element("div", null, "behavior-comparison");
+  function column(run) {
+    const section = element("section");
+    const label = seriesName(run.agent);
+    section.setAttribute("aria-label", label + " · " + run.runId);
+    const track = element("div");
+    section.append(runHeading(run), track);
+    comparison.append(section);
+    return track;
+  }
+  const primaryTrack = column(primary);
+  const peerTrack = column(peer);
+  const inspect = (source, run) => (id, marker) => inspectModelStep(id, source, marker, run);
+  renderModelDiagram(primaryTrack, model.steps, ids, selected, inspect(model, primary));
+  const status = element("p", "Loading comparison run…", "empty");
+  status.setAttribute("role", "status");
+  peerTrack.append(status);
+  container.append(comparison);
+
+  const query = new URLSearchParams({trajectory: peer.runId});
+  if (model.filename) query.set("name", model.filename);
+  void request("/api/model?" + query).then(other => {
+    if (!comparison.isConnected) return;
+    const otherIds = other.models.at(-1);
+    if (!otherIds?.length) {
+      status.textContent = otherIds ? "This run has no steps." : "This run is absent from the model.";
+      return;
+    }
+    const focused = primaryTrack.contains(document.activeElement) ? document.activeElement : undefined;
+    const scrollPosition = primaryTrack.querySelector(".behavior-viewport")?.scrollLeft ?? 0;
+    const kinds = [...new Set([...ids.map(id => model.steps[id].kind), ...otherIds.map(id => other.steps[id].kind)])];
+    const scale = {stepCount: Math.max(ids.length, otherIds.length), stepWidth: 16, kinds};
+    primaryTrack.replaceChildren();
+    peerTrack.replaceChildren();
+    const first = renderModelDiagram(primaryTrack, model.steps, ids, selected, inspect(model, primary), scale);
+    const second = renderModelDiagram(peerTrack, other.steps, otherIds, undefined, inspect(other, peer), scale);
+    if (first && second) {
+      first.scrollLeft = second.scrollLeft = scrollPosition;
+      first.addEventListener("scroll", () => { if (second.scrollLeft !== first.scrollLeft) second.scrollLeft = first.scrollLeft; });
+      second.addEventListener("scroll", () => { if (first.scrollLeft !== second.scrollLeft) first.scrollLeft = second.scrollLeft; });
+    }
+    if (focused) {
+      const replacement = focused.dataset.step ? primaryTrack.querySelector('[data-step="' + focused.dataset.step + '"]') : first;
+      replacement?.focus({preventScroll: true});
+    }
+  }).catch(error => {
+    if (comparison.isConnected) status.textContent = error.message;
+  });
+  return true;
+}
+
+function selectModelStep(id, model = data, marker, run) {
+  data = model;
   selected = id;
+  selectedRun = run;
   history = [];
   const sequence = $("sequence");
   sequence.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
-  const marker = sequence.querySelector('[data-step="' + id + '"]');
+  marker ??= sequence.querySelector('[data-step="' + id + '"]');
   marker?.setAttribute("aria-pressed", "true");
-  renderDetail(id);
   return marker;
 }
 
+function inspectModelStep(id, model, marker, run) {
+  evidenceTrigger = selectModelStep(id, model, marker, run);
+  renderDetail(id);
+  const drawer = $("step-evidence");
+  if (!drawer.open) drawer.showModal();
+}
+
 function showModel(view) {
+  $("step-evidence").close();
   modelView = view;
   indexBehavioralFields();
   selected = undefined;
+  selectedRun = undefined;
   history = [];
   renderModel();
   updateExplorerSelection();
 }
 
-function renderDetail(id) {
+function renderDetail(id, moveFocus = false) {
   const panel = $("detail");
   panel.replaceChildren();
   const step = data?.steps[id];
-  if (!step) {
-    panel.append(element("p", "Select a step to inspect its fields and evidence.", "empty"));
-    return;
-  }
+  if (!step) return;
   if (history.length) {
     const back = element("button", "‹ Back to derived step", "quiet");
-    back.addEventListener("click", () => renderDetail(history.pop()));
+    back.addEventListener("click", () => renderDetail(history.pop(), true));
     panel.append(back);
   }
-  panel.append(element("h3", stepLabel(step)));
+  const heading = element("h3", stepLabel(step));
+  heading.tabIndex = -1;
+  panel.append(heading);
+  if (selectedRun) panel.append(element("p", seriesName(selectedRun.agent) + " · " + selectedRun.runId, "meta"));
   if (step.rule) panel.append(element("small", "Rule " + step.rule));
   if (step.raw) panel.append(element("p", step.raw, "meta"));
   const fields = element("dl");
@@ -1253,13 +1432,14 @@ function renderDetail(id) {
       const button = element("button", stepLabel(origin) + (origin.fields.tool ? " · " + origin.fields.tool : ""), "origin");
       button.addEventListener("click", () => {
         history.push(id);
-        renderDetail(source);
+        renderDetail(source, true);
       });
       links.append(button);
     }
     panel.append(links);
   }
   panel.scrollTop = 0;
+  if (moveFocus) heading.focus({preventScroll: true});
 }
 
 async function run() {
@@ -1274,7 +1454,7 @@ async function run() {
   for (const id of controls) $(id).disabled = true;
   editor.readOnly = true;
   closeCompletion();
-  feedback("Transforming all trajectories in the input…");
+  feedback("Transforming all trajectories in the input…", false, true);
   try {
     const result = await request("/api/transform", {
       method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({name, text})
@@ -1282,12 +1462,9 @@ async function run() {
     baselines[name] = text;
     savedSources.add(name);
     savedModels.add(result.filename);
-    deletableModels.add(result.filename);
-    viewedOutput = undefined;
-    viewCorpus = false;
     renderExplorer();
-    await loadModels("output");
-    const first = outputModel?.models.at(-1)?.find(id => outputModel.steps[id].rule);
+    const output = await loadModels(result.filename);
+    const first = output?.models.at(-1)?.find(id => output.steps[id].rule);
     if (first) selectModelStep(first);
     feedback("Saved " + result.path + " (" + result.trajectoryCount + " trajectories).");
   } catch (error) {
@@ -1311,7 +1488,7 @@ function isVisualization(name) {
 }
 
 function isMapping(name) {
-  return /\.json$/i.test(name);
+  return /\.ya?ml$/i.test(name);
 }
 
 function fileKind(name) {
@@ -1368,11 +1545,10 @@ async function previewVisualization(save = false) {
     options.trajectories = [...$("timeline-agents").querySelectorAll("select:enabled")].map(picker => picker.value);
     if (!options.trajectories.length) {
       $("chart-content").replaceChildren(element("p", "Select an agent to show its timeline.", "chart-empty"));
-      feedback("Select an agent to show its timeline.");
       return;
     }
   } else if ($("trajectory").value) options.trajectory = $("trajectory").value;
-  feedback("Compiling visualization…");
+  if (save) feedback("Saving visualization…");
   if (save) pendingWrites++;
   try {
     const result = await request("/api/visualize", {
@@ -1380,7 +1556,6 @@ async function previewVisualization(save = false) {
     });
     if (save) {
       savedExports.add(result.filename);
-      renderExplorer();
     }
     if (requestId !== visualizationRequest) return;
     const view = result.document.views[0];
@@ -1402,7 +1577,7 @@ async function previewVisualization(save = false) {
     renderVisualization($("chart-content"), result.document,
       reference => inspectVisualizationReference(reference, result.document), comparing);
     $("chart-export").disabled = false;
-    feedback(save ? "Saved " + result.path + "." : "Showing " + view.title + ".");
+    if (save) feedback("Saved " + result.path + ".");
   } catch (error) {
     if (requestId !== visualizationRequest) return;
     $("chart-content").replaceChildren(element("p", error.message, "chart-empty"));
@@ -1421,23 +1596,20 @@ async function inspectVisualizationReference(reference, artifact) {
   picker.value = reference.trajectory;
   const model = artifact.sources.find(source => source.uri === reference.uri);
   if (!model) return;
-  viewCorpus = model.role === "input" && artifact.declaration.source === "unified";
-  viewedOutput = viewCorpus ? undefined : model.uri.split("/").at(-1);
-  await loadModels(viewCorpus ? "input" : "output");
-  const ids = data?.models.at(-1) ?? [];
-  const id = ids.find(step => data.steps[step].fragment === reference.fragment);
-  if (id !== undefined) {
-    const marker = selectModelStep(id);
-    (marker ?? $("detail")).focus();
-  }
+  const version = model.role === "input" && artifact.declaration.source === "unified"
+    ? "unified" : model.uri.split("/").at(-1);
+  const presentation = await loadModels(version);
+  const ids = presentation?.models.at(-1) ?? [];
+  const id = ids.find(step => presentation.steps[step].fragment === reference.fragment);
+  if (id !== undefined) inspectModelStep(id);
 }
 
 function validFileName(name) {
-  return typeof name === "string" && /^[a-z0-9_-][a-z0-9_.-]{0,79}\.(behaviou?r|viz|json)$/i.test(name);
+  return typeof name === "string" && /^[a-z0-9_-][a-z0-9_.-]{0,79}\.(behaviou?r|viz|ya?ml)$/i.test(name);
 }
 
 function availableName(name) {
-  const parts = name.match(/^(.*)(\.(?:behaviou?r|viz|json))$/i);
+  const parts = name.match(/^(.*)(\.(?:behaviou?r|viz|ya?ml))$/i);
   let candidate = name;
   for (let i = 2; Object.hasOwn(drafts, candidate); i++) {
     const suffix = "-" + i;
@@ -1448,7 +1620,7 @@ function availableName(name) {
 
 async function openFile(file) {
   try {
-    if (!validFileName(file.name)) throw new Error("Choose a .behavior, .viz, or mapping .json file.");
+    if (!validFileName(file.name)) throw new Error("Choose a .behavior, .viz, .yaml, or .yml file.");
     const text = await file.text();
     if (editor.readOnly) return;
     const name = drafts[file.name] === text ? file.name : availableName(file.name);
@@ -1466,7 +1638,6 @@ editor.addEventListener("input", event => {
   drafts[currentFile] = editor.value;
   if (isMapping(currentFile)) {
     refreshHighlight();
-    feedback("Mapping changed. Save it to use the new values in a rule.");
     return;
   }
   const source = sourceInput(editor.value);
@@ -1480,8 +1651,7 @@ editor.addEventListener("input", event => {
     $("chart-export").disabled = true;
     $("chart-content").replaceChildren();
     for (const id of ["chart-scope", "chart-aggregation", "chart-bins", "chart-width"]) $(id).value = "";
-    feedback("Declaration changed. Preview to refresh the visualization.");
-  } else feedback("Rules changed. Run to refresh the output.");
+  }
 });
 editor.addEventListener("scroll", () => {
   syncHighlightScroll();
@@ -1514,10 +1684,10 @@ editorWrap.addEventListener("drop", event => {
     : "behavioral" + between + JSON.stringify(name);
   const before = editor.value;
   editor.setRangeText(declaration, source.start, source.fileEnd ?? source.end, "preserve");
-  viewCorpus = false;
-  modelView = "input";
-  if (editor.value === before) showModel("input");
-  else editor.dispatchEvent(new Event("input"));
+  modelView = corpus ? "unified" : input.name;
+  const updated = sourceInput(editor.value);
+  if (editor.value !== before) editor.dispatchEvent(new Event("input"));
+  if (updated.model === source.model && updated.file === source.file) void loadModels();
   editor.focus();
   feedback("Input set to " + input.name + ".");
 });
@@ -1551,15 +1721,44 @@ editor.addEventListener("keydown", event => {
     }
   }
 });
-for (const tab of document.querySelectorAll("[data-model]")) {
-  tab.addEventListener("click", () => {
-    if (tab.dataset.model === "input") viewCorpus = false;
-    if (tab.dataset.model === "visualization" &&
-        ($("chart-scope").value === "trajectory" || !$("chart-content").hasChildNodes())) {
-      void previewVisualization();
-    } else showModel(tab.dataset.model);
-  });
+$("preview-nav").addEventListener("click", event => {
+  const tab = event.target.closest("[data-model]");
+  if (!tab) return;
+  const view = tab.dataset.model;
+  if (view === "visualization") {
+    if ($("chart-scope").value === "trajectory" || !$("chart-content").hasChildNodes()) void previewVisualization();
+    else showModel(view);
+  } else if (view !== modelView) {
+    void loadModels(view);
+  }
+});
+
+function setPreviewFullscreen(expanded) {
+  $("model-panel").toggleAttribute("data-fullscreen", expanded);
+  $("preview-size").textContent = expanded ? "Exit full screen" : "Full screen";
 }
+
+$("preview-size").addEventListener("click", () => {
+  setPreviewFullscreen(!$("model-panel").hasAttribute("data-fullscreen"));
+});
+const evidenceDrawer = $("step-evidence");
+$("close-evidence").addEventListener("click", () => evidenceDrawer.close());
+evidenceDrawer.addEventListener("click", event => {
+  if (event.target === evidenceDrawer && event.clientX >= evidenceDrawer.getBoundingClientRect().right) evidenceDrawer.close();
+});
+evidenceDrawer.addEventListener("close", () => {
+  if (evidenceDrawer.open) return;
+  const marker = evidenceTrigger?.isConnected ? evidenceTrigger : $("sequence").querySelector('[aria-pressed="true"]');
+  (marker ?? document.querySelector('[data-model][aria-pressed="true"]'))?.focus({preventScroll: true});
+  evidenceTrigger = undefined;
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !event.defaultPrevented && !evidenceDrawer.open && $("model-panel").hasAttribute("data-fullscreen")) {
+    event.preventDefault();
+    setPreviewFullscreen(false);
+    $("preview-size").focus({preventScroll: true});
+  }
+});
 $("toggle-explorer").addEventListener("click", event => {
   const explorer = $("explorer");
   explorer.hidden = !explorer.hidden;
@@ -1568,8 +1767,14 @@ $("toggle-explorer").addEventListener("click", event => {
 });
 $("trajectory").addEventListener("change", () => {
   void loadModels();
-  if (modelView === "visualization" && $("chart-scope").value === "trajectory") void previewVisualization();
+  if (modelView === "visualization") {
+    $("chart-scope").value = "trajectory";
+    void previewVisualization();
+  }
 });
+for (const id of ["compare-models", "comparison-run"]) {
+  $(id).addEventListener("change", () => showModel(modelView));
+}
 $("chart-export").addEventListener("click", () => void previewVisualization(true));
 $("compare-timelines").addEventListener("change", event => {
   const enabled = event.currentTarget.checked;
@@ -1584,6 +1789,56 @@ for (const id of ["chart-scope", "chart-aggregation", "chart-bins", "chart-width
     void previewVisualization();
   });
 }
+const fileMenu = $("file-menu");
+const fileActions = $("file-actions");
+const fileNav = fileMenu.closest(".file-nav");
+
+function previewFileToDelete() {
+  if (isMapping(currentFile)) return;
+  if (savedModels.has(modelView)) return {kind: "model", name: modelView, label: "Delete model…"};
+  if (modelView === "visualization") {
+    const name = currentFile.replace(/\.viz$/i, ".vir.json");
+    if (savedExports.has(name)) return {kind: "export", name, label: "Delete VIR export…"};
+  }
+}
+
+function setFileMenu(open) {
+  if (open) {
+    const file = previewFileToDelete();
+    const action = $("delete-preview-file");
+    action.hidden = !file;
+    $("delete-preview-divider").hidden = !file;
+    if (file) action.textContent = file.label;
+  }
+  fileMenu.setAttribute("aria-expanded", String(open));
+  fileActions.hidden = !open;
+}
+
+fileMenu.addEventListener("click", () => setFileMenu(fileActions.hidden));
+fileNav.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !fileActions.hidden) {
+    event.preventDefault();
+    setFileMenu(false);
+    fileMenu.focus();
+  }
+});
+fileNav.addEventListener("focusout", event => {
+  if (event.relatedTarget && !fileNav.contains(event.relatedTarget)) setFileMenu(false);
+});
+document.addEventListener("pointerdown", event => {
+  if (!fileActions.hidden && !fileNav.contains(event.target)) setFileMenu(false);
+});
+fileActions.addEventListener("click", event => {
+  if (event.target.closest("button:enabled")) {
+    setFileMenu(false);
+    fileMenu.focus();
+  }
+}, {capture: true});
+
+$("delete-preview-file").addEventListener("click", () => {
+  const file = previewFileToDelete();
+  if (file) requestDelete(file.kind, file.name, true);
+});
 $("reset").addEventListener("click", () => {
   drafts[currentFile] = baselines[currentFile];
   delete editorPositions[currentFile];
@@ -1608,20 +1863,20 @@ $("cancel-delete").addEventListener("click", () => $("delete-file-dialog").close
 $("delete-file-dialog").addEventListener("cancel", event => {
   if ($("confirm-delete").disabled) event.preventDefault();
 });
-$("delete-file-form").addEventListener("submit", deleteExplorerFile);
+$("delete-file-form").addEventListener("submit", deleteFile);
 $("file-name").addEventListener("input", event => event.currentTarget.setCustomValidity(""));
 $("new-file-form").addEventListener("submit", event => {
   event.preventDefault();
   const field = $("file-name");
   const entered = field.value.trim();
-  const name = /\.(?:behaviou?r|viz|json)$/i.test(entered) ? entered : entered + newFiles[newFileKind].extension;
+  const name = /\.(?:behaviou?r|viz|ya?ml)$/i.test(entered) ? entered : entered + newFiles[newFileKind].extension;
   if (!validFileName(name) || Object.hasOwn(drafts, name)) {
     field.setCustomValidity(Object.hasOwn(drafts, name) ? "That file is already open." : "Use letters, numbers, dots, dashes, or underscores.");
     field.reportValidity();
     return;
   }
   const text = isMapping(name)
-    ? '{\n  "entries": [\n    {"key": ["example"], "value": "LABEL"}\n  ]\n}\n'
+    ? 'entries:\n  example: LABEL\n'
     : isVisualization(name)
     ? 'visualize ActionHistogram from unified {\n    histogram Action;\n    x := count();\n'
       + '    unit trajectory;\n    series := trajectory.agent.family;\n}\n'
@@ -1685,15 +1940,14 @@ Promise.all([request("/api/examples"), request("/api/trajectories"), request("/a
   }
   for (const [name, text] of Object.entries(files)) addFile(name, text);
   corpusName = artifacts.corpus;
-  for (const name of artifacts.models) savedModels.add(name);
-  for (const name of artifacts.deletableModels) deletableModels.add(name);
+  for (const name of artifacts.deletableModels) savedModels.add(name);
   for (const name of artifacts.exports) savedExports.add(name);
   renderExplorer();
   initialized = true;
   setFile("classify.behavior");
   editor.disabled = false;
   for (const id of ["reset", "new-file", "new-mapping", "new-visualization", "open-file", "save-file"]) $(id).disabled = false;
-  feedback(trajectories.length ? "Ready to run a transformation." : "The current corpus has no trajectories.");
+  if (!trajectories.length) feedback("The current corpus has no trajectories.");
 }).catch(error => feedback(error.message, true));
 </script>
 </body>

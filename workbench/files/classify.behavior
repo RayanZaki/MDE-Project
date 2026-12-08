@@ -1,6 +1,7 @@
 transform from unified {
-    import tools from "action-labels.json";
-    import exits from "test-outcomes.json";
+    select Action;
+    import tools from "action-labels.yaml";
+    import exits from "test-outcomes.yaml";
 
     // Demo conventions for test runners and explicitly named test scripts.
     rule shellTest {

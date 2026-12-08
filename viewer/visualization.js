@@ -218,49 +218,51 @@ function renderVisualization(container, artifact, inspect, compare = false) {
   draw();
 }
 
-function renderBehaviorDiagram(container, steps, ids, selected, inspect) {
-  const lanes = ["READ", "EDIT", "TEST", "OTHER"];
-  const actions = ids.map((id, index) => {
-    const step = steps[id];
-    const kind = step.kind.toUpperCase();
-    return {id, step, position: index + 1, lane: lanes.includes(kind) ? kind : "OTHER"};
-  }).filter(({step}) => step.kind !== "Message" && step.kind !== "Observation");
-  if (!actions.length) {
-    container.append(element("p", "This trajectory has no action steps.", "empty"));
+function renderModelDiagram(container, steps, ids, selected, inspect, {
+  stepCount = ids.length, stepWidth, kinds = [...new Set(ids.map(id => steps[id].kind))]
+} = {}) {
+  if (!ids.length) {
+    container.append(element("p", "This trajectory has no steps.", "empty"));
     return;
   }
+  const positioned = ids.map((id, index) => ({id, step: steps[id], position: index + 1}));
 
-  const interval = ids.length <= 10 ? 1 : Math.max(5, Math.ceil(ids.length / 100) * 10);
-  const axisEnd = Math.ceil(ids.length / interval) * interval;
+  const interval = stepCount <= 10 ? 1 : Math.max(5, Math.ceil(stepCount / 100) * 10);
+  const axisEnd = Math.ceil(stepCount / interval) * interval;
   const viewport = element("div", null, "behavior-viewport");
   viewport.tabIndex = 0;
   viewport.setAttribute("role", "region");
-  viewport.setAttribute("aria-label", "Behavioral actions by step");
+  viewport.setAttribute("aria-label", "Trajectory steps");
   const grid = element("div", null, "behavior-grid");
-  const positions = new Set(actions.map(({lane, position}) => lane + ":" + position));
-  const adjacent = actions.some(({lane, position}) => positions.has(lane + ":" + (position + 1)));
-  grid.style.setProperty("--plot-min", (axisEnd * (adjacent ? 16 : 12) + 24) + "px");
+  if (stepWidth === undefined) {
+    const adjacent = positioned.some(({step}, index) => step.kind === positioned[index + 1]?.step.kind);
+    stepWidth = adjacent ? 16 : 12;
+  }
+  grid.style.setProperty("--plot-min", (axisEnd * stepWidth + 24) + "px");
   const tracks = new Map();
-  for (const lane of lanes) {
-    const label = element("span", lane, "behavior-lane");
+  const colors = ["#8095b1", "#3985ff", "#67b8bf", "#a966ff", "#e6ae65", "#d58bbc", "#a1b985"];
+  for (const [index, kind] of kinds.entries()) {
+    const label = element("span", kind || "(empty kind)", "behavior-lane");
     const track = element("div", null, "behavior-track");
-    tracks.set(lane, track);
+    track.style.setProperty("--marker", colors[index % colors.length]);
+    tracks.set(kind, track);
     grid.append(label, track);
   }
 
-  for (const {id, step, position, lane} of actions) {
+  for (const {id, step, position} of positioned) {
     const tone = timelineTone(step.fields.outcome);
     const button = element("button", null, "behavior-mark");
     button.type = "button";
-    button.dataset.lane = lane;
+    button.dataset.kind = step.kind;
     button.dataset.tone = tone;
     button.dataset.step = id;
     button.style.setProperty("--position", position / axisEnd);
-    button.title = "Step " + position + " · " + stepLabel(step);
+    const label = [stepLabel(step), step.fields.tool].filter(Boolean).join(" · ");
+    button.title = "Step " + position + " · " + label;
     button.setAttribute("aria-label", button.title);
     button.setAttribute("aria-pressed", String(id === selected));
-    button.addEventListener("click", () => inspect(id));
-    tracks.get(lane).append(button);
+    button.addEventListener("click", () => inspect(id, button));
+    tracks.get(step.kind).append(button);
   }
 
   const axis = element("div", null, "behavior-axis");
@@ -272,6 +274,7 @@ function renderBehaviorDiagram(container, steps, ids, selected, inspect) {
   grid.append(element("span", "Step", "behavior-axis-label"), axis);
   viewport.append(grid);
   container.append(viewport);
+  return viewport;
 }
 
 function renderTimelineComparison(container, views, inspect) {
@@ -509,18 +512,49 @@ function renderTransitionGraph(container, view, inspect) {
   }
 
   const marks = [];
-  function attach(mark, title, context, select) {
+  let activeMark;
+  function updateSelection(mark, context = []) {
+    activeMark = mark;
+    for (const item of marks) {
+      const active = item.mark === mark;
+      item.mark.setAttribute("aria-pressed", String(active));
+      item.shortcut?.setAttribute("aria-pressed", String(active));
+      item.mark.classList.toggle("graph-muted", Boolean(mark) && !active && !item.context.some(id => context.includes(id)));
+    }
+  }
+
+  function clearSelection() {
+    if (!activeMark) return;
+    const focusedMark = details.contains(document.activeElement) ? activeMark : undefined;
+    updateSelection(undefined);
+    details.replaceChildren();
+    focusedMark?.focus({preventScroll: true});
+  }
+
+  plot.addEventListener("click", event => {
+    if (event.target === graphic || event.target === plot) clearSelection();
+  });
+  for (const target of [plot, details, list]) {
+    target.addEventListener("keydown", event => {
+      if (event.key !== "Escape" || !activeMark) return;
+      event.preventDefault();
+      clearSelection();
+    });
+  }
+
+  function attach(mark, title, context, select, shortcut) {
     mark.setAttribute("role", "button");
     mark.setAttribute("tabindex", "0");
     mark.setAttribute("aria-label", title);
     mark.setAttribute("aria-pressed", "false");
+    shortcut?.setAttribute("aria-pressed", "false");
     mark.prepend(svg("title", {}, title));
     const activate = () => {
-      for (const item of marks) {
-        const active = item.mark === mark;
-        item.mark.setAttribute("aria-pressed", String(active));
-        item.mark.classList.toggle("graph-muted", !active && !item.context.some(id => context.includes(id)));
+      if (activeMark === mark) {
+        clearSelection();
+        return;
       }
+      updateSelection(mark, context);
       select();
     };
     mark.addEventListener("click", activate);
@@ -529,7 +563,7 @@ function renderTransitionGraph(container, view, inspect) {
       event.preventDefault();
       activate();
     });
-    marks.push({mark, context});
+    marks.push({mark, context, shortcut});
     return activate;
   }
   const directions = new Set(view.edges.map(edge => edge.from + " " + edge.to));
@@ -545,16 +579,16 @@ function renderTransitionGraph(container, view, inspect) {
       svg("path", {d: routed.path, class: "graph-line", "stroke-width": 1.5 + 5 * Math.sqrt(edge.count / largestEdge),
         "marker-end": "url(#transition-arrow)"}),
       svg("text", {x: routed.x, y: routed.y, class: "graph-count", "text-anchor": "middle"}, number.format(edge.count)));
-    const activate = attach(mark, title + " · " + description, [edge.from, edge.to],
-      () => showEvidence(title, description, edge.occurrences.map(pair => [pair.from, pair.to])));
-    graphic.append(mark);
     const row = element("li");
     const button = element("button", title + " · " + number.format(edge.count) + " · "
       + percent.format(edge.probability), "chart-link");
     button.type = "button";
+    const activate = attach(mark, title + " · " + description, [edge.from, edge.to],
+      () => showEvidence(title, description, edge.occurrences.map(pair => [pair.from, pair.to])), button);
+    graphic.append(mark);
     button.addEventListener("click", () => {
       activate();
-      details.scrollIntoView({block: "nearest"});
+      if (activeMark === mark) details.scrollIntoView({block: "nearest"});
     });
     row.append(button);
     index.append(row);

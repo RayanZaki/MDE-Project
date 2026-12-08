@@ -39,6 +39,7 @@ trajectory_sampling/data/samples/**/*.eval_logs.txt
 *.csv
 
 # Eclipse / Xtext generated folders
+eclipse/mde.trajectory.behavior/lib/snakeyaml-engine-*.jar
 **/.metadata/
 **/bin/
 **/target/

@@ -1,0 +1,8 @@
+entries:
+  edit: EDIT
+  create: EDIT
+  str_replace_editor.str_replace: EDIT
+  str_replace_editor.insert: EDIT
+  str_replace_editor.create: EDIT
+  open: READ
+  str_replace_editor.view: READ

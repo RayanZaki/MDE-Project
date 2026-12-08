@@ -2,11 +2,13 @@ package mde.trajectory.behavior;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertThrows;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.eclipse.emf.common.util.URI;
@@ -93,14 +95,14 @@ public class BehaviorRunnerTest {
     }
 
     @Test
-    public void matchesOverlapAndOnlySkipsExplicitlyIgnoredElements() throws Exception {
-        Path input = fixture("edit,test=1,edit,message,test=1,edit");
+    public void overlappingMatchesOmitIgnoredStepsOnlyInsideAnEmittedReplacement() throws Exception {
+        Path input = fixture("message,edit,test=1,edit,message,test=1,edit,message,test=0,edit,message");
         Path actions = output("actions.xmi");
         Path specs = output("classify.behavior");
         Files.writeString(specs, Files.readString(EXAMPLES.resolve("classify.behavior"))
                 .replace("select Action;", "select Action, Message;"));
-        Files.copy(EXAMPLES.resolve("action-labels.json"), output("action-labels.json"));
-        Files.copy(EXAMPLES.resolve("test-outcomes.json"), output("test-outcomes.json"));
+        Files.copy(EXAMPLES.resolve("action-labels.yaml"), output("action-labels.yaml"));
+        Files.copy(EXAMPLES.resolve("test-outcomes.yaml"), output("test-outcomes.yaml"));
         BehaviorRunner.run(specs, input, actions);
 
         Path rule = output("overlap.behavior");
@@ -109,31 +111,73 @@ public class BehaviorRunnerTest {
         Files.writeString(rule, "transform from behavioral { " + pattern + tail);
         Path strict = output("strict.xmi");
         BehaviorRunner.run(rule, actions, strict);
-        assertEquals(List.of("Loop", "Message", "TEST", "EDIT"), kinds(steps(models(), strict)));
+        assertEquals(List.of("Message", "Loop", "Message", "TEST", "EDIT", "Message", "TEST", "EDIT", "Message"),
+                kinds(steps(models(), strict)));
 
         Files.writeString(rule, "transform from behavioral { " + pattern + " ignore Message;" + tail);
         Path ignored = output("ignored.xmi");
         BehaviorRunner.run(rule, actions, ignored);
         List<EObject> result = steps(models(), ignored);
-        assertEquals(List.of("Loop", "Loop", "Message"), kinds(result));
-        assertSame(list(result.get(0), "origins").get(2), list(result.get(1), "origins").get(0));
+        assertEquals(List.of("Message", "Loop", "Loop", "Message", "TEST", "EDIT", "Message"), kinds(result));
+        assertEquals(List.of("EDIT", "TEST", "EDIT"), kinds(list(result.get(2), "matched")));
+        assertSame(list(result.get(1), "origins").get(2), list(result.get(2), "origins").get(0));
     }
 
     @Test
-    public void importsTupleKeysFromDifferentSourceTypes() throws Exception {
+    public void importsOrderedTupleKeysFromYaml() throws Exception {
         Path input = fixture("test=1,test=0");
         Path spec = output("tuple.behavior");
-        Files.writeString(output("labels.json"),
-                "{\"entries\":[{\"key\":[\"pytest\",1],\"value\":\"FailedCheck\"}]}");
-        Files.writeString(spec, "transform from unified { import labels from \"labels.json\";"
-                + " rule testResult { match Action as a -> Observation as o;"
-                + " emit lookup labels[a.tool, o.exitCode]; } }");
-        Path derived = output("checks.xmi");
+        Files.writeString(output("labels.yaml"), """
+                entries:
+                  ? [pytest, 1]
+                  : FailedCheck
+                  ? [0, pytest]
+                  : WrongOrder
+                default: OtherCheck
+                """);
+        Files.writeString(spec, """
+                transform from unified {
+                    import labels from "labels.yaml";
+                    rule testResult {
+                        match Action as a -> Observation as o;
+                        emit lookup labels[a.tool, o.exitCode];
+                    }
+                }
+                """);
+        Path derived = output("yaml-checks.xmi");
         BehaviorRunner.run(spec, input, derived);
         ResourceSet resources = models();
         List<EObject> result = steps(resources, derived);
-        assertEquals(List.of("FailedCheck", "Action", "Observation"), kinds(result));
+        assertEquals(List.of("FailedCheck", "OtherCheck"), kinds(result));
         assertEquals(steps(resources, input).subList(0, 2), list(result.get(0), "origins"));
+    }
+
+    @Test
+    public void yamlDistinguishesNullFromTextAndAppliesDefaultsOnlyOnMiss() {
+        LookupTable table = LookupTable.read("outcomes.yml", """
+                entries:
+                  null: unknown
+                  "null": literal
+                  0: passed
+                  skip: null
+                default: failed
+                """);
+        assertEquals("unknown", table.get(Collections.singletonList(null)));
+        assertEquals("literal", table.get(List.of("null")));
+        assertEquals("passed", table.get(List.of("0")));
+        assertEquals("failed", table.get(List.of("1")));
+        assertNull(table.get(List.of("skip")));
+    }
+
+    @Test
+    public void rejectsDuplicateAndInvalidYamlEntries() {
+        var duplicate = assertThrows(IllegalArgumentException.class,
+                () -> LookupTable.read("duplicate.yaml", "entries: {0: passed, \"0\": duplicate}"));
+        assertEquals("Duplicate mapping key in duplicate.yaml entry 2.", duplicate.getMessage());
+        assertThrows(IllegalArgumentException.class,
+                () -> LookupTable.read("duplicate-field.yaml", "entries: {}\nentries: {}"));
+        assertThrows(IllegalArgumentException.class,
+                () -> LookupTable.read("invalid-value.yaml", "entries: {read: [READ]}"));
     }
 
     private Path fixture(String sequence) throws Exception {

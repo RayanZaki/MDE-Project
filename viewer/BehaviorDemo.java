@@ -1,15 +1,11 @@
 package mde.trajectory.behavior;
 
 import com.google.gson.Gson;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonToken;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
-import java.io.StringReader;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
@@ -45,10 +41,10 @@ public final class BehaviorDemo {
     private static final Path FILES = Path.of("..").resolve(WORKBENCH).resolve("files");
     private static final Path MODELS = Path.of("..").resolve(WORKBENCH).resolve("models");
     private static final Path VISUALIZATIONS = Path.of("..").resolve(WORKBENCH).resolve("visualizations");
-    private static final Set<String> EXAMPLE_MAPPINGS = Set.of("action-labels.json", "test-outcomes.json");
+    private static final Set<String> EXAMPLE_MAPPINGS = Set.of("action-labels.yaml", "test-outcomes.yaml");
     private static final Pattern FILE_NAME = Pattern.compile("[a-z0-9_-][a-z0-9_.-]{0,79}\\.behaviou?r",
             Pattern.CASE_INSENSITIVE);
-    private static final Pattern MAPPING_NAME = Pattern.compile("[a-z0-9_-][a-z0-9_.-]{0,79}\\.json",
+    private static final Pattern MAPPING_NAME = Pattern.compile("[a-z0-9_-][a-z0-9_.-]{0,79}\\.ya?ml",
             Pattern.CASE_INSENSITIVE);
     private static final Pattern CHART_NAME = Pattern.compile("[a-z0-9_-][a-z0-9_.-]{0,79}\\.viz",
             Pattern.CASE_INSENSITIVE);
@@ -69,7 +65,7 @@ public final class BehaviorDemo {
                 "classify", Files.readString(EXAMPLES.resolve("classify.behavior")),
                 "repair", Files.readString(EXAMPLES.resolve("repair.behavior")));
         EObject unified = BehaviorRunner.loadUnified(corpus);
-        List<Map<String, String>> runs = children(unified, "trajectories").stream().map(BehaviorDemo::describe).toList();
+        List<JsonObject> runs = children(unified, "trajectories").stream().map(BehaviorDemo::describe).toList();
         Map<String, Object> inputs = Map.of("runs", runs, "unifiedFields", unifiedFields(unified.eClass()));
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
         String address = "127.0.0.1:" + server.getAddress().getPort();
@@ -158,7 +154,7 @@ public final class BehaviorDemo {
                     if ("/api/transform".equals(path) && !FILE_NAME.matcher(source.name()).matches()) {
                         throw new IllegalArgumentException("Open a .behavior file to run a transformation.");
                     }
-                    if (MAPPING_NAME.matcher(source.name()).matches()) validateMapping(source);
+                    if (MAPPING_NAME.matcher(source.name()).matches()) LookupTable.read(source.name(), source.text());
                     String savedPath = saveFile(source);
                     sourceSaved = true;
                     if ("/api/files".equals(path)) {
@@ -197,14 +193,14 @@ public final class BehaviorDemo {
                 || !(FILE_NAME.matcher(name.getAsString()).matches() || CHART_NAME.matcher(name.getAsString()).matches()
                         || MAPPING_NAME.matcher(name.getAsString()).matches())
                 || text == null || !text.isJsonPrimitive() || !text.getAsJsonPrimitive().isString()) {
-            throw new IllegalArgumentException("Expected a .behavior, .viz, or mapping .json file name and its source text.");
+            throw new IllegalArgumentException("Expected a .behavior, .viz, .yaml, or .yml file name and its source text.");
         }
         return new SourceFile(name.getAsString(), text.getAsString());
     }
 
     private static Path mappingFile(String name) {
         if (!MAPPING_NAME.matcher(name).matches()) {
-            throw new IllegalArgumentException("Use a mapping filename ending in .json without a directory path.");
+            throw new IllegalArgumentException("Use a mapping filename ending in .yaml or .yml without a directory path.");
         }
         Path saved = FILES.resolve(name);
         if (Files.isDirectory(FILES.getParent(), LinkOption.NOFOLLOW_LINKS)
@@ -212,17 +208,6 @@ public final class BehaviorDemo {
                 && Files.isRegularFile(saved, LinkOption.NOFOLLOW_LINKS)) return saved;
         if (EXAMPLE_MAPPINGS.contains(name)) return EXAMPLES.resolve(name);
         throw new IllegalArgumentException("Mapping " + name + " was not found. Save it in the workbench first.");
-    }
-
-    private static void validateMapping(SourceFile source) {
-        JsonElement data;
-        try (var reader = new JsonReader(new StringReader(source.text()))) {
-            data = JSON.getAdapter(JsonElement.class).read(reader);
-            if (reader.peek() != JsonToken.END_DOCUMENT) throw new IllegalArgumentException("Trailing content.");
-        } catch (IOException | RuntimeException failure) {
-            throw new IllegalArgumentException("Invalid JSON in " + source.name() + ": " + errorMessage(failure), failure);
-        }
-        BehaviorRunner.validateMapping(source.name(), data);
     }
 
     private static void addFiles(Map<String, String> saved, Path directory, Pattern pattern) throws IOException {
@@ -445,7 +430,14 @@ public final class BehaviorDemo {
             for (EObject source = trajectory; source != null; source = (EObject) property(source, "origin")) {
                 models.add(0, sequence(source));
             }
-            return Map.of("models", models, "steps", steps);
+            Map<String, Object> result = new LinkedHashMap<>();
+            result.put("models", models);
+            result.put("steps", steps);
+            EObject origin = (EObject) property(trajectory, "origin");
+            if (origin != null && origin.eResource() != null) {
+                result.put("parent", origin.eResource().getURI().lastSegment());
+            }
+            return result;
         }
 
         private List<String> sequence(EObject trajectory) {
@@ -485,11 +477,18 @@ public final class BehaviorDemo {
         }
     }
 
-    private static Map<String, String> describe(EObject trajectory) {
+    private static JsonObject describe(EObject trajectory) {
         EObject task = (EObject) property(trajectory, "task");
         EObject agent = (EObject) property(trajectory, "agent");
-        return Map.of("task", display(property(task, "instanceId")), "runId", display(property(trajectory, "runId")),
-                "agent", display(property(agent, "family")));
+        EObject outcome = (EObject) property(trajectory, "outcome");
+        JsonObject run = new JsonObject();
+        run.addProperty("task", display(property(task, "instanceId")));
+        run.addProperty("runId", display(property(trajectory, "runId")));
+        run.addProperty("agent", display(property(agent, "family")));
+        if (property(outcome, "resolved") instanceof Boolean resolved) {
+            run.addProperty("resolved", resolved);
+        }
+        return run;
     }
 
     private static Map<String, Map<String, String>> unifiedFields(EClass root) {

@@ -13,7 +13,7 @@ The project compares trajectories from multiple coding agents on the same tasks 
   - `docs/MDE Project Plan Coding Agent Trajectory DSL.md` — project plan
   - `docs/scope-note.md` — short project scope and non-goals
 - `eclipse/` — Eclipse workspace for the modeling toolchain
-- `examples/behavior/` — runnable behavioral transformations and JSON mappings
+- `examples/behavior/` — runnable behavioral transformations and YAML mappings
 - `examples/visualization/` — small `.viz` declarations for charts, timelines, and transition graphs
 - `eclipse/model/visualization.schema.json` — versioned JSON contract for compiled views
 - `viewer/` — workbench server, launchers, and generated offline HTML exports
@@ -43,7 +43,8 @@ This keeps the repo portable and lightweight while preserving a valid, small fix
 
 ## Eclipse / Xtext setup
 
-Use Eclipse Modeling Tools with Xtext, Xtend, and MWE2 support. Import `eclipse/` and
+Use Eclipse Modeling Tools with Xtext, Xtend, and MWE2 support. Run `npm run demo -- --prepare`
+from the repository root to install the pinned YAML parser before building in Eclipse. Import `eclipse/` and
 `eclipse/mde.trajectory.behavior/` as existing projects. The sections below give the
 MWE2 workflow and launch arguments. Eclipse and Xtext build output is generated locally.
 
@@ -80,7 +81,7 @@ fresh unified corpus. Run `mde.trajectory.behavior.BehaviorRunner` twice from th
 ```
 
 The [classification example](examples/behavior/classify.behavior) explicitly selects actions,
-imports JSON mappings, and uses observed shell exit codes for test outcomes. Its test-command
+imports YAML mappings, and uses observed shell exit codes for test outcomes. Its test-command
 heuristics are for the demonstration, and missing exit codes yield `unknown`. The
 [repair example](examples/behavior/repair.behavior) replaces an edit followed immediately by
 a test and carries the test outcome and edit target forward.
@@ -90,16 +91,28 @@ Use `where action.tool == "pytest";` to compare a field and `outcome := test.out
 `emit` to assign an output field.
 
 Rules match the original input of each transformation. They match consecutive selected steps unless
-they explicitly list kinds in an `ignore` clause. Ignored steps stay in the output. Every match emits at the
-first matched position, including overlaps. At the same position, replacements appear in rule
-order. Unmatched selected steps carry forward. Without `select`, all steps are eligible to carry
-forward.
+they explicitly list kinds in an `ignore` clause. When a rule emits a replacement, it omits any
+ignored steps between the matched steps. Each replacement appears at the first matched position,
+including when matches overlap. At the same position, replacements appear in rule order. Selected
+steps outside all replacement spans carry forward. Without `select`, all steps are eligible to
+carry forward.
 
-Imports resolve relative to the specification. Each mapping has `entries` with an ordered `key`
-array and one scalar `value`, plus an optional `default`. Lookups can combine fields from any bound
-step or navigate single-valued references such as `action.observation.exitCode`. Values are
-compared and stored as strings, with JSON `null` representing missing data. If a lookup supplies
-no output kind, that rule emits no replacement for the match.
+Imports resolve relative to the specification. A YAML mapping has a required `entries` map and
+an optional `default`. Each entry maps a scalar key or an ordered list of key fields to a scalar value.
+
+```yaml
+entries:
+  ? [execute_bash, 0]
+  : passed
+  ? [execute_bash, null]
+  : unknown
+default: failed
+```
+
+For example, `lookup exits[action.tool, action.observation.exitCode]` uses the fields in that order.
+Unquoted `null` matches missing data. Quoted `"null"` matches the text. Scalars are compared as
+strings, so `0` and `"0"` are duplicate keys. Use the same number of fields in every key as the lookup.
+The default applies to unmatched keys. A lookup that supplies no output kind emits no replacement.
 
 Keep the unified and intermediate XMI files with the final model so EMF can resolve its origins.
 Each rewritten step stores its pattern bindings in order as `matched` references. The `origins`
@@ -115,35 +128,41 @@ After running `GenerateBehavior.mwe2` and generating `workbench/corpus.xmi` with
 npm run demo
 ```
 
-The launcher uses Node.js, Java 17, and the Eclipse Modeling Tools plugins. It compiles the
+The launcher uses Node.js 18 or later, Java 17, and the Eclipse Modeling Tools plugins. It downloads
+the pinned YAML parser on first use if needed. It compiles the
 Java sources and starts the local server without an npm install. It uses
 `/Applications/Eclipse.app/Contents/Eclipse/plugins` by default. Set `ECLIPSE_PLUGINS` if your
 Eclipse installation is elsewhere. To use a different corpus or port, pass a path relative to
 the repository root and an optional port, for example `npm run demo -- workbench/corpus.xmi 8766`.
 
 Open [the local workbench](http://127.0.0.1:8765/) while the application is running.
-Use **Explorer** to toggle the sidebar. Click a rule to replace the file shown in the editor,
-or click an XMI model to open it in the model viewer. Drag the corpus or a saved model into the
-editor to set the rule's input.
+Use **Explorer** to toggle the sidebar and select source files. Open saved XMI models from
+the preview tabs. Drag the corpus entry or a model tab into the editor to set the rule's input.
 Start a rule file with `transform from unified {` or `transform from behavioral "classify" {`.
 The behavioral source reads `classify.xmi`. The `.xmi` suffix is optional. The workbench uses
 the rule filename for its output and looks up declared step kinds and fields by the saved model's
 filename stem.
 **Run transformation** saves the current rule and applies it to every trajectory in the declared input.
-Use **View trajectory**, **View input**, and **View output** to inspect the selected trajectory without
-rerunning the transformation. Behavioral models show action markers in Read, Edit, Test, and
-Other lanes at their original step positions. Click a marker or unified step and follow **Source
-steps** to the original evidence.
+Choose a trajectory, then switch between **Unified** and any saved model tab. The tabs include
+separate branches and chained transformations. The footer shows the step and rewrite counts.
+The model viewer creates one lane per step kind present in the
+selected trajectory and places markers at their original step positions. Click a marker to open
+its fields and source evidence in the left drawer. Close it with **Close**, Escape, or a click
+outside the drawer. The badge beside the agent name above each model diagram shows the run's
+recorded benchmark outcome.
+Colored test markers show individual test outcomes. **Compare agents** stacks two runs of the
+same task with shared lanes, a common step scale, and synchronized horizontal scrolling. **Full screen** expands the preview to the browser window. Use **Exit full
+screen** or Escape to return to the split view.
 For command-line transformations, the input XMI comes from the program argument.
 
-**New file** in the Explorer opens a starter transformation with an editable source declaration.
-**Save file** writes the current source to `workbench/files/`. Saved files appear in the Explorer
-when you reopen the workbench.
+Use the **File** menu to create or open a rule, mapping, or visualization. **Save file** stores
+the current source and **Reset file** restores its last saved or opened version. Saved files appear
+in the Explorer when you reopen the workbench.
 
-Use the **×** beside a file in the Explorer and confirm to delete it. You can delete saved
-rules, visualizations, behavioral XMI, and VIR JSON exports, or discard an unsaved file.
-Deleting a saved copy of a bundled example reveals the original example. Each action affects
-only the selected file. Recreate or replace a deleted model before running rules that use it.
+Use the **×** beside a source file in the Explorer to delete a saved file or discard an unsaved
+one. With a model tab selected, use **File → Delete model**. With a visualization preview open,
+use **File → Delete VIR export** to remove its saved export. Deleting a saved copy of a bundled
+example reveals the original. Recreate or replace a deleted model before running rules that use it.
 
 Successful transformations write individual XMI files under `workbench/models/` and show
 the saved path. For example, run `classify.behavior` to create `classify.xmi`, then run
@@ -160,12 +179,13 @@ to move focus out.
 Behavioral suggestions use the saved input model and fields declared by its producing rule file.
 Unsaved edits stay in the browser tab when you switch files.
 
-Use **New mapping** to create a JSON lookup table, or **Open file** to load an existing
-mapping. Edit it and choose **Save file** to put it in `workbench/files/`. In a
-transformation, add `import labels from "my-labels.json";` after the source declaration,
+Use **New mapping** to create a YAML lookup table, or **Open file** to load an existing
+mapping. The YAML editor highlights the mapping and uses the space normally occupied by the
+preview. Choose **Save file** to put the mapping in `workbench/files/`. In a
+transformation, add `import labels from "my-labels.yaml";` after the source declaration,
 then use `lookup labels[step.tool]` where `step` is a bound action. Press **Shift+Tab** after
 `from ` on the import line to see mapping filenames. The **Mappings** section includes
-the bundled `action-labels.json` and `test-outcomes.json`. A saved copy with the same
+the bundled `action-labels.yaml` and `test-outcomes.yaml`. A saved copy with the same
 name takes precedence.
 
 ## Visualization compiler
@@ -177,7 +197,8 @@ after changing the grammar.
 
 In the workbench, open a `.viz` example under **Visualizations** or pick **New visualization**.
 **Preview visualization** runs the compiler. Use **Scope** to compare agents on shared tasks,
-include all trajectories, or view just the selected trajectory. Switch a histogram between counts
+include all trajectories, or view just the selected trajectory. Choosing a run in the **Trajectory**
+picker switches the preview to that run. Switch a histogram between counts
 and relative frequency, or switch grouped bars between totals, means, medians, and shares.
 Hover or focus a bar for its values. Select it to inspect contributing steps. **Save file** stores
 the declaration under `workbench/visualizations/`, and **Save VIR JSON** stores the current
@@ -215,8 +236,8 @@ predates match membership, rerun its producing transformation. For the bundled e
 Open `action-flow.viz` for a directed graph of behavioral step kinds. Choose all trajectories,
 shared tasks, or the selected run with **Scope**. Node sizes reflect visits and arrow thickness
 reflects transition counts. Select an arrow or use the **Transitions** list to see its count and
-percentage of observed outgoing transitions. Each occurrence links to its source and destination
-steps. A `where` filter can remove a step from the graph and breaks adjacency at that position.
+percentage of observed outgoing transitions. Click the selection again, click empty graph space,
+or press Escape to clear it. Each occurrence links to its source and destination steps. A `where` filter can remove a step from the graph and breaks adjacency at that position.
 
 From `eclipse/`, compile an example against the unified corpus or a saved behavioral model:
 
@@ -307,3 +328,18 @@ See [docs/scope-note.md](docs/scope-note.md) for the project scope, non-goals, a
 
 The [behavioral model design](docs/behavior-model-design.md) records the earlier proposal. The
 [behavioral transformation DSL](#behavioral-transformation-dsl) section describes the current syntax and evaluator.
+
+## Future work
+
+### Behavioral DSL pattern matching
+
+- **Repeat a step kind.** A proposed `match EDIT+ as edits -> TEST as test;` would match one
+  or more consecutive edits followed by a test. Each edit and the test would appear in the
+  replacement's ordered match evidence. Define how rules can read fields from the repeated
+  `edits` binding.
+- **Ignore any intervening step kind.** A proposed `ignore *;` would allow
+  `match EDIT as edit -> TEST as test;` to skip to the next test. If the rule emits a
+  replacement, the skipped steps would be omitted from the output.
+- **Control overlapping matches.** The current evaluator checks each starting position.
+  With either extension, several edits could match the same test and emit several
+  replacements. Define how a rule can emit one repair attempt for the whole sequence.

@@ -35,7 +35,7 @@ When starting fresh, read in order:
   - `mde.trajectory.behavior/` — Xtext behavioral DSL, visualization compiler, runners, and tests
   - `model/behavior.ecore` — behavioral sequence metamodel
   - `model/visualization.schema.json` — versioned JSON contract for compiled views
-- `examples/behavior/` — runnable transformations and their JSON mappings
+- `examples/behavior/` — runnable transformations and their YAML mappings
 - `examples/visualization/` — small `.viz` declarations for charts, timelines, and transition graphs
 - `viewer/` — workbench server, launchers, and generated offline HTML exports (exports are ignored by Git)
   - `viewer/templates/` — HTML sources for the workbench, trajectory viewer, and replays
@@ -49,7 +49,8 @@ When starting fresh, read in order:
 
 ## Commands
 
-Behavioral transformation DSL: run `GenerateBehavior.mwe2` in the
+Behavioral transformation DSL: run `npm run demo -- --prepare` from the repository root to
+install the YAML parser for Eclipse. Run `GenerateBehavior.mwe2` in the
 `mde.trajectory.behavior` project, then follow the two
 `BehaviorRunner` invocations in the README. Run `BehaviorRunnerTest` as JUnit from `eclipse/`.
 For the interactive demo, run `npm run demo` from the repository root and open
@@ -124,7 +125,7 @@ Typical workflow:
 ## Current status
 
 The structural unified model records actions and observations. Behavioral transformations support
-JSON lookups, overlapping sequence replacements, ordered match membership, and XMI provenance.
+YAML lookups, overlapping sequence replacements, ordered match membership, and XMI provenance.
 The workbench previews grouped and stacked bars, histograms, line and scatter plots, timelines with
 repair overlays, and directed transition graphs. It exports evidence-linked VIR JSON with source fingerprints.
 Corpus comparison for the saved research questions is pending.

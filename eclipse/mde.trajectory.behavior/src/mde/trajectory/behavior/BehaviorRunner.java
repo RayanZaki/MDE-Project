@@ -1,8 +1,5 @@
 package mde.trajectory.behavior;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonParser;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -10,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -193,7 +191,7 @@ public final class BehaviorRunner {
         }
 
         Map<Integer, List<EObject>> replacements = new HashMap<>();
-        Set<Integer> replaced = new HashSet<>();
+        BitSet replaced = new BitSet(stream.size());
         for (int start = 0; start < stream.size(); start++) {
             for (Rule rule : transform.getRules()) {
                 Match match = match(rule, stream, start);
@@ -220,13 +218,14 @@ public final class BehaviorRunner {
                 elements(step, "origins").addAll(match.origins);
                 for (int position : match.positions) elements(step, "matched").add(stream.get(position));
                 replacements.computeIfAbsent(start, key -> new ArrayList<>()).add(step);
-                replaced.addAll(match.positions);
+                int last = match.positions.get(match.positions.size() - 1);
+                replaced.set(start, last + 1);
             }
         }
 
         for (int position = 0; position < stream.size(); position++) {
             output.addAll(replacements.getOrDefault(position, List.of()));
-            if (!replaced.contains(position)) output.add(carry(stream.get(position), behavior));
+            if (!replaced.get(position)) output.add(carry(stream.get(position), behavior));
         }
     }
 
@@ -344,36 +343,12 @@ public final class BehaviorRunner {
         Map<String, LookupTable> mappings = new HashMap<>();
         for (Mapping declaration : transform.getMappings()) {
             Path file = resolveMapping.apply(declaration.getFile());
-            LookupTable table = readMapping(declaration.getFile(), JsonParser.parseString(Files.readString(file)));
+            LookupTable table = LookupTable.read(file.getFileName().toString(), Files.readString(file));
             if (mappings.putIfAbsent(declaration.getName(), table) != null) {
                 throw new IllegalArgumentException("Duplicate mapping: " + declaration.getName());
             }
         }
         return mappings;
-    }
-
-    static void validateMapping(String name, JsonElement data) {
-        readMapping(name, data);
-    }
-
-    private static LookupTable readMapping(String name, JsonElement data) {
-        if (data == null || !data.isJsonObject() || !(data.getAsJsonObject().get("entries")
-                instanceof JsonArray entries)) {
-            throw new IllegalArgumentException(name + " must be a JSON object with an entries array.");
-        }
-        LookupTable table = new LookupTable(mappingScalar(data.getAsJsonObject().get("default"), name + " default"));
-        for (int index = 0; index < entries.size(); index++) {
-            JsonElement entry = entries.get(index);
-            String location = name + " entry " + (index + 1);
-            if (!entry.isJsonObject() || !(entry.getAsJsonObject().get("key") instanceof JsonArray members)) {
-                throw new IllegalArgumentException(location + " must be an object with a key array.");
-            }
-            List<String> key = new ArrayList<>();
-            for (JsonElement member : members) key.add(mappingScalar(member, location + " key"));
-            if (table.entries.containsKey(key)) throw new IllegalArgumentException("Duplicate mapping key in " + location + ".");
-            table.entries.put(key, mappingScalar(entry.getAsJsonObject().get("value"), location + " value"));
-        }
-        return table;
     }
 
     static Map<String, Set<String>> declaredFields(Transformation transform, Path mappingDirectory,
@@ -407,12 +382,6 @@ public final class BehaviorRunner {
             }
         }
         return fields;
-    }
-
-    private static String mappingScalar(JsonElement value, String location) {
-        if (value == null || value.isJsonNull()) return null;
-        if (value.isJsonPrimitive()) return value.getAsString();
-        throw new IllegalArgumentException(location + " must be a string, number, boolean, or null.");
     }
 
     private static String scalar(Object value) {
@@ -473,13 +442,5 @@ public final class BehaviorRunner {
         final Map<String, EObject> bindings = new HashMap<>();
         final Set<EObject> origins = new LinkedHashSet<>();
         final List<Integer> positions = new ArrayList<>();
-    }
-
-    private static final class LookupTable {
-        final Map<List<String>, String> entries = new HashMap<>();
-        final String fallback;
-
-        LookupTable(String fallback) { this.fallback = fallback; }
-        String get(List<String> key) { return entries.getOrDefault(key, fallback); }
     }
 }

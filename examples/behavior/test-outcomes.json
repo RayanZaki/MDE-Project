@@ -1,7 +1,0 @@
-{
-  "entries": [
-    {"key": [0], "value": "passed"},
-    {"key": [null], "value": "unknown"}
-  ],
-  "default": "failed"
-}
