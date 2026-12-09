@@ -1,8 +1,0 @@
-// Graphectory phase distribution per driving model (paper: phase distribution by LLM).
-visualize PhaseByModel from behavioral "phases" {
-    stacked *;
-    x := kind;
-    y := count();
-    series := trajectory.agent.modelName;
-    where kind matches "(Localize|Patch|Verify|General)";
-}

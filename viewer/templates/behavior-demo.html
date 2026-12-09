@@ -1168,7 +1168,8 @@ function withDelete(entry, kind, name, saved) {
 }
 
 function renderExplorer() {
-  const files = Object.keys(drafts).sort();
+  const files = Object.keys(drafts);
+  if (!demoProfile) files.sort();
   for (const [kind, container] of Object.entries(sourceLists)) {
     $(container).replaceChildren(...files.filter(name => fileKind(name) === kind).map(name => {
       const entry = explorerEntry(kind, name, () => setFile(name));

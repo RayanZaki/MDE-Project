@@ -8,6 +8,8 @@
 > The reported `openFile` and `workingDirectory` remain on the observation; they are not copied to actions.
 > `Outcome.resolved` now preserves missing as unknown. Its `resolvedSource` points to `target` for
 > SWE-agent or `resolved` for OpenHands; `Outcome.source` identifies the separate exit-status field.
+> Benchmark evaluation logs stay in the raw data. The current unified model does not include
+> `Evaluation` or `TestResult`.
 
 This note defines the transformation (T2M) from each raw-trace model to the unified model in
 `eclipse/model/trajectory.ecore`. It contains the pipeline, the mapping table from raw tool calls to unified steps,

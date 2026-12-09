@@ -152,7 +152,7 @@ row
 | roles | `system/user/ai` (`user` = task *and* observation) | `system/user/assistant/tool` | `user` items after index 1 in SWE-agent become `Observation`s |
 | terminal step | `submit` command, no observation | `finish` tool call, no tool reply | `ActionKind::SUBMIT`, observation absent by design |
 | patch | `generated_patch` | `model_patch` (may contain extra files) | `Patch` with per-file `FileChange` |
-| evaluation | `eval_logs` with per-test results | none (only summary doubles) | `Evaluation` is optional (0..1) |
+| evaluation | `eval_logs` with per-test results | none (only summary doubles) | kept in the raw data |
 | status vocab | `submitted…`, `exit_context`, `early_exit`; `target` bool | `submit`, `RuntimeError…`; `resolved` int | keep raw string + normalized `Termination` enum + `resolved` boolean |
 | run identity | none (instance_id + model) | `trajectory_id` | unified `runId` = `trajectory_id`, or the fixture hash for SWE-agent |
 | model | `model_name` column | not in row (dataset card) | `Agent.modelName` set by the transformation, with `modelNameProvenance` OBSERVED (SWE-agent) or INFERRED (OpenHands) |
@@ -164,7 +164,7 @@ Design decisions taken for the first metamodels:
    happens in the raw → unified transformation, so it can be tested.
 2. **One unified metamodel** (`trajectory.ecore`). A `Trajectory` is an ordered list of `Step`s (`Message`,
    `Action`, `Observation`) linked to a shared `Task`. Every step and every derived artifact (`Patch`,
-   `Evaluation`, `Outcome`) carries a `SourceRef` back to the raw item (file + index + optional raw ID).
+   `Outcome`) carries a `SourceRef` back to the raw item (file + index + optional raw ID).
 3. **Timestamps are optional in the unified model** (`Step.timestamp`, `Trajectory.startedAt/endedAt`, all 0..1).
    Neither current source has them, but other formats may. Ordering always uses `Step.index`; time-based metrics use
    timestamps when present and fall back to step counts otherwise.

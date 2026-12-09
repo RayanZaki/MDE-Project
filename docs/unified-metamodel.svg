@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 724" width="1280" height="724">
+<title>Unified trajectory metamodel</title>
+<desc>UML class diagram showing Corpus and Task left of Trajectory. Step subclasses and the other parts of a trajectory are arranged below it.</desc>
+<defs>
+ <marker id="diamond" viewBox="-1 -5 14 10" refX="0" refY="0" markerWidth="14" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L6 -4 L12 0 L6 4 Z" fill="#293953"/></marker>
+ <marker id="extends" viewBox="-1 -8 15 16" refX="0" refY="0" markerWidth="15" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L12 -6 L12 6 Z" fill="#fff" stroke="#293953" stroke-width="1.5"/></marker>
+ <marker id="arrow" viewBox="-9 -5 10 10" refX="0" refY="0" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M-8 -4 L0 0 L-8 4" fill="none" stroke="#293953" stroke-width="1.5"/></marker>
+ <style>
+  text {font-family: Arial, sans-serif; fill:#182940}
+  .name {font-size:17px;font-weight:700;text-anchor:middle}
+  .attribute {font-size:14px;font-family: Menlo,Consolas,monospace}
+  .abstract {font-size:12px;font-style:italic;text-anchor:middle}
+  .label {font-size:13px;text-anchor:middle}
+  .multiplicity {font-size:12px;font-weight:600}
+  .edge {fill:none;stroke:#293953;stroke-width:1.55;stroke-linejoin:round}
+  .provenance {stroke:#7083a0;stroke-width:1.35}
+ </style>
+</defs>
+<rect width="1280" height="724" fill="#fff"/>
+
+<polyline class="edge" points="180,61 262,61 262,101 350,101"/>
+<polygon points="180.00,61.00 186.00,57.00 192.00,61.00 186.00,65.00" fill="#293953" stroke="#293953" stroke-width="1.35"/>
+<polyline class="edge" points="108,83 108,144"/>
+<polygon points="108.00,83.00 112.00,89.00 108.00,95.00 104.00,89.00" fill="#293953" stroke="#293953" stroke-width="1.35"/>
+<polyline class="edge" points="36,67 16,67 16,296 36,296"/>
+<polygon points="36.00,67.00 30.00,71.00 24.00,67.00 30.00,63.00" fill="#293953" stroke="#293953" stroke-width="1.35"/>
+<polyline class="edge" points="180,164 288,164 288,120 350,120"/>
+<polyline class="edge" points="373,135 373,226 159,226 159,275"/>
+<polyline points="155.00,267.00 159.00,275.00 163.00,267.00" fill="none" stroke="#293953" stroke-width="1.55"/>
+<polyline class="edge" points="422,135 422,271"/>
+<polygon points="422.00,135.00 426.00,141.00 422.00,147.00 418.00,141.00" fill="#293953" stroke="#293953" stroke-width="1.35"/>
+<polyline class="edge" points="510,105 880,105 880,245"/>
+<polygon points="510.00,105.00 516.00,101.00 522.00,105.00 516.00,109.00" fill="#293953" stroke="#293953" stroke-width="1.35"/>
+<polyline class="edge" points="510,120 682,120 682,255"/>
+<polygon points="510.00,120.00 516.00,116.00 522.00,120.00 516.00,124.00" fill="#293953" stroke="#293953" stroke-width="1.35"/>
+<polyline class="edge" points="434,340 434,383"/>
+<polygon points="434.00,340.00 440.00,352.00 428.00,352.00" fill="#fff" stroke="#293953" stroke-width="1.35"/>
+<polyline class="edge" points="274,431 274,383 664,383"/>
+<polyline class="edge" points="434,383 434,421"/>
+<polyline class="edge" points="664,383 664,421"/>
+<polyline class="edge" points="537,467 586,467"/>
+<polyline class="edge" points="434,499 434,600"/>
+<polygon points="434.00,499.00 438.00,505.00 434.00,511.00 430.00,505.00" fill="#293953" stroke="#293953" stroke-width="1.35"/>
+<polyline class="edge" points="716,300 716,356 835,356 835,420"/>
+<polygon points="716.00,300.00 720.00,306.00 716.00,312.00 712.00,306.00" fill="#293953" stroke="#293953" stroke-width="1.35"/>
+<polyline class="edge provenance" points="471,83 471,30 1246,30 1246,655 1142,655"/>
+<polygon points="471.00,83.00 467.00,77.00 471.00,71.00 475.00,77.00" fill="#293953" stroke="#293953" stroke-width="1.35"/>
+<polyline class="edge provenance" points="520,300 554,300 554,556 949,556 949,604"/>
+<polygon points="520.00,300.00 526.00,296.00 532.00,300.00 526.00,304.00" fill="#293953" stroke="#293953" stroke-width="1.35"/>
+<polyline class="edge provenance" points="750,277 769,277 769,540 981,540 981,604"/>
+<polygon points="750.00,277.00 756.00,273.00 762.00,277.00 756.00,281.00" fill="#293953" stroke="#293953" stroke-width="1.35"/>
+<polyline class="edge provenance" points="923,315 923,372 930,372 930,521 1009,521 1009,604"/>
+<polygon points="923.00,315.00 927.00,321.00 923.00,327.00 919.00,321.00" fill="#293953" stroke="#293953" stroke-width="1.35"/>
+<polyline class="edge provenance" points="960,281 986,281 986,503 1035,503 1035,604"/>
+<polygon points="960.00,281.00 966.00,277.00 972.00,281.00 966.00,285.00" fill="#293953" stroke="#293953" stroke-width="1.35"/>
+<g id="Corpus"><rect x="36" y="43" width="144" height="40" rx="4" fill="#eaf2ff" stroke="#4d77bd" stroke-width="1.5"/>
+<text class="name" x="108.0" y="69.0">Corpus</text>
+</g>
+<g id="Task"><rect x="36" y="144" width="144" height="42" rx="4" fill="#eaf2ff" stroke="#4d77bd" stroke-width="1.5"/>
+<text class="name" x="108.0" y="171.0">Task</text>
+</g>
+<g id="Agent"><rect x="36" y="275" width="144" height="42" rx="4" fill="#eaf2ff" stroke="#4d77bd" stroke-width="1.5"/>
+<text class="name" x="108.0" y="302.0">Agent</text>
+</g>
+<g id="Trajectory"><rect x="350" y="83" width="160" height="52" rx="4" fill="#eaf2ff" stroke="#4d77bd" stroke-width="1.5"/>
+<text class="name" x="430.0" y="115.0">Trajectory</text>
+</g>
+<g id="Step"><rect x="352" y="271" width="168" height="69" rx="4" fill="#edf8f2" stroke="#58947d" stroke-width="1.5"/>
+<text class="abstract" x="436.0" y="286">«abstract»</text>
+<text class="name" x="436.0" y="300">Step</text>
+<path d="M352 307 h168" stroke="#58947d"/>
+<text class="attribute" x="362" y="327">index : int</text>
+</g>
+<g id="Message"><rect x="220" y="431" width="109" height="42" rx="4" fill="#edf8f2" stroke="#58947d" stroke-width="1.5"/>
+<text class="name" x="274.5" y="458.0">Message</text>
+</g>
+<g id="Action"><rect x="360" y="421" width="177" height="78" rx="4" fill="#edf8f2" stroke="#58947d" stroke-width="1.5"/>
+<text class="name" x="448.5" y="445">Action</text>
+<path d="M360 453 h177" stroke="#58947d"/>
+<text class="attribute" x="370" y="473">tool : String</text>
+<text class="attribute" x="370" y="492">rawCommand : String</text>
+</g>
+<g id="Observation"><rect x="586" y="421" width="156" height="64" rx="4" fill="#edf8f2" stroke="#58947d" stroke-width="1.5"/>
+<text class="name" x="664.0" y="445">Observation</text>
+<path d="M586 453 h156" stroke="#58947d"/>
+<text class="attribute" x="596" y="473">exitCode : Integer</text>
+</g>
+<g id="Argument"><rect x="378" y="600" width="112" height="41" rx="4" fill="#f5f7fa" stroke="#798ba4" stroke-width="1.5"/>
+<text class="name" x="434.0" y="626.5">Argument</text>
+</g>
+<g id="Patch"><rect x="615" y="255" width="135" height="45" rx="4" fill="#f3effb" stroke="#8a72b0" stroke-width="1.5"/>
+<text class="name" x="682.5" y="283.5">Patch</text>
+</g>
+<g id="Outcome"><rect x="811" y="245" width="150" height="70" rx="4" fill="#f3effb" stroke="#8a72b0" stroke-width="1.5"/>
+<text class="name" x="886.0" y="269">Outcome</text>
+<path d="M811 277 h150" stroke="#8a72b0"/>
+<text class="attribute" x="821" y="297">resolved : Boolean</text>
+</g>
+<g id="FileChange"><rect x="784" y="420" width="121" height="43" rx="4" fill="#f5f7fa" stroke="#798ba4" stroke-width="1.5"/>
+<text class="name" x="844.5" y="447.5">FileChange</text>
+</g>
+<g id="SourceRef"><rect x="923" y="604" width="219" height="78" rx="4" fill="#fff2e3" stroke="#af7844" stroke-width="1.5"/>
+<text class="name" x="1032.5" y="628">SourceRef</text>
+<path d="M923 636 h219" stroke="#af7844"/>
+<text class="attribute" x="933" y="656">file : String</text>
+<text class="attribute" x="933" y="675">itemIndex : Integer</text>
+</g>
+<rect x="179.1" y="50" width="89.80000000000001" height="14" rx="1" fill="#fff"/><text class="label" x="224" y="61">trajectories</text>
+<rect x="318" y="83" width="34.2" height="14" rx="1" fill="#fff"/><text class="multiplicity" x="320" y="94">0..*</text>
+<rect x="87.25" y="105" width="41.5" height="14" rx="1" fill="#fff"/><text class="label" x="108" y="116">tasks</text>
+<rect x="116" y="126" width="34.2" height="14" rx="1" fill="#fff"/><text class="multiplicity" x="118" y="137">0..*</text>
+<rect x="18.799999999999997" y="211" width="48.400000000000006" height="14" rx="1" fill="#fff"/><text class="label" x="43" y="222">agents</text>
+<rect x="19" y="273" width="34.2" height="14" rx="1" fill="#fff"/><text class="multiplicity" x="21" y="284">0..*</text>
+<rect x="179.95" y="153" width="138.1" height="14" rx="1" fill="#fff"/><text class="label" x="249" y="164">trajectories / task</text>
+<rect x="181" y="143" width="13.8" height="14" rx="1" fill="#fff"/><text class="multiplicity" x="183" y="154">1</text>
+<rect x="321" y="124" width="34.2" height="14" rx="1" fill="#fff"/><text class="multiplicity" x="323" y="135">0..*</text>
+<rect x="228.25" y="215" width="41.5" height="14" rx="1" fill="#fff"/><text class="label" x="249" y="226">agent</text>
+<rect x="167" y="258" width="13.8" height="14" rx="1" fill="#fff"/><text class="multiplicity" x="169" y="269">1</text>
+<rect x="373.65" y="197" width="96.7" height="14" rx="1" fill="#fff"/><text class="label" x="422" y="208">ordered steps</text>
+<rect x="429" y="251" width="34.2" height="14" rx="1" fill="#fff"/><text class="multiplicity" x="431" y="262">0..*</text>
+<rect x="852.35" y="163" width="55.300000000000004" height="14" rx="1" fill="#fff"/><text class="label" x="880" y="174">outcome</text>
+<rect x="888" y="225" width="13.8" height="14" rx="1" fill="#fff"/><text class="multiplicity" x="890" y="236">1</text>
+<rect x="661.25" y="170" width="41.5" height="14" rx="1" fill="#fff"/><text class="label" x="682" y="181">patch</text>
+<rect x="690" y="234" width="34.2" height="14" rx="1" fill="#fff"/><text class="multiplicity" x="692" y="245">0..1</text>
+<rect x="537.8" y="444" width="48.400000000000006" height="14" rx="1" fill="#fff"/><text class="label" x="562" y="455">result</text>
+<rect x="539" y="471" width="13.8" height="14" rx="1" fill="#fff"/><text class="multiplicity" x="541" y="482">1</text>
+<rect x="550" y="471" width="34.2" height="14" rx="1" fill="#fff"/><text class="multiplicity" x="552" y="482">0..1</text>
+<rect x="399.45" y="539" width="69.1" height="14" rx="1" fill="#fff"/><text class="label" x="434" y="550">arguments</text>
+<rect x="440" y="579" width="34.2" height="14" rx="1" fill="#fff"/><text class="multiplicity" x="442" y="590">0..*</text>
+<rect x="761.25" y="345" width="41.5" height="14" rx="1" fill="#fff"/><text class="label" x="782" y="356">files</text>
+<rect x="843" y="400" width="34.2" height="14" rx="1" fill="#fff"/><text class="multiplicity" x="845" y="411">0..*</text>
+<rect x="1213.8" y="511" width="48.400000000000006" height="14" rx="1" fill="#fff"/><text class="label" x="1238" y="522">source</text>
+<rect x="1147" y="635" width="13.8" height="14" rx="1" fill="#fff"/><text class="multiplicity" x="1149" y="646">1</text>
+<rect x="643.8" y="545" width="48.400000000000006" height="14" rx="1" fill="#fff"/><text class="label" x="668" y="556">source</text>
+<rect x="952" y="586" width="13.8" height="14" rx="1" fill="#fff"/><text class="multiplicity" x="954" y="597">1</text>
+<rect x="824.8" y="529" width="48.400000000000006" height="14" rx="1" fill="#fff"/><text class="label" x="849" y="540">source</text>
+<rect x="984" y="586" width="13.8" height="14" rx="1" fill="#fff"/><text class="multiplicity" x="986" y="597">1</text>
+<rect x="944.8" y="510" width="48.400000000000006" height="14" rx="1" fill="#fff"/><text class="label" x="969" y="521">source</text>
+<rect x="1012" y="586" width="13.8" height="14" rx="1" fill="#fff"/><text class="multiplicity" x="1014" y="597">1</text>
+<rect x="934.2" y="455" width="103.60000000000001" height="14" rx="1" fill="#fff"/><text class="label" x="986" y="466">resolvedSource</text>
+<rect x="1038" y="586" width="34.2" height="14" rx="1" fill="#fff"/><text class="multiplicity" x="1040" y="597">0..1</text>
+</svg>

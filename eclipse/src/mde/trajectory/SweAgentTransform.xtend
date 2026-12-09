@@ -33,7 +33,7 @@ class SweAgentTransform extends TransformBase {
 		}
 		extractArguments(traj)
 		finish(traj, run.str("generatedPatch"), "generated_patch", run.str("exitStatus"),
-			run.get("target") as Boolean, "target", run.str("evalLogs"), "eval_logs")
+			run.get("target") as Boolean, "target")
 		traj
 	}
 

@@ -68,22 +68,6 @@
       <source file="ShawHahnLab__igseq-57__6cdd8d7683.json" field="exit_status"/>
       <resolvedSource file="ShawHahnLab__igseq-57__6cdd8d7683.json" field="target"/>
     </outcome>
-    <evaluation verdict="All tests passed.">
-      <results testId="test_igseq/test_tree.py::TestTree::test_tree_conversions" status="PASSED"/>
-      <results testId="test_igseq/test_tree.py::TestTree::test_run_fasttree_aln" status="PASSED"/>
-      <results testId="test_igseq/test_tree.py::TestTreeMultiGaps::test_tree_multi_input" status="PASSED"/>
-      <results testId="test_igseq/test_tree.py::TestParseLists::test_parse_lists" status="PASSED"/>
-      <results testId="test_igseq/test_tree.py::TestTreeEmpty::test_tree" status="PASSED"/>
-      <results testId="test_igseq/test_tree.py::TestTreeEmpty::test_run_fasttree" status="PASSED"/>
-      <results testId="test_igseq/test_tree.py::TestTreeMulti::test_tree_multi_input" status="PASSED"/>
-      <results testId="test_igseq/test_tree.py::TestTreeDups::test_tree_duplicates" status="PASSED"/>
-      <results testId="test_igseq/test_tree.py::TestLooksAligned::test_looks_aligned" status="PASSED"/>
-      <results testId="test_igseq/test_tree.py::TestColors::test_parse_colors" status="PASSED"/>
-      <results testId="test_igseq/test_tree.py::TestColors::test_make_seq_sets_colors" status="PASSED"/>
-      <results testId="test_igseq/test_tree.py::TestTreeLive::test_run_fasttree_aln" status="FAILED"/>
-      <results testId="test_igseq/test_tree.py::TestTreeLive::test_tree_conversions" status="FAILED"/>
-      <source file="ShawHahnLab__igseq-57__6cdd8d7683.json" field="eval_logs"/>
-    </evaluation>
   </trajectories>
   <trajectories runId="564ee7fb37" agent="//@agents.1" task="cherrypy__cherrypy-1578">
     <source file="cherrypy__cherrypy-1578__564ee7fb37.json"/>
@@ -186,29 +170,6 @@
       <source file="cherrypy__cherrypy-1578__564ee7fb37.json" field="exit_status"/>
       <resolvedSource file="cherrypy__cherrypy-1578__564ee7fb37.json" field="target"/>
     </outcome>
-    <evaluation verdict="All tests passed.">
-      <results testId="cherrypy/test/test_core.py::TestBinding::test_bind_ephemeral_port" status="PASSED"/>
-      <results testId="cherrypy/test/test_core.py::CoreRequestHandlingTest::testFavicon" status="PASSED"/>
-      <results testId="cherrypy/test/test_core.py::CoreRequestHandlingTest::testDefaultContentType" status="PASSED"/>
-      <results testId="cherrypy/test/test_core.py::CoreRequestHandlingTest::test_gc" status="PASSED"/>
-      <results testId="cherrypy/test/test_core.py::CoreRequestHandlingTest::testStatus" status="PASSED"/>
-      <results testId="cherrypy/test/test_core.py::CoreRequestHandlingTest::testSlashes" status="PASSED"/>
-      <results testId="cherrypy/test/test_core.py::CoreRequestHandlingTest::test_redirect_with_unicode" status="PASSED"/>
-      <results testId="cherrypy/test/test_core.py::CoreRequestHandlingTest::testRanges" status="PASSED"/>
-      <results testId="cherrypy/test/test_core.py::CoreRequestHandlingTest::test_InternalRedirect" status="PASSED"/>
-      <results testId="cherrypy/test/test_core.py::CoreRequestHandlingTest::testCookies" status="PASSED"/>
-      <results testId="cherrypy/test/test_core.py::CoreRequestHandlingTest::test_cherrypy_url" status="PASSED"/>
-      <results testId="cherrypy/test/test_core.py::CoreRequestHandlingTest::test_on_end_resource_status" status="PASSED"/>
-      <results testId="cherrypy/test/test_core.py::CoreRequestHandlingTest::testRedirect" status="PASSED"/>
-      <results testId="cherrypy/test/test_core.py::CoreRequestHandlingTest::test_multiple_headers" status="PASSED"/>
-      <results testId="cherrypy/test/test_core.py::CoreRequestHandlingTest::test_expose_decorator" status="PASSED"/>
-      <results testId="cherrypy/test/test_core.py::CoreRequestHandlingTest::testFlatten" status="PASSED"/>
-      <results testId="cherrypy/test/test_core.py::CoreRequestHandlingTest::test_redirect_with_xss" status="PASSED"/>
-      <results testId="cherrypy/test/test_core.py::ErrorTests::test_contextmanager" status="PASSED"/>
-      <results testId="cherrypy/test/test_core.py::ErrorTests::test_start_response_error" status="PASSED"/>
-      <results testId="cherrypy/test/test_core.py::ErrorTests::test_gc" status="PASSED"/>
-      <source file="cherrypy__cherrypy-1578__564ee7fb37.json" field="eval_logs"/>
-    </evaluation>
   </trajectories>
   <trajectories runId="b870550ae4" agent="//@agents.1" task="iterative__dvc-3729">
     <source file="iterative__dvc-3729__b870550ae4.json"/>
@@ -347,57 +308,6 @@
       <source file="iterative__dvc-3729__b870550ae4.json" field="exit_status"/>
       <resolvedSource file="iterative__dvc-3729__b870550ae4.json" field="target"/>
     </outcome>
-    <evaluation verdict="Some tests failed.">
-      <results testId="tests/func/test_run_single_stage.py::TestRun::test" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestRunEmpty::test" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestRunMissingDep::test" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestRunCircularDependency::test" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestRunCircularDependency::test_graph" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestRunCircularDependency::test_non_normalized_paths" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestRunCircularDependency::test_outs_no_cache" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestRunDuplicatedArguments::test" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestRunDuplicatedArguments::test_non_normalized_paths" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestRunDuplicatedArguments::test_outs_no_cache" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestRunStageInsideOutput::test_cwd" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestRunStageInsideOutput::test_file_name" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestRunBadCwd::test" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestRunBadCwd::test_same_prefix" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestRunBadWdir::test" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestRunBadWdir::test_not_dir" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestRunBadWdir::test_not_found" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestRunBadWdir::test_same_prefix" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestRunBadName::test" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestRunBadName::test_not_found" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestRunBadName::test_same_prefix" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestRunRemoveOuts::test" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestRunUnprotectOutsCopy::test" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestCmdRunOverwrite::test" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestCmdRunCliMetrics::test_cached" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestCmdRunCliMetrics::test_not_cached" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestCmdRunWorkingDirectory::test_default_wdir_is_not_written" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestCmdRunWorkingDirectory::test_fname_changes_path_and_wdir" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::test_rerun_deterministic" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::test_rerun_deterministic_ignore_cache" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::test_rerun_callback" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::test_rerun_changed_dep" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::test_rerun_changed_stage" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::test_rerun_changed_out" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestRunCommit::test" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestRunPersistOuts::test" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestRunPersistOutsNoCache::test" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestShouldRaiseOnOverlappingOutputPaths::test" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestNewRunShouldRemoveOutsOnNoPersist::test" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestNewRunShouldNotRemoveOutsOnPersist::test" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestShouldNotCheckoutUponCorruptedLocalHardlinkCache::test" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestPersistentOutput::test_ignore_build_cache" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::test_bad_stage_fname" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::test_should_raise_on_stage_dependency" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::test_should_raise_on_stage_output" status="PASSED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestRunNoExec::test" status="FAILED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestRunUnprotectOutsSymlink::test" status="FAILED"/>
-      <results testId="tests/func/test_run_single_stage.py::TestRunUnprotectOutsHardlink::test" status="FAILED"/>
-      <source file="iterative__dvc-3729__b870550ae4.json" field="eval_logs"/>
-    </evaluation>
   </trajectories>
   <trajectories runId="1817f08fbc" agent="//@agents.1" task="just-work__fffw-68">
     <source file="just-work__fffw-68__1817f08fbc.json"/>
@@ -613,20 +523,6 @@
       <source file="just-work__fffw-68__1817f08fbc.json" field="exit_status"/>
       <resolvedSource file="just-work__fffw-68__1817f08fbc.json" field="target"/>
     </outcome>
-    <evaluation verdict="Some tests failed.">
-      <results testId="tests/test_graph.py::FilterGraphTestCase::test_trim_metadata" status="PASSED"/>
-      <results testId="tests/test_graph.py::FilterGraphTestCase::test_scale_changes_metadata" status="PASSED"/>
-      <results testId="tests/test_graph.py::FilterGraphTestCase::test_concat_metadata" status="PASSED"/>
-      <results testId="tests/test_graph.py::FilterGraphTestCase::test_filter_validates_stream_kind" status="PASSED"/>
-      <results testId="tests/test_graph.py::FilterGraphTestCase::test_filter_graph" status="PASSED"/>
-      <results testId="tests/test_graph.py::FilterGraphTestCase::test_overlay_metadata" status="PASSED"/>
-      <results testId="tests/test_graph.py::FilterGraphTestCase::test_skip_not_connected_sources" status="PASSED"/>
-      <results testId="tests/test_graph.py::FilterGraphTestCase::test_disabled_filters" status="PASSED"/>
-      <results testId="tests/test_graph.py::FilterGraphTestCase::test_filter_validates_hardware_device" status="PASSED"/>
-      <results testId="tests/test_graph.py::FilterGraphTestCase::test_setpts_metadata" status="PASSED"/>
-      <results testId="tests/test_graph.py::FilterGraphTestCase::test_concat_audio_metadata" status="FAILED"/>
-      <source file="just-work__fffw-68__1817f08fbc.json" field="eval_logs"/>
-    </evaluation>
   </trajectories>
   <trajectories runId="47ea3c26b3" agent="//@agents.0" task="matchms__matchms-547">
     <source file="matchms__matchms-547__47ea3c26b3.json"/>
@@ -767,45 +663,6 @@
       <source file="matchms__matchms-547__47ea3c26b3.json" field="exit_status"/>
       <resolvedSource file="matchms__matchms-547__47ea3c26b3.json" field="target"/>
     </outcome>
-    <evaluation verdict="Some tests failed.">
-      <results testId="tests/test_metadata.py::test_metadata_to_dict[input_dict6-gnps-expected6]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_init[input_dict6-True-expected6]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_setitem_getitem[True-ionmode-NEGATIVE-ionmode-NEGATIVE]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_remove_invalid_metadata[input_dict0-expected0]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_equal[dict11-dict21-False]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_init[input_dict5-True-expected5]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_to_dict[input_dict2-massbank-expected2]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_equal[dict10-dict20-True]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_setter_getter[True-precursormz-101.01-precursor_mz-101.01]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_setitem_getitem[True-precursormz-101.01-precursor_mz-101.01]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_setter_getter[False-precursormz-101.01-precursormz-101.01]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_to_dict[input_dict1-matchms-expected1]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_equal[dict15-dict25-False]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_to_dict[None-matchms-expected0]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_setitem_getitem[False-precursormz-101.01-precursormz-101.01]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_to_dict[input_dict4-nist-expected4]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_init[None-True-expected0]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_setter[False-precursormz-101.01-expected2]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_init[input_dict3-False-expected3]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_setter_getter[True-precursor_mz-101.01-precursor_mz-101.01]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_full_setter" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_equal[dict14-dict24-True]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_setter[True-precursormz-101.01-expected1]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_setter[True-precursor_mz-101.01-expected0]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_setter[True-ionmode-NEGATIVE-expected3]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_equal[dict12-dict22-True]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_init[input_dict4-True-expected4]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_setitem_getitem[True-precursor_mz-101.01-precursor_mz-101.01]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_init[input_dict2-True-expected2]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_to_dict[input_dict3-massbank-expected3]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_setter_getter[True-ionmode-NEGATIVE-ionmode-NEGATIVE]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_init[input_dict1-True-expected1]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_to_dict[input_dict5-riken-expected5]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_equal[dict13-dict23-False]" status="PASSED"/>
-      <results testId="tests/test_metadata.py::test_metadata_key_mapping[mapping1-metadata1]" status="FAILED"/>
-      <results testId="tests/test_metadata.py::test_metadata_key_mapping[mapping0-metadata0]" status="FAILED"/>
-      <source file="matchms__matchms-547__47ea3c26b3.json" field="eval_logs"/>
-    </evaluation>
   </trajectories>
   <trajectories runId="c84288c78f" agent="//@agents.1" task="numpy__numpy-financial-54">
     <source file="numpy__numpy-financial-54__c84288c78f.json"/>
@@ -894,104 +751,6 @@
       <source file="numpy__numpy-financial-54__c84288c78f.json" field="exit_status"/>
       <resolvedSource file="numpy__numpy-financial-54__c84288c78f.json" field="target"/>
     </outcome>
-    <evaluation verdict="All tests passed.">
-      <results testId="numpy_financial/tests/test_financial.py::TestRate::test_rate_with_infeasible_solution[1-Decimal]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestRate::test_rate_decimal" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestRate::test_rate_with_infeasible_solution[begin-float]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestRate::test_rate_with_infeasible_solution[end-Decimal]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestRate::test_rate_with_infeasible_solution[end-float]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestRate::test_rate_with_infeasible_solution[0-Decimal]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestRate::test_rate_with_infeasible_solution[begin-Decimal]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestRate::test_rate_with_infeasible_solution[1-float]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestRate::test_rate" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestRate::test_gh48" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestRate::test_rate_with_infeasible_solution[0-float]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestIpmt::test_gh_17[2--594.107158]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestIpmt::test_when_is_begin[begin]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestIpmt::test_gh_17[3--592.971592]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestIpmt::test_when_is_end_decimal[when1]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestIpmt::test_gh_17[0-nan]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestIpmt::test_when_is_end_decimal[None]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestIpmt::test_when_is_end[None]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestIpmt::test_decimal" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestIpmt::test_when_is_end_decimal[end]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestIpmt::test_gh_17[1-0]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestIpmt::test_when_is_begin[1]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestIpmt::test_when_is_end[end]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestIpmt::test_when_is_begin_decimal[when0]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestIpmt::test_decimal_broadcasting" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestIpmt::test_broadcasting" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestIpmt::test_float" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestIpmt::test_when_is_begin_decimal[begin]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestIpmt::test_0d_inputs" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestIpmt::test_when_is_end[0]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestFv::test_broadcast" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestFv::test_decimal" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestFv::test_when_is_begin_float[1]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestFv::test_when_is_end_decimal[when1]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestFv::test_when_is_end_float[end]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestFv::test_when_is_end_float[None]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestFv::test_when_is_begin_float[begin]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestFv::test_some_rates_zero" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestFv::test_when_is_end_decimal[None]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestFv::test_when_is_begin_decimal[begin]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestFv::test_when_is_end_decimal[end]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestFv::test_when_is_begin_decimal[when0]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestFv::test_when_is_end_float[0]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestFv::test_float" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestFinancial::test_when" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestFinancial::test_decimal_with_when" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestPmt::test_pmt_broadcast" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestPmt::test_pmt_decimal_broadcast" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestPmt::test_pmt_zero_rate" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestPmt::test_pmt_decimal_simple" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestPmt::test_pmt_simple" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestPmt::test_pmt_decimal_zero_rate" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestNper::test_no_interest" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestNper::test_infinite_payments" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestNper::test_gh_18" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestNper::test_basic_values" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestNper::test_broadcast" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestPV::test_pv" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestPV::test_pv_decimal" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestIrr::test_numpy_gh_6744[v1]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestIrr::test_gh_39" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestIrr::test_basic_values[v2-0.28095]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestIrr::test_gh_44" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestIrr::test_gh_15" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestIrr::test_basic_values[v3--0.0833]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestIrr::test_numpy_gh_6744[v0]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestIrr::test_basic_values[v1--0.0955]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestIrr::test_npv_irr_congruence" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestIrr::test_basic_values[v4-0.06206]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestIrr::test_basic_values[v0-0.0524]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestIrr::test_trailing_zeros" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestIrr::test_basic_values[v5-0.0886]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestPpmt::test_when_is_end[None]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestPpmt::test_when_is_end[end]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestPpmt::test_invalid_per[args0]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestPpmt::test_when_is_begin_decimal[begin]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestPpmt::test_when_is_end_decimal[when1]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestPpmt::test_decimal" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestPpmt::test_float" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestPpmt::test_when_is_end_decimal[end]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestPpmt::test_broadcast_decimal[None-desired0]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestPpmt::test_broadcast[when1-desired1]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestPpmt::test_when_is_begin[begin]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestPpmt::test_invalid_per[args1]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestPpmt::test_broadcast_decimal[when1-desired1]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestPpmt::test_when_is_begin[1]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestPpmt::test_when_is_end[0]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestPpmt::test_broadcast[None-desired0]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestPpmt::test_when_is_begin_decimal[when0]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestPpmt::test_when_is_end_decimal[None]" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestMirr::test_mirr" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestMirr::test_mirr_decimal" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestNpv::test_npv" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestNpv::test_npv_decimal" status="PASSED"/>
-      <results testId="numpy_financial/tests/test_financial.py::TestNpv::test_npv_broadcast" status="PASSED"/>
-      <source file="numpy__numpy-financial-54__c84288c78f.json" field="eval_logs"/>
-    </evaluation>
   </trajectories>
   <trajectories runId="chatcmpl-2d65c7d07e958659950019c91ab75278" agent="//@agents.2" task="ShawHahnLab__igseq-57">
     <source file="ShawHahnLab__igseq-57__chatcmpl-2d65c7d07e958659950019c91ab75278.json"/>

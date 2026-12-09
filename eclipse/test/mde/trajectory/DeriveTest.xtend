@@ -104,20 +104,4 @@ class DeriveTest {
 		assertEquals("OTHER", Derive.termination("early_exit").name)
 		assertFalse(Derive.termination(null).known)
 	}
-
-	@Test
-	def void evaluationLog() {
-		val log = "Applied patch\n___TESTS_SECTION___\ncollected 3 items\nPASSED t/a.py::A::one\nFAILED t/a.py::A::two - Err\nSKIPPED t/a.py::A::three\n" +
-			"2 failed\n___TESTS_SECTION_END___\nPASSED outside::ignored\nAll tests passed.\n"
-		val e = Derive.parseEval(log)
-		assertTrue(e.hasSection)
-		assertEquals(3, e.results.size)
-		assertEquals(new EvalResult("t/a.py::A::one", "PASSED"), e.results.get(0))
-		assertEquals(new EvalResult("t/a.py::A::two", "FAILED"), e.results.get(1))
-		assertEquals("All tests passed.", e.verdict)
-		val none = Derive.parseEval("nothing special\nlast line")
-		assertFalse(none.hasSection)
-		assertTrue(none.results.empty)
-		assertEquals("last line", none.verdict)
-	}
 }

@@ -35,8 +35,10 @@ Check that these exist before you begin:
 - Visualizations: `phase-distribution.viz`, `phase-flow.viz`, `phase-timeline.viz`,
   `inefficiencies.viz`
 
-The Explorer is limited to those artifacts by `workbench/demo.txt`; unrelated rules,
-mappings, models, and exports are archived under `archive/workbench-non-demo/`.
+The Explorer follows the order in `workbench/demo.txt`.
+The first three rules are `tool-phases.behavior`, `command-phases.behavior`, and
+`phases.behavior`. The next two, `classify.behavior` and `repair.behavior`, show
+how an `EDIT → TEST` sequence becomes a `RepairAttempt`. Both have saved model previews.
 
 Keep the Explorer open, close developer tools, and use a browser zoom that leaves the editor and
 preview readable. The workbench opens on `tool-phases.behavior`; leave it there until the

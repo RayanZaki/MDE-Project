@@ -131,7 +131,8 @@ Typical workflow:
 
 ## Current status
 
-The structural unified model records actions and observations. Behavioral transformations support
+The structural unified model records actions and observations, along with the submitted patch and run outcome.
+Benchmark evaluation logs stay in the raw data. Behavioral transformations support
 YAML lookups, overlapping sequence replacements, ordered match membership, and XMI provenance.
 The workbench previews grouped and stacked bars, histograms, line and scatter plots, timelines with
 repair overlays, and directed transition graphs. It exports evidence-linked VIR JSON with source fingerprints.

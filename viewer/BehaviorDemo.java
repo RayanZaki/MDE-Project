@@ -311,7 +311,7 @@ public final class BehaviorDemo {
         return names.stream()
                 .filter(name -> pattern.matcher(name).matches())
                 .filter(name -> Files.isRegularFile(directory.resolve(name), LinkOption.NOFOLLOW_LINKS))
-                .sorted().toList();
+                .toList();
     }
 
     private static void addFiles(Map<String, String> saved, Path directory, Pattern pattern) throws IOException {

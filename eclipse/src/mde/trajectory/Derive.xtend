@@ -35,19 +35,6 @@ class Term {
 	boolean noPatch
 }
 
-@Data
-class EvalResult {
-	String id
-	String status
-}
-
-@Data
-class EvalLog {
-	String verdict
-	List<EvalResult> results
-	boolean hasSection
-}
-
 /** Pure parsing and mapping rules of sections 3, 5 and 6 of docs/transformation-definition.md. */
 class Derive {
 	static val SWE_FOOTER = Pattern.compile(
@@ -60,7 +47,6 @@ class Derive {
 	static val PASSED = Pattern.compile("(\\d+) passed")
 	static val FAILED = Pattern.compile("(\\d+) failed")
 	static val DIFF_HEADER = Pattern.compile("^diff --git a/(.*) b/(.*)$")
-	static val EVAL_RESULT = Pattern.compile("^(PASSED|FAILED|ERROR|SKIPPED) (\\S+)")
 
 	/**
 	 * XML 1.0 cannot carry control characters other than tab, LF and CR (terminal output has ANSI escapes, 0x1b).
@@ -213,34 +199,5 @@ class Derive {
 				else
 					new Term("OTHER", false, false)
 		}
-	}
-
-	// ---- evaluation (section 6.4)
-
-	static def EvalLog parseEval(String log) {
-		val lines = log.split("\n")
-		var start = -1
-		var end = lines.length
-		for (i : 0 ..< lines.length) {
-			val t = lines.get(i).trim
-			if (t == "___TESTS_SECTION___" && start < 0)
-				start = i
-			else if (t == "___TESTS_SECTION_END___" && start >= 0 && end == lines.length)
-				end = i
-		}
-		val results = <EvalResult>newArrayList
-		if (start >= 0) {
-			for (i : (start + 1) ..< end) {
-				val m = EVAL_RESULT.matcher(lines.get(i))
-				if (m.find)
-					results.add(new EvalResult(m.group(2), m.group(1)))
-			}
-		}
-		var String verdict = null
-		for (l : lines) {
-			if (!l.trim.empty)
-				verdict = l.trim
-		}
-		new EvalLog(verdict, results, start >= 0)
 	}
 }

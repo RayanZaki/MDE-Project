@@ -3,7 +3,8 @@
 # Only the paths listed here are exposed in the Explorer. The other workbench
 # artifacts are kept under archive/workbench-non-demo/.
 #
-# The first rule listed after the open entry is the file shown at startup.
+# The order below controls the Explorer within each section.
+# The open entry selects the startup rule.
 # Remove this file to return to the unfiltered workbench.
 
 open: files/tool-phases.behavior
@@ -11,6 +12,8 @@ open: files/tool-phases.behavior
 files/tool-phases.behavior
 files/command-phases.behavior
 files/phases.behavior
+files/classify.behavior
+files/repair.behavior
 files/detectors.behavior
 files/failures.behavior
 files/phases.yaml
@@ -18,6 +21,8 @@ files/phases.yaml
 models/tool-phases.xmi
 models/command-phases.xmi
 models/phases.xmi
+models/classify.xmi
+models/repair.xmi
 models/detectors.xmi
 models/failures.xmi
 

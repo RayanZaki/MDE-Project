@@ -79,8 +79,6 @@
         containment="true"/>
     <eStructuralFeatures xsi:type="ecore:EReference" name="outcome" lowerBound="1"
         eType="#//Outcome" containment="true"/>
-    <eStructuralFeatures xsi:type="ecore:EReference" name="evaluation" eType="#//Evaluation"
-        containment="true"/>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="SourceRef">
     <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
@@ -89,12 +87,12 @@
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="file" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="itemIndex" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EIntegerObject">
       <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
-        <details key="documentation" value="Index in the raw trajectory list; null for row-level fields (patch, eval logs, status)."/>
+        <details key="documentation" value="Index in the raw trajectory list; null for row-level fields (patch, status)."/>
       </eAnnotations>
     </eStructuralFeatures>
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="field" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
       <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
-        <details key="documentation" value="Raw field name, e.g. text, tool_calls[0].function.arguments, generated_patch, eval_logs."/>
+        <details key="documentation" value="Raw field name, e.g. text, tool_calls[0].function.arguments, generated_patch, exit_status."/>
       </eAnnotations>
     </eStructuralFeatures>
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="rawId" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
@@ -216,29 +214,5 @@
         <details key="documentation" value="Source of the resolved value, present only when the value is known."/>
       </eAnnotations>
     </eStructuralFeatures>
-  </eClassifiers>
-  <eClassifiers xsi:type="ecore:EEnum" name="TestStatus">
-    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
-      <details key="documentation" value="UNKNOWN is the first literal on purpose: an unset enum attribute reads as its first literal in EMF and can never be null, so the 'cannot be determined' state needs a literal of its own."/>
-    </eAnnotations>
-    <eLiterals name="UNKNOWN"/>
-    <eLiterals name="PASSED" value="1"/>
-    <eLiterals name="FAILED" value="2"/>
-    <eLiterals name="ERROR" value="3"/>
-    <eLiterals name="SKIPPED" value="4"/>
-  </eClassifiers>
-  <eClassifiers xsi:type="ecore:EClass" name="Evaluation">
-    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
-      <details key="documentation" value="Post-hoc harness evaluation. Present for SWE-agent (eval_logs); absent for OpenHands."/>
-    </eAnnotations>
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="verdict" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
-    <eStructuralFeatures xsi:type="ecore:EReference" name="results" upperBound="-1"
-        eType="#//TestResult" containment="true"/>
-    <eStructuralFeatures xsi:type="ecore:EReference" name="source" lowerBound="1" eType="#//SourceRef"
-        containment="true"/>
-  </eClassifiers>
-  <eClassifiers xsi:type="ecore:EClass" name="TestResult">
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="testId" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="status" lowerBound="1" eType="#//TestStatus"/>
   </eClassifiers>
 </ecore:EPackage>

@@ -204,7 +204,7 @@ class PipelineTest {
 	}
 
 	@Test
-	def void sweIgseqPatchOutcomeEvaluation() {
+	def void sweIgseqPatchOutcome() {
 		val t = traj(SWE_IGSEQ)
 		val files = t.obj("patch").list("files")
 		assertEquals(1, files.size)
@@ -215,10 +215,6 @@ class PipelineTest {
 		val o = t.obj("outcome")
 		assertEquals("submitted", o.str("rawExitStatus"))
 		assertEquals(true, o.get("resolved"))
-		val e = t.obj("evaluation")
-		assertEquals("All tests passed.", e.str("verdict"))
-		assertEquals(13, e.list("results").size)
-		assertEquals(2, e.list("results").filter[enumName("status") == "FAILED"].size)
 	}
 
 	// ---- ShawHahnLab__igseq-57, OpenHands (77 messages, 38 tool calls)
@@ -263,7 +259,6 @@ class PipelineTest {
 		val files = t.obj("patch").list("files")
 		assertEquals(#["igseq/tree.py", "issue.md"], files.map[str("path")])
 		assertEquals(#["MODIFIED", "ADDED"], files.map[enumName("changeType")])
-		assertNull(t.obj("evaluation"))
 		val o = t.obj("outcome")
 		assertEquals(true, o.get("resolved"))
 		assertEquals("INFERRED", t.obj("agent").enumName("modelNameProvenance"))

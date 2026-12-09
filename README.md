@@ -59,6 +59,7 @@ XMI files created by the earlier unified metamodel.
 For SWE-agent, parsed command arguments and target paths come only from explicit command text;
 the reported working directory and open file stay on observations and are not assigned as action targets.
 The saved `trajectory.aird` diagrams still reflect the earlier metamodel and need to be refreshed in Eclipse.
+Regenerate unified XMI files that contain `<evaluation>` elements. SWE-agent evaluation logs remain in the raw data.
 An outcome's `resolved` value is nullable: missing means unknown. `resolvedSource` identifies its raw
 `target` or `resolved` field separately from the exit-status source.
 The older behavioral design and transformation definition describe the previous classification-based design.

@@ -136,11 +136,9 @@ abstract class TransformBase {
 
 	// ---- derivations on the unified model (stages 5-6)
 
-	protected def void finish(EObject traj, String patchText, String patchField, String rawStatus, Boolean resolved, String resolvedField,
-		String evalText, String evalField) {
+	protected def void finish(EObject traj, String patchText, String patchField, String rawStatus, Boolean resolved, String resolvedField) {
 		derivePatch(traj, patchText, patchField)
 		deriveOutcome(traj, rawStatus, resolved, resolvedField)
-		deriveEvaluation(traj, evalText, evalField)
 		warnDanglingActions(traj)
 	}
 
@@ -181,24 +179,5 @@ abstract class TransformBase {
 		}
 		o.set("source", ref(null, "exit_status", null))
 		traj.set("outcome", o)
-	}
-
-	private def void deriveEvaluation(EObject traj, String evalText, String evalField) {
-		if (evalText === null || evalText.trim.empty)
-			return;
-		val log = Derive.parseEval(evalText)
-		val e = c.create("Evaluation")
-		if (log.verdict !== null)
-			e.set("verdict", Derive.xmlSafe(log.verdict))
-		e.set("source", ref(null, evalField, null))
-		for (r : log.results) {
-			val tr = c.create("TestResult")
-			tr.set("testId", Derive.xmlSafe(r.id))
-			tr.set("status", c.lit("TestStatus", r.status))
-			e.add("results", tr)
-		}
-		traj.set("evaluation", e)
-		if (!log.hasSection)
-			warn("NO_EVAL_SECTION", null, "eval_logs has no ___TESTS_SECTION___ markers")
 	}
 }
